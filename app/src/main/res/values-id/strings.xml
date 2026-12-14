@@ -1,0 +1,1460 @@
+<resources>
+    <string name="app_name">Aurabeat</string>
+    <string name="playback_channel_name">Sedang diputar</string>
+    <string name="download_channel_name">Unduhan</string>
+    <string name="download_channel_description">Lagu yang sedang disimpan ke folder Musik Anda</string>
+    <string name="download_notification_title">Mengunduh</string>
+    <string name="download_notification_starting">Memulai</string>
+    <string name="download_notification_queued">%1$s · %2$d lagi dalam antrean</string>
+    <string name="upload_channel_name">Unggahan</string>
+    <string name="upload_channel_description">Lagu yang sedang dikirim ke server WebDAV kamu</string>
+    <string name="upload_notification_title">Mengunggah</string>
+    <string name="upload_notification_queued">%1$s · %2$d lagi dalam antrean</string>
+    <plurals name="uploading_song_count">
+        <item quantity="other">Mengunggah %1$d lagu</item>
+    </plurals>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="close">Tutup</string>
+    <string name="back">Kembali</string>
+    <string name="settings">Pengaturan</string>
+    <string name="search">Cari</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="library">Perpustakaan</string>
+    <string name="radio">Radio</string>
+    <string name="home">Beranda</string>
+    <string name="play">Putar</string>
+    <string name="explore">Jelajahi</string>
+    <string name="listen_now">Dengarkan Sekarang</string>
+    <string name="downloads">Unduhan</string>
+    <string name="downloaded_songs">Lagu yang diunduh</string>
+    <string name="local_music">Musik Lokal</string>
+    <string name="audio_files_on_device">File audio di perangkat</string>
+    <string name="on_device">Di Perangkat</string>
+    <string name="playlists">Playlist</string>
+    <string name="new_playlist">Playlist baru</string>
+    <string name="saved_to_youtube_music">Disimpan ke YouTube Music</string>
+    <string name="sign_in">Masuk</string>
+    <string name="sign_out">Keluar</string>
+    <string name="signed_in">Sudah masuk</string>
+    <string name="not_signed_in">Belum masuk</string>
+    <string name="retry">Coba lagi</string>
+    <string name="shuffle">Acak</string>
+    <string name="more">Lainnya</string>
+    <string name="add_to_playlist">Tambahkan ke playlist</string>
+    <string name="add_to_library">Tambahkan ke perpustakaan</string>
+    <string name="remove_from_library">Hapus dari perpustakaan</string>
+    <string name="download_all">Unduh semua</string>
+    <string name="top_songs">Lagu teratas</string>
+    <string name="suggested">Disarankan</string>
+    <string name="song_count">%1$d lagu</string>
+    <plurals name="song_count_plural">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="artist_count">
+        <item quantity="other">%1$d artis</item>
+    </plurals>
+    <plurals name="album_count">
+        <item quantity="other">%1$d album</item>
+    </plurals>
+    <string name="songs">Lagu</string>
+    <string name="artists">Artis</string>
+    <string name="albums">Album</string>
+    <string name="no_album_metadata">Tidak ada trek ini yang menunjukkan asal albumnya.</string>
+    <string name="search_empty">Cari jutaan lagu di YouTube Music.</string>
+    <string name="recent_searches">Pencarian terbaru</string>
+    <string name="clear">Hapus</string>
+    <string name="search_hint">Artis, Lagu, Lirik, dan Lainnya</string>
+    <string name="recent_search_edit">Ubah “%1$s”</string>
+    <string name="recent_search_remove">Hapus “%1$s” dari pencarian terbaru</string>
+    <string name="storage_required_save">Akses penyimpanan diperlukan untuk menyimpan lagu</string>
+    <string name="storage_required_read">Izin penyimpanan diperlukan untuk membaca file audio lokal</string>
+    <string name="sharing_coming_soon">Fitur berbagi akan segera hadir</string>
+    <string name="already_downloaded">Sudah diunduh</string>
+    <plurals name="downloading_song_count">
+        <item quantity="other">Mengunduh %1$d lagu</item>
+    </plurals>
+    <string name="source">Sumber</string>
+    <string name="lossless_audio">Audio lossless</string>
+    <string name="prefer_lossless">Utamakan lossless</string>
+    <string name="lossless_source_subtitle">FLAC dan ALAC langsung dari sumber</string>
+    <string name="overridden">Ditimpa</string>
+    <string name="add_module_source">Tambahkan sumber modul</string>
+    <string name="remove_source">Hapus sumber ini</string>
+    <string name="test">Uji</string>
+    <string name="testing">Menguji…</string>
+    <string name="connected">Terhubung</string>
+    <string name="account_integrations">Akun &amp; integrasi</string>
+    <string name="account_scrobbling">Akun &amp; scrobbling</string>
+    <string name="rich_presence">Rich presence</string>
+    <string name="scrobbling">Scrobbling</string>
+    <string name="now_playing">Sedang diputar</string>
+    <string name="selected">Dipilih</string>
+    <string name="password">Kata sandi</string>
+    <string name="username">Nama pengguna</string>
+    <string name="login_failed">Login gagal</string>
+    <string name="song_cache_cleared">Cache lagu dibersihkan</string>
+    <string name="image_cache_cleared">Cache gambar dibersihkan</string>
+    <string name="no_equalizer">Tidak ada equalizer sistem di perangkat ini</string>
+    <string name="no_dolby_atmos">Tidak ada panel Dolby Atmos di perangkat ini</string>
+    <string name="dolby_atmos_open_failed">Tidak dapat membuka pengaturan Dolby Atmos</string>
+    <string name="update_available">Pembaruan tersedia: v%1$s</string>
+    <string name="software_update">Pembaruan Perangkat Lunak</string>
+    <string name="update_available_body">aurabeat %1$s tersedia untuk diunduh.</string>
+    <string name="update_downloading_body">Mengunduh aurabeat %1$s…</string>
+    <string name="update_ready_body">aurabeat %1$s siap dipasang.</string>
+    <string name="update_failed_body">Gagal mengunduh aurabeat %1$s.</string>
+    <string name="download_now">Unduh Sekarang</string>
+    <string name="install_now">Pasang Sekarang</string>
+    <string name="later">Nanti</string>
+    <string name="remind_me_later">Ingatkan Nanti</string>
+    <string name="try_again">Coba Lagi</string>
+    <string name="open_releases_page">Buka Halaman Rilis</string>
+    <string name="whats_new">Yang baru</string>
+    <string name="log_copied">Log disalin · %1$d baris</string>
+    <string name="sign_in_youtube_music">Masuk ke YouTube Music</string>
+    <string name="sign_in_discord">Masuk ke Discord</string>
+    <string name="personalized_recommendations">Dapatkan rekomendasi yang dipersonalisasi</string>
+    <string name="play_next">Putar berikutnya</string>
+    <string name="queue">Antrean</string>
+    <string name="source_setup_required">Ketuk untuk menyelesaikan pengaturan</string>
+    <string name="source_unreachable">Tidak dapat dijangkau sekarang · %1$s</string>
+    <string name="checking">Memeriksa…</string>
+    <string name="failed">Gagal</string>
+    <string name="widget_square_label">Sedang diputar 2×2</string>
+    <string name="widget_wide_label">Sedang diputar 4×2</string>
+    <string name="widget_square_description">Sampul album dengan kontrol pemutaran, berbentuk persegi.</string>
+    <string name="widget_wide_description">Sampul album dengan judul lagu dan kontrol pemutaran, selebar aurabeatr.</string>
+    <string name="widget_play">Putar</string>
+    <string name="widget_pause">Jeda</string>
+    <string name="widget_next">Berikutnya</string>
+    <string name="widget_previous">Sebelumnya</string>
+    <string name="widget_artwork">Sampul album</string>
+    <string name="widget_nothing_played">Belum ada yang diputar</string>
+    <string name="widget_open_aurabeat">Buka Laya</string>
+    <string name="widget_preview_title">Judul lagu</string>
+    <string name="widget_preview_artist">Artis</string>
+    <string name="widget_pill_label">Sedang diputar 4×1</string>
+    <string name="widget_library_label">Sedang diputar + Lagu yang disukai 4×2</string>
+    <string name="widget_library_description">Lagu dan kontrol pemutaran, dengan lagu yang kamu sukai di bawahnya.</string>
+    <string name="widget_pill_description">Lagu dengan Suka, Acak, dan kontrol pemutaran dalam satu baris.</string>
+    <string name="widget_preview_pill">Judul lagu - Artis</string>
+    <string name="download_quality">Kualitas unduhan</string>
+    <string name="download_wifi_only">Unduh hanya lewat Wi-Fi</string>
+    <string name="spatial_audio">Audio spasial</string>
+    <string name="spatial_audio_subtitle">Melebarkan trek stereo untuk pengalaman yang lebih imersif</string>
+    <string name="spatial_audio_atmos_subtitle">Dijeda untuk lagu ini — Dolby Atmos sudah spasial</string>
+    <string name="animated_cover_cellular">Putar sampul animasi lewat data seluler</string>
+    <string name="replay">Replay</string>
+    <string name="replay_subtitle">Lagu, artis, album, dan genre teratas Anda</string>
+    <string name="work_out_genres">Hitung genre</string>
+    <string name="export_data">Ekspor data</string>
+    <string name="export_data_subtitle">Pengaturan dan riwayat mendengarkan, sebagai satu file JSON</string>
+    <string name="import_data">Impor data</string>
+    <string name="import_data_subtitle">Mengganti pengaturan dan riwayat di perangkat ini</string>
+    <string name="import_backup_title">Impor cadangan?</string>
+    <string name="choose_file">Pilih file</string>
+    <string name="top_artists">Artis teratas</string>
+    <string name="top_albums">Album teratas</string>
+    <string name="top_genres">Genre teratas</string>
+    <string name="cancel_all">Batalkan semua</string>
+    <string name="language">Bahasa</string>
+    <string name="app_language">Bahasa aplikasi</string>
+    <string name="app_language_description">Pilih bahasa yang digunakan Laya.</string>
+    <string name="english">Inggris</string>
+    <string name="spanish">Spanyol</string>
+    <string name="french">Prancis</string>
+    <string name="german">Jerman</string>
+    <string name="polish">Polandia</string>
+    <string name="portuguese">Portugis</string>
+    <string name="indonesian">Indonesia</string>
+    <string name="hindi">Hindi</string>
+    <string name="bengali">Bengali</string>
+    <string name="japanese">Jepang</string>
+    <string name="russian">Rusia</string>
+    <string name="chinese">China (Sederhana)</string>
+    <string name="chinese_simplified">China (Sederhana)</string>
+    <string name="chinese_traditional">China (Tradisional)</string>
+    <string name="hebrew">Ibrani</string>
+    <string name="italian">Italia</string>
+    <string name="turkish">Turki</string>
+    <string name="thai">Thai</string>
+    <string name="show_all">Lihat semua</string>
+    <string name="grid_view">Kisi</string>
+    <string name="list_view">Daftar</string>
+    <string name="switch_to_grid_view">Beralih ke tampilan grid</string>
+    <string name="switch_to_list_view">Beralih ke tampilan daftar</string>
+    <string name="audio_quality">Kualitas audio</string>
+    <string name="playback">Pemutaran</string>
+    <string name="appearance">Tampilan</string>
+    <string name="storage">Penyimpanan</string>
+    <string name="your_data">Data Anda</string>
+    <string name="miscellaneous">Lainnya</string>
+    <string name="lossless_hq_audio">Audio Lossless / HQ</string>
+    <string name="on_wifi">Saat Wi-Fi</string>
+    <string name="on_mobile_data">Saat data seluler</string>
+    <string name="in_use">Digunakan</string>
+    <string name="blocking">Memblokir</string>
+    <string name="crossfade">Crossfade</string>
+    <string name="crossfade_subtitle">Memadukan satu trek ke trek berikutnya</string>
+    <string name="automix">Automix [BETA]</string>
+    <string name="skip_silence">Lewati keheningan</string>
+    <string name="skip_silence_subtitle">Memotong jeda lebih dari satu detik</string>
+    <string name="skip_silence_float_subtitle">Tidak tersedia pada output float 32-bit</string>
+    <string name="equalizer">Equalizer</string>
+    <string name="equalizer_subtitle">Panel sistem perangkat Anda</string>
+    <string name="show_nerd_stats">Tampilkan statistik teknis</string>
+    <string name="show_nerd_stats_subtitle">Codec, bitrate, dan sample rate pada pemutar</string>
+    <string name="theme">Tema</string>
+    <string name="reduce_animation">Kurangi animasi</string>
+    <string name="reduce_animation_subtitle">Membekukan gradien pemutar utama alih-alih bergerak</string>
+    <string name="system_font">Gunakan font sistem</string>
+    <string name="system_font_subtitle">Menampilkan teks dengan font perangkat Anda, bukan SF Pro</string>
+    <string name="reduce_dynamic_blur">Kurangi blur dinamis</string>
+    <string name="reduce_dynamic_blur_subtitle">Mengganti kaca buram dengan warna solid di seluruh aplikasi</string>
+    <string name="full_screen_cover_art">Sampul aurabeatr penuh</string>
+    <string name="animated_cover_art">Sampul animasi</string>
+    <string name="synced_lyrics">Lirik tersinkron</string>
+    <string name="synced_lyrics_subtitle">Menyorot kata-kata di pemutar saat dinyanyikan</string>
+    <string name="lyrics_sources">Sumber lirik</string>
+    <string name="song_cache_limit">Batas cache lagu</string>
+    <string name="clear_song_cache">Bersihkan cache lagu</string>
+    <string name="clear_song_cache_subtitle">Membebaskan ruang yang digunakan oleh audio yang diunduh</string>
+    <string name="clear_image_cache">Bersihkan cache gambar</string>
+    <string name="clear_image_cache_subtitle">Membebaskan ruang yang digunakan oleh sampul album</string>
+    <string name="play_next_on_swipe">Putar berikutnya saat digeser</string>
+    <string name="dont_repeat_songs">Jangan ulangi lagu dalam sesi ini</string>
+    <string name="stop_music_on_close">Hentikan musik saat ditutup dari aplikasi terbaru</string>
+    <string name="stop_music_on_close_subtitle">Menghentikan pemutaran saat aplikasi digeser keluar dari aplikasi terbaru</string>
+    <string name="hide_volume_bar">Sembunyikan bilah volume</string>
+    <string name="hide_volume_bar_subtitle">Menghapus penggeser volume dari pemutar utama</string>
+    <string name="hide_status_bar_in_player">Sembunyikan bilah status di pemutar</string>
+    <string name="hide_status_bar_in_player_subtitle">Menyembunyikan jam, baterai, dan ikon notifikasi saat pemutar utama terbuka</string>
+    <string name="hide_song_status">Sembunyikan status lagu</string>
+    <string name="hide_song_status_subtitle">Menyembunyikan teks “Diputar dari” atau “Diputar oleh” di pemutar utama</string>
+    <string name="off">Nonaktif</string>
+    <string name="low">Rendah</string>
+    <string name="medium">Sedang</string>
+    <string name="high">Tinggi</string>
+    <string name="standard">Standar</string>
+    <string name="lossless">Lossless</string>
+    <string name="system">Sistem</string>
+    <string name="light">Terang</string>
+    <string name="dark">Gelap</string>
+    <string name="full_screen_cover_art_subtitle">Membuat sampul memenuhi tepi pemutar alih-alih berbentuk persegi</string>
+    <string name="animated_cover_art_subtitle">Memutar video berulang yang disertakan beberapa rilisan alih-alih sampul diam</string>
+    <string name="dont_repeat_songs_subtitle">Putar Otomatis tidak akan menyarankan lagu yang sudah diputar atau disarankan dalam sesi ini</string>
+    <string name="download_quality_subtitle">%1$s per trek, apa pun koneksinya</string>
+    <string name="filter_non_music_audio">Filter audio non-musik</string>
+    <string name="filter_non_music_audio_subtitle">Menyembunyikan klip di bawah 30 detik, file WAV, catatan suara, rekaman, dan suara sistem</string>
+    <string name="performance">Performa</string>
+    <string name="high_performance_mode">Mode performa tinggi</string>
+    <string name="high_performance_subtitle">Menggunakan animasi dan blur penuh, serta meminta refresh rate aurabeatr yang lebih tinggi</string>
+    <string name="high_performance_active">%1$d Hz diminta. Android dapat menurunkannya saat diperlukan.</string>
+    <string name="beta">Beta</string>
+    <string name="refresh_rate">Kecepatan refresh</string>
+    <string name="high_performance_before_enabling">Sebelum mengaktifkan</string>
+    <string name="high_performance_battery_warning">Atur dulu penggunaan baterai Laya ke Tidak Dibatasi. Refresh rate yang lebih tinggi menggunakan lebih banyak baterai, CPU, dan GPU, serta dapat membuat perangkat Anda menjadi hangat.</string>
+    <string name="open_battery_settings">Buka pengaturan baterai</string>
+    <string name="enable_high_performance_title">Aktifkan mode performa tinggi?</string>
+    <string name="enable_high_performance_confirmation">Aktifkan hanya jika penggunaan baterai Laya diatur ke Tidak Dibatasi. Android tetap dapat membatasi refresh rate saat perangkat panas atau baterai lemah.</string>
+    <string name="enable">Aktifkan</string>
+    <string name="not_yet">Belum</string>
+    <string name="activity">Aktivitas</string>
+    <string name="activity_competing">Berkompetisi</string>
+    <string name="activity_dialog_message">Kata kerja yang ditampilkan di atas kartu.</string>
+    <string name="activity_listening">Mendengarkan</string>
+    <string name="activity_name_message">Apa yang mengikuti kata kerja di profil. Kosongkan untuk menggunakan %1$s.</string>
+    <string name="activity_playing">Bermain</string>
+    <string name="activity_watching">Menonton</string>
+    <string name="add_to_queue">Tambahkan ke antrean</string>
+    <string name="after_this_song">Setelah lagu ini</string>
+    <string name="always_on">Selalu aktif</string>
+    <string name="api_token">Token API</string>
+    <string name="audio_quality_connection">Saat %1$s</string>
+    <string name="back_in_future_version">Akan kembali di versi mendatang</string>
+    <string name="buttons">Tombol</string>
+    <string name="clear_name">Hapus nama</string>
+    <string name="connect_account_first">Hubungkan akun terlebih dahulu</string>
+    <string name="connected_presence_off">Terhubung, presence nonaktif</string>
+    <string name="copy_log">Salin log</string>
+    <string name="couldnt_find">Tidak dapat menemukan %1$s</string>
+    <string name="couldnt_open_link">Tidak dapat membuka tautan itu</string>
+    <string name="create_playlist">Buat playlist</string>
+    <string name="customize_card">Sesuaikan kartu</string>
+    <string name="customize_card_subtitle">Status, teks, dan kedua tombol</string>
+    <string name="delete">Hapus</string>
+    <string name="disconnect">Putuskan</string>
+    <string name="discord">Discord</string>
+    <string name="discord_account">Akun Discord</string>
+    <string name="discord_button_variables">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek yang sedang diputar.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name}, dan {album_name} akan digantikan dengan trek tersebut. Tombol pertama membuka lagu di YouTube Music dan tombol kedua membuka proyek ini.</string>
+    <string name="discord_presence_footer">Kartu diperbarui saat trek, posisi, atau status pemutaran berubah. Kartu akan hilang saat pemutaran berhenti.</string>
+    <string name="discord_show_audio_quality">Tampilkan kualitas audio</string>
+    <string name="discord_show_audio_quality_subtitle">Spesifikasi Hi-Res, lossless, dan Dolby di kartu status</string>
+    <string name="discord_sign_in_footer">Masuk akan membuka halaman login Discord. Tidak ada yang diketik ke Laya.</string>
+    <string name="discord_token">Token Discord</string>
+    <string name="discord_token_description">Tempel token akun Discord Anda. Token ini tetap terenkripsi di perangkat ini dan hanya dikirim ke Discord.</string>
+    <string name="discord_token_rejected">Discord menolak token tersebut.</string>
+    <string name="discord_token_warning">Discord tidak menyediakan API yang memungkinkan aplikasi mengatur presence Anda, sehingga fitur ini masuk sebagai akun Anda dan menggunakan protokol Discord. Token Anda tetap terenkripsi di perangkat ini dan hanya dikirim ke Discord. Token ini memberikan akses ke seluruh akun Anda, dan otomatisasi akun melanggar ketentuan aurabeatnan Discord. Gunakan hanya jika Anda menerima risiko ini.</string>
+    <string name="dislike">Tidak suka</string>
+    <string name="done">Selesai</string>
+    <string name="download">Unduh</string>
+    <string name="download_quality_dialog_subtitle">Untuk file yang disimpan di perangkat ini</string>
+    <string name="downloaded">Diunduh</string>
+    <string name="drag_to_reorder">Seret untuk mengatur ulang urutan</string>
+    <string name="enabled">Aktif</string>
+    <string name="enter_token_instead">Masukkan token sebagai gantinya</string>
+    <string name="enter_token_instead_subtitle">Gunakan ini jika halaman login tidak dimuat</string>
+    <string name="enter_token_to_enable">Masukkan token untuk mengaktifkan</string>
+    <string name="first_button">Tombol pertama</string>
+    <string name="got_it">Mengerti</string>
+    <string name="pause">Jeda</string>
+    <string name="shuffle_on">Acak aktif</string>
+    <string name="shuffle_off">Acak nonaktif</string>
+    <string name="mono">Mono</string>
+    <string name="stereo">Stereo</string>
+    <string name="history">Riwayat</string>
+    <string name="sources">Sumber</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="mobile_data">Data seluler</string>
+    <string name="couldnt_load_tracks">Tidak dapat memuat trek ini</string>
+    <string name="wifi_only_download_refusal">Unduhan dibatasi hanya lewat Wi-Fi. Nonaktifkan itu di Pengaturan untuk menggunakan data seluler.</string>
+    <string name="pinned_playlist_limit">Hanya %1$d playlist yang dapat disematkan</string>
+    <string name="downloaded_playlist">Playlist yang diunduh</string>
+    <string name="library_sign_in_description">Masuk ke akun Google Anda untuk melihat lagu yang disukai, playlist, dan riwayat YouTube Music Anda.</string>
+    <string name="downloads_progress">Unduhan · %1$d%%</string>
+    <string name="downloads_finished">Unduhan · selesai</string>
+    <string name="downloading_progress">Mengunduh · %1$d%%</string>
+    <string name="starting">Memulai</string>
+    <string name="saved_to_aurabeat_folder">Disimpan ke Music/Laya</string>
+    <string name="nothing_downloading">Tidak ada yang sedang diunduh</string>
+    <string name="nothing_to_explore">Belum ada yang bisa dijelajahi saat ini</string>
+    <string name="no_youtube_music_results">Tidak ada hasil dari YouTube Music</string>
+    <string name="library_empty">Belum ada apa pun di perpustakaan Anda</string>
+    <string name="history_sign_in_required">Masuk untuk melihat apa yang telah Anda dengarkan</string>
+    <string name="history_empty">Belum ada yang diputar</string>
+    <string name="no_results">Tidak ada hasil</string>
+    <string name="downloaded_playlist_empty">Tidak ada lagi dari playlist ini yang tersimpan di perangkat ini</string>
+    <string name="no_local_audio_found">Tidak ada file audio yang ditemukan di perangkat ini</string>
+    <string name="no_internet_connection">Tidak ada koneksi internet</string>
+    <string name="youtube_request_rejected">YouTube Music menolak permintaan ini. Coba masuk lagi.</string>
+    <string name="something_went_wrong">Terjadi kesalahan</string>
+    <string name="unknown_artist">Artis tidak dikenal</string>
+    <plurals name="downloads_failed_count">
+        <item quantity="other">Unduhan · %1$d gagal</item>
+    </plurals>
+    <plurals name="download_waiting_count">
+        <item quantity="other">%1$d menunggu</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="other">%1$d selesai</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="other">%1$d gagal</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="other">Semua %1$d lagu diunduh</item>
+    </plurals>
+    <string name="your_playlists">Playlist Anda</string>
+    <string name="who_can_see_it">Siapa yang dapat melihatnya</string>
+    <string name="about_artist">Tentang artis</string>
+    <string name="about_album">Tentang album</string>
+    <string name="nothing_matches">Tidak ada yang cocok dengan “%1$s”</string>
+    <string name="close_search">Tutup pencarian</string>
+    <string name="less">Lebih sedikit</string>
+    <string name="song_count_with_minutes">%1$s, %2$d menit</string>
+    <string name="song_count_with_duration">%1$s, %2$s</string>
+    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d menit</string>
+    <plurals name="hour_count">
+        <item quantity="other">%1$d jam</item>
+    </plurals>
+    <plurals name="songs_will_play_next">
+        <item quantity="other">%1$d lagu akan diputar berikutnya</item>
+    </plurals>
+    <plurals name="songs_added_to_queue">
+        <item quantity="other">%1$d lagu ditambahkan ke antrean</item>
+    </plurals>
+    <plurals name="log_copied_line_count">
+        <item quantity="other">Log disalin · %1$d baris</item>
+    </plurals>
+    <string name="integrate_spotify_canvas">Siapkan Spotify Canvas</string>
+    <string name="lastfm_login">Login Last.fm</string>
+    <string name="lastfm_login_description">Masuk dengan akun Last.fm Anda untuk mengaktifkan scrobbling.</string>
+    <string name="lastfm_now_playing_subtitle">Perbarui Last.fm dengan apa yang sedang Anda dengarkan</string>
+    <string name="lead_with_song">Utamakan lagu</string>
+    <string name="lead_with_song_subtitle">Menempatkan judul pada baris tebal, bukan artis</string>
+    <string name="like">Suka</string>
+    <string name="listenbrainz_token">Token ListenBrainz</string>
+    <string name="listenbrainz_token_description">Tempel token pengguna ListenBrainz Anda untuk mengaktifkan scrobbling.</string>
+    <string name="listening_history">Riwayat mendengarkan</string>
+    <string name="lyrics_sources_order">Sumber dicoba dalam urutan ini. Seret untuk mengatur ulang urutannya. Sumber pertama yang memiliki lirik akan digunakan, kecuali lirik per suku kata diprioritaskan.</string>
+    <string name="max_delay">Penundaan maksimum</string>
+    <string name="max_delay_subtitle">Penundaan scrobble maksimum dalam detik</string>
+    <string name="min_song_duration">Durasi lagu minimum</string>
+    <string name="min_song_duration_subtitle">Lagu yang lebih pendek tidak akan di-scrobble</string>
+    <string name="monthly_listeners">%1$s pendengar bulanan</string>
+    <string name="name">Nama</string>
+    <string name="no_playlists_yet">Belum ada playlist. Gunakan baris di atas untuk membuat satu.</string>
+    <string name="no_tracks_here">Tidak ada trek di sini</string>
+    <string name="not_connected">Tidak terhubung</string>
+    <string name="one_hour">1 jam</string>
+    <string name="open_album">Buka album</string>
+    <string name="open_artist">Buka artis</string>
+    <string name="pause_after_a_while">Jeda pemutaran setelah beberapa saat</string>
+    <string name="pause_after_song">Menjeda saat lagu ini berakhir</string>
+    <string name="pause_countdown">%1$s hingga pemutaran dijeda</string>
+    <string name="play_to_preview">Putar sesuatu untuk mengisi pratinjau.</string>
+    <string name="playlist_name">Nama playlist</string>
+    <string name="presence">Kehadiran</string>
+    <string name="preview">Pratinjau</string>
+    <string name="prioritize_syllable_lyrics">Prioritaskan lirik per suku kata</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Terus mencari melebihi kecocokan tersinkron per baris untuk mendapatkan lirik kata demi kata</string>
+    <string name="quality_hourly">%1$s · %2$s</string>
+    <string name="quality_per_track">%1$s · %2$s per trek</string>
+    <string name="queued">Dalam antrean</string>
+    <string name="remove">Hapus</string>
+    <string name="remove_from_liked">Hapus dari Musik yang Disukai</string>
+    <string name="remove_from_playlist">Hapus dari playlist ini</string>
+    <string name="rename_playlist">Ganti nama playlist</string>
+    <string name="reorder_songs">Atur ulang urutan lagu</string>
+    <string name="reorder_failed">Tidak dapat menyimpan urutan baru</string>
+    <string name="playlist_reordered">Urutan playlist disimpan</string>
+    <string name="save_order">Simpan</string>
+    <string name="reset_to_default">Setel ulang ke default</string>
+    <string name="rich_presence_footer">Tampilkan apa yang sedang Anda putar di profil Discord Anda.</string>
+    <string name="save_name">Simpan nama</string>
+    <string name="saved_to_downloads">Disimpan ke Unduhan</string>
+    <string name="saved_to_youtube_music_account">Disimpan ke akun YouTube Music Anda</string>
+    <string name="scrobble_delay">Penundaan scrobble</string>
+    <string name="scrobble_delay_subtitle">Seberapa jauh ke dalam lagu untuk melakukan scrobble</string>
+    <string name="scrobble_timing">Waktu scrobble</string>
+    <string name="scrobble_tracks">Scrobble trek</string>
+    <string name="scrobble_tracks_subtitle">Catat putaran ke linimasa Last.fm Anda</string>
+    <string name="scrobbling_footer">Scrobble apa yang Anda dengarkan ke Last.fm dan ListenBrainz.</string>
+    <string name="scrobbling_paused_footer">Last.fm dan ListenBrainz dijeda untuk rilisan ini dan akan kembali nanti. Koneksi yang ada tetap tersimpan.</string>
+    <string name="search_this_folder">Cari di folder ini</string>
+    <string name="search_this_list">Cari di daftar ini</string>
+    <string name="second_button">Tombol kedua</string>
+    <string name="share">Bagikan</string>
+    <string name="sharing_as">Berbagi sebagai @%1$s</string>
+    <string name="sharing_listens">Membagikan yang Anda dengarkan</string>
+    <string name="show_what_playing">Tampilkan apa yang sedang saya putar</string>
+    <string name="signed_in_as">Masuk sebagai %1$s</string>
+    <string name="signing_in">Sedang masuk…</string>
+    <string name="sleep_timer">Timer tidur</string>
+    <string name="sources_no_lossless">Tidak ada sumber aktif yang dapat menyediakan audio lossless. Tambahkan modul kustom untuk memutar file lossless yang tersedia tanpa transcoding.</string>
+    <string name="sources_order_footer">Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, Laya mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik.</string>
+    <string name="sources_order_header">Sumber, dicoba dalam urutan ini</string>
+    <string name="sources_quality_capped">Koneksi ini diatur di bawah Kualitas tinggi, sehingga stream ditranskode agar sesuai dengan batas tersebut. Unduhan tidak terpengaruh.</string>
+    <string name="jiosaavn_mismatch_warning">Bisa mencocokkan versi lagu yang salah. Aktifkan dengan risiko sendiri.</string>
+    <string name="enable_jiosaavn">Aktifkan JioSaavn?</string>
+    <string name="enable_anyway">Tetap aktifkan</string>
+    <string name="sources_subtitle">Dari mana audio berasal dan urutan yang digunakan</string>
+    <string name="source_matching">Pencocokan sumber</string>
+    <string name="upgrade_length_slack">Toleransi durasi lagu</string>
+    <string name="upgrade_length_slack_subtitle">Selisih durasi maksimum yang diizinkan untuk stream pengganti</string>
+    <string name="upgrade_length_slack_footer">Toleransi lebih besar menerima lebih banyak kecocokan sumber; toleransi lebih kecil lebih ketat. Bawaannya 3 detik.</string>
+    <string name="seconds_short">%1$d dtk</string>
+    <string name="spotify_canvas_setup">Siapkan Spotify</string>
+    <string name="spotify_canvas_auto_hide">Sembunyikan kontrol otomatis</string>
+    <string name="spotify_canvas_auto_hide_subtitle">Menciutkan setengah pemutar setelah 5 detik saat Spotify Canvas diputar</string>
+    <string name="prioritize_spotify_canvas">Prioritaskan Spotify Canvas</string>
+    <string name="prioritize_spotify_canvas_subtitle">Coba Spotify sebelum Apple Music dan penyedia sampul animasi lainnya</string>
+    <string name="status">Status</string>
+    <string name="status_dialog_message">Apa yang ditampilkan akun Anda saat presence aktif.</string>
+    <string name="status_dnd">Jangan ganggu</string>
+    <string name="status_dnd_detail">Garis merah. Juga menonaktifkan notifikasi.</string>
+    <string name="status_idle">Tidak aktif</string>
+    <string name="status_idle_detail">Bulan sabit oranye, ditampilkan sebagai tidak ada di tempat</string>
+    <string name="status_online">Online</string>
+    <string name="status_online_detail">Titik hijau</string>
+    <string name="subscribers">%1$s pelanggan</string>
+    <string name="tap_to_connect">Ketuk untuk menghubungkan</string>
+    <string name="tap_to_sign_in">Ketuk untuk masuk</string>
+    <string name="tap_to_sign_in_discord">Ketuk untuk masuk dengan Discord</string>
+    <string name="token">Token</string>
+    <string name="turn_off_timer">Matikan timer</string>
+    <string name="undo_dislike">Batalkan tidak suka</string>
+    <string name="verb_competing">Berkompetisi di</string>
+    <string name="verb_listening">Mendengarkan</string>
+    <string name="verb_playing">Bermain</string>
+    <string name="verb_watching">Menonton</string>
+    <plurals name="minute_count">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <string name="biggest_day_note">Hari terbesar Anda adalah %1$s dengan %2$s waktu mendengarkan.</string>
+    <string name="close_replay">Tutup Replay</string>
+    <string name="couldnt_draw_picture">Tidak dapat membuat gambar</string>
+    <string name="default_replay_holder">Pendengar Laya</string>
+    <string name="different_albums">Album yang berbeda</string>
+    <string name="genres_pending">Genre akan muncul seiring bertambahnya riwayat mendengarkan Anda</string>
+    <string name="hour_am">%1$d AM</string>
+    <string name="hour_pm">%1$d PM</string>
+    <string name="hours_minutes_short">%1$dj %2$dm</string>
+    <string name="listen_most_around">Anda paling banyak mendengarkan sekitar %1$s.</string>
+    <string name="lyrics_share_title">Bagikan lirik</string>
+    <string name="lyrics_share_description">Baris yang kamu pilih, ditata pada kartu bersama sampul.</string>
+    <string name="lyrics_share_story">Jadikan story</string>
+    <string name="lyrics_share_story_revert">Kembali ke kartu</string>
+    <string name="lyrics_share_video">Video</string>
+    <string name="lyrics_share_image">Gambar</string>
+    <string name="lyrics_share_saving">Menyimpan…</string>
+    <string name="lyrics_share_gradient">Gradien</string>
+    <string name="lyrics_share_canvas">Kanvas</string>
+    <string name="lyrics_share_show_logo">Tampilkan logo Laya</string>
+    <string name="lyrics_share_making_video">Membuat video…</string>
+    <string name="listening_shape">Pola mendengarkan Anda</string>
+    <string name="member_since">Anggota sejak</string>
+    <string name="member_since_value">Anggota sejak %1$s</string>
+    <string name="midday">tengah hari</string>
+    <string name="midnight">tengah malam</string>
+    <string name="minutes">Menit</string>
+    <string name="minutes_grouped_short">%1$s mnt</string>
+    <string name="minutes_listened">Menit yang didengarkan</string>
+    <string name="minutes_short">%1$d mnt</string>
+    <string name="not_enough_listening">Belum cukup riwayat mendengarkan</string>
+    <string name="not_enough_this_month">Putar beberapa lagu lagi bulan ini untuk membuka Replay Anda.</string>
+    <string name="pinned">Disematkan</string>
+    <string name="replay_across"> di seluruh </string>
+    <string name="replay_album_end"> menyita perhatian Anda.</string>
+    <string name="replay_album_focus">Satu album</string>
+    <string name="replay_album_start">Kali ini, </string>
+    <string name="replay_artist_end"> terus Anda dengarkan.</string>
+    <string name="replay_artist_focus">Satu artis</string>
+    <string name="replay_artist_start">Sepanjang bulan ini, </string>
+    <string name="replay_empty_description">Dengarkan sedikit lebih banyak dan Laya akan mengubah riwayat Anda menjadi Replay.</string>
+    <string name="replay_genre_end"> membentuk selera musik Anda.</string>
+    <string name="replay_genre_focus">Genre Anda</string>
+    <string name="replay_genre_start">Bersama-sama, </string>
+    <string name="replay_habits_middle"> dari </string>
+    <string name="replay_habits_start">Anda menjelajahi </string>
+    <string name="replay_hours_across">%1$s jam</string>
+    <string name="replay_intro_end"> Anda sudah siap.</string>
+    <string name="replay_intro_start">Replay </string>
+    <string name="replay_minutes_end"> bersama musik.</string>
+    <string name="replay_minutes_start">Anda menghabiskan </string>
+    <string name="replay_minutes_value">%1$s</string>
+    <plurals name="replay_minutes_unit">
+        <item quantity="other">%1$s menit</item>
+    </plurals>
+    <string name="replay_mostly_around">, biasanya sekitar %1$s.</string>
+    <string name="replay_private_counting">Dibuat secara pribadi dari riwayat mendengarkan Anda di perangkat ini</string>
+    <string name="replay_share_card_description">Kartu yang rapi dengan sorotan utama riwayat mendengarkan Anda.</string>
+    <string name="replay_share_summary_description">Gambaran lengkap dengan lagu, artis, album, genre, dan kebiasaan mendengarkan.</string>
+    <string name="replay_songs_end"> mengisi bulan Anda.</string>
+    <string name="replay_songs_start">Secara keseluruhan, </string>
+    <string name="replay_summary_start">Riwayat mendengarkan Anda memiliki </string>
+    <string name="saved">Disimpan</string>
+    <string name="saved_bang">Tersimpan!</string>
+    <string name="share_my_replay">Bagikan Replay saya</string>
+    <string name="share_your_lyrics">Kirim kartu lirikmu</string>
+    <string name="share_your_replay">Bagikan Replay Anda</string>
+    <string name="tap_share_for_picture">Ketuk Bagikan untuk membuat gambar</string>
+    <string name="top_album">Album teratas</string>
+    <string name="top_artist">Artis teratas</string>
+    <string name="top_genre">Genre teratas</string>
+    <string name="top_song">Lagu teratas</string>
+    <string name="when_you_listen_the_most">Saat Anda paling banyak mendengarkan</string>
+    <string name="your_biggest_day">Hari terbesar Anda: %1$s</string>
+    <string name="your_listening_experience">Pengalaman mendengarkan Anda</string>
+    <string name="your_lyrics_card">Kartu lirikmu</string>
+    <string name="your_replay">Replay Anda</string>
+    <plurals name="replay_artist_count">
+        <item quantity="other">%1$s artis</item>
+    </plurals>
+    <plurals name="replay_play_count">
+        <item quantity="other">%1$s putaran</item>
+    </plurals>
+    <plurals name="replay_song_count">
+        <item quantity="other">%1$s lagu</item>
+    </plurals>
+    <string name="all_audio_folders">Semua folder audio</string>
+    <string name="local_music_folder">Folder musik lokal</string>
+    <string name="sort_music">Urutkan musik</string>
+    <string name="sort_title_ascending">Alfabet (A ke Z)</string>
+    <string name="sort_title_descending">Alfabet (Z ke A)</string>
+    <string name="sort_date_added">Tanggal ditambahkan (terbaru dahulu)</string>
+    <string name="sort_date_modified">Tanggal diubah (terbaru dahulu)</string>
+    <string name="use_all_audio_folders">Gunakan semua folder audio</string>
+    <string name="use_all_audio_folders_subtitle">Menghapus batas folder dan memindai musik di seluruh perangkat</string>
+    <string name="album">album</string>
+    <string name="artist">artis</string>
+    <string name="webdav">WebDAV</string>
+    <string name="webdav_subtitle">Musik di server kamu</string>
+    <string name="webdav_not_configured">Hubungkan server di Sumber</string>
+    <string name="webdav_empty">Tidak ada file audio di server WebDAV. Periksa URL di Setelan.</string>
+    <string name="webdav_description">Arahkan Laya ke folder musik WebDAV — direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV.</string>
+    <string name="webdav_server_url">URL server</string>
+    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
+    <string name="webdav_disconnect">Putuskan</string>
+    <string name="webdav_test_failed">Tidak bisa dijangkau: %1$s</string>
+    <string name="upload_to_webdav">Unggah ke WebDAV</string>
+    <string name="webdav_conflict_title">“%1$s” sudah ada di server</string>
+    <string name="webdav_conflict_message">Timpa, atau simpan kedua salinan?</string>
+    <string name="webdav_overwrite">Timpa</string>
+    <string name="webdav_keep_both">Simpan keduanya</string>
+    <string name="webdav_skip">Lewati</string>
+    <string name="webdav_apply_to_all">Terapkan ke semua</string>
+    <string name="webdav_upload_summary">%1$d terunggah · %2$d dilewati · %3$d gagal</string>
+    <string name="smb">SMB</string>
+    <string name="smb_subtitle">Musik di folder berbagi</string>
+    <string name="smb_not_configured">Hubungkan folder berbagi di Sumber</string>
+    <string name="smb_empty">Tidak ada file audio di folder berbagi SMB. Periksa server di Sumber.</string>
+    <string name="smb_description">Arahkan Laya ke folder musik bersama — NAS atau folder berbagi Windows lewat SMB.</string>
+    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
+    <string name="smb_share_hint">Nama share, mis. Music</string>
+    <string name="smb_folder_hint">Folder (opsional)</string>
+    <string name="smb_disconnect">Putuskan</string>
+    <string name="smb_test_failed">Tidak bisa dijangkau: %1$s</string>
+    <string name="playlist">playlist</string>
+    <string name="open">Buka</string>
+    <string name="open_playlist">Buka playlist</string>
+    <string name="pin">Sematkan di Perpustakaan</string>
+    <string name="unpin">Lepas sematan dari Perpustakaan</string>
+    <string name="rename">Ganti nama</string>
+    <string name="downloading">Mengunduh</string>
+    <string name="delete_playlist">Hapus playlist</string>
+    <string name="delete_download">Hapus unduhan</string>
+    <string name="delete_playlist_confirmation">Hapus “%1$s”? Ketuk lagi untuk konfirmasi.</string>
+    <string name="delete_download_confirmation">Hapus “%1$s” dari perangkat ini? Ketuk lagi untuk konfirmasi.</string>
+    <string name="running">Berjalan</string>
+    <string name="version_alignment_status">%1$s · %2$s</string>
+    <string name="version_cut_not_fetched">belum diambil</string>
+    <string name="version_cut_fetching">mengambil</string>
+    <string name="version_cut_measuring">menganalisis</string>
+    <string name="version_cut_aligned">selaras</string>
+    <string name="automix_enabled_subtitle">Mengatur waktu dan memadukan setiap transisi dari trek itu sendiri. Nonaktifkan jika ponsel menjadi panas atau pemutaran tersendat.</string>
+    <string name="automix_disabled_subtitle">Mengatur waktu dan memadukan transisi secara otomatis, tanpa penggeser. Performa dapat bervariasi pada perangkat yang lebih lambat.</string>
+    <string name="advanced_automix">Automix Lanjutan</string>
+    <string name="advanced_automix_subtitle">Mencampur seperti DJ: menjaga ketukan tetap selaras, melakukan setiap perpindahan tepat di ketukan, dan memotong antar lagu yang tidak cocok. Tanpa pemrosesan tambahan.</string>
+    <string name="no_lyrics_sources_enabled">Tidak ada. Lirik tidak akan diambil.</string>
+    <string name="song_cache_large_subtitle">Menyimpan hingga %1$s audio yang diunduh di disk. Ini dapat memakan porsi ruang kosong yang cukup besar.</string>
+    <string name="song_cache_limit_subtitle">Menyimpan audio yang diunduh di disk untuk pencarian posisi dan pemutaran ulang instan</string>
+    <string name="replay_genres_enabled_subtitle">Meminta genre artis dari Last.fm. Hanya nama artis yang dikirim.</string>
+    <string name="replay_genres_disabled_subtitle">Grafik genre Replay tetap tersembunyi selama ini nonaktif</string>
+    <string name="swipe_plays_next">Menggeser lagu memutarnya berikutnya</string>
+    <string name="swipe_adds_to_queue">Saat dinonaktifkan, menggeser menambahkan lagu ke akhir antrean</string>
+    <string name="import_backup_warning">Ini akan mengganti pengaturan dan riwayat mendengarkan perangkat ini dengan isi file tersebut. Ekspor data saat ini terlebih dahulu jika ingin menyimpannya.</string>
+    <string name="youtube_music_account">Akun YouTube Music</string>
+    <string name="tap_to_sign_in_google">Ketuk untuk masuk dengan Google</string>
+    <string name="export_succeeded">Berhasil mengekspor pengaturan dan %1$s</string>
+    <string name="export_failed">Ekspor gagal: %1$s</string>
+    <string name="import_succeeded">Berhasil mengimpor %1$s dari v%2$s</string>
+    <string name="import_failed">Impor gagal: %1$s</string>
+    <string name="unknown_error">kesalahan tidak diketahui</string>
+    <string name="no_listening_history">tidak ada riwayat mendengarkan</string>
+    <plurals name="listening_month_count">
+        <item quantity="other">%1$d bulan mendengarkan</item>
+    </plurals>
+    <string name="no_local_albums">Belum ada yang termasuk album atau playlist di sini. Unduh album atau playlist lengkap dan akan muncul di sini.</string>
+    <string name="play_your_replay">Putar Replay Anda</string>
+    <string name="counted_on_device_with_aurabeat">Dihitung di perangkat ini dengan Laya</string>
+    <string name="this_month">Bulan ini</string>
+    <string name="this_year">Tahun ini</string>
+    <string name="all_time">Sepanjang waktu</string>
+
+    <!-- Listen together -->
+    <string name="listen_together">Dengar bersama</string>
+    <string name="listen_together_subtitle">Bagikan kode dan putar musik yang sama, serempak</string>
+    <string name="listen_together_in_party">Dalam pesta · %1$s</string>
+    <string name="listen_together_sign_in_footer">Mendengar bersama butuh akun, supaya semua orang di pesta bisa lihat siapa saja yang ikut.</string>
+    <string name="listen_together_server">Server pesta</string>
+    <string name="listen_together_server_online">Online · %1$d ms</string>
+    <string name="listen_together_server_online_fallback">Online (cadangan bawaan) · %1$d ms</string>
+    <string name="listen_together_server_offline">Sedang tidak bisa dihubungi</string>
+    <string name="listen_together_server_checking">Memeriksa…</string>
+    <string name="listen_together_server_unknown">Ketuk untuk memeriksa</string>
+    <string name="listen_together_custom_server">Pakai server sendiri</string>
+    <string name="listen_together_custom_server_footer">Biarkan kosong untuk memakai server bawaan. Kalau kamu menjalankan salinan sendiri, semua orang di pesta harus diarahkan ke server yang sama.</string>
+    <string name="listen_together_using_default">Memakai server bawaan</string>
+    <string name="listen_together_remove_server">Hapus server</string>
+    <string name="listen_together_switched_to_default">Beralih ke server bawaan</string>
+    <string name="listen_together_custom_server_saved">Server kustom disimpan</string>
+    <string name="listen_together_create">Buat pesta</string>
+    <string name="listen_together_create_subtitle">Dapatkan kode untuk dibagikan ke teman</string>
+    <string name="listen_together_create_footer">Kamu dapat kode enam karakter. Siapa pun yang punya kodenya bisa ikut, sampai %1$d perangkat termasuk milikmu.</string>
+    <string name="listen_together_profile">Profil pestamu</string>
+    <string name="listen_together_nickname_hint">Nama panggilan untuk pesta ini</string>
+    <string name="listen_together_party_size">Ukuran pesta</string>
+    <string name="listen_together_party_size_subtitle">Pilih 2–10 pendengar</string>
+    <string name="listen_together_host_controls">Hanya kamu yang bisa mengubah kapasitas atau mengeluarkan pendengar</string>
+    <string name="listen_together_remove">Keluarkan</string>
+    <string name="listen_together_activity">Aktivitas terbaru</string>
+    <string name="listen_together_activity_footer">Hanya sesi ini · terbaru dulu · hingga 100 aksi</string>
+    <string name="listen_together_activity_played">Memulai pemutaran</string>
+    <string name="listen_together_activity_paused">Menjeda pemutaran</string>
+    <string name="listen_together_activity_seeked">Menggeser posisi lagu</string>
+    <string name="listen_together_activity_skipped">Melompat ke depan</string>
+    <string name="listen_together_activity_went_back">Kembali ke sebelumnya</string>
+    <string name="listen_together_activity_added">Menambahkan ke antrean</string>
+    <string name="listen_together_activity_removed_track">Menghapus lagu dari antrean</string>
+    <string name="listen_together_activity_cleared">Mengosongkan lagu berikutnya</string>
+    <string name="listen_together_activity_reordered">Mengatur ulang antrean</string>
+    <string name="listen_together_activity_removed_member">Mengeluarkan pendengar</string>
+    <string name="listen_together_activity_changed_size">Mengubah ukuran pesta</string>
+    <string name="listen_together_activity_updated">Memperbarui pesta</string>
+    <string name="listen_together_join">Ikut pesta</string>
+    <string name="listen_together_join_action">Ikut</string>
+    <string name="listen_together_code_hint">Enam huruf atau angka</string>
+    <string name="listen_together_code">Kode pesta</string>
+    <string name="listen_together_code_footer">Bacakan atau kirimkan. Huruf O dan I tidak dipakai, jadi “o” selalu berarti nol.</string>
+    <string name="copy_code">Salin kode</string>
+    <string name="listen_together_share_text">Dengarkan bareng aku di Laya — kode pesta %1$s</string>
+    <string name="listen_together_now_playing">Sedang diputar</string>
+    <string name="listen_together_nothing_playing">Belum ada yang diputar</string>
+    <string name="listen_together_listening">Mendengarkan · %1$d dari %2$d</string>
+    <string name="listen_together_members_footer">Satu pesta menampung %1$d perangkat. Siapa pun di dalamnya bisa mengatur musik.</string>
+    <string name="listen_together_you">Kamu</string>
+    <string name="listen_together_host">Tuan rumah</string>
+    <string name="listen_together_away">Sedang menjauh — tempatnya ditahan</string>
+    <string name="listen_together_landing_title">Mulai pesta</string>
+    <string name="listen_together_landing_subtitle">Karena musik lebih seru didengar bersama. Ajak teman mendengarkan dan menambahkan lagu secara langsung, di mana pun mereka berada.</string>
+    <string name="listen_together_create_action">Buat pesta</string>
+    <string name="listen_together_join_existing">Ikut yang sudah ada</string>
+    <string name="listen_together_create_sheet_subtitle">Pilih bagaimana kamu tampil, dan berapa orang yang bisa ikut.</string>
+    <string name="listen_together_creating">Membuat…</string>
+    <string name="listen_together_joining">Bergabung…</string>
+    <string name="listen_together_full">Pesta ini sudah penuh</string>
+    <string name="listen_together_join_question">Ikut pesta %1$s?</string>
+    <string name="listen_together_join_question_unnamed">Ikut pesta ini?</string>
+    <string name="listen_together_not_now">Nanti saja</string>
+    <string name="listen_together_preview_footer">Orang di pesta akan melihat nama dan foto profilmu.</string>
+    <string name="listen_together_invite_title">Ajak teman ke pestamu</string>
+    <string name="listen_together_share_link">Bagikan link</string>
+    <string name="listen_together_scan_qr">Pindai kode QR</string>
+    <string name="listen_together_scan_qr_subtitle">Biarkan teman memindai ini untuk ikut.</string>
+    <string name="listen_together_invite">Undang</string>
+    <string name="listen_together_host_only">Hanya aku yang mengatur musik</string>
+    <string name="listen_together_host_only_subtitle">Yang lain ikut mendengarkan dan bisa menjeda di perangkat masing-masing</string>
+    <string name="listen_together_host_only_notice">Hanya host yang bisa mengatur musik</string>
+    <string name="listen_together_leave">Keluar dari pesta</string>
+    <string name="listen_together_leave_subtitle">Yang lain tetap mendengarkan</string>
+    <string name="listen_together_reconnecting">Menyambung ulang…</string>
+    <string name="listen_together_syncing_clock">Mengukur jam…</string>
+    <string name="listen_together_in_sync">Sinkron · %1$d ms bolak-balik</string>
+    <string name="listen_together_custom_server_dialog_title">Ikut pesta di server kustom?</string>
+    <string name="listen_together_custom_server_dialog_message">Pesta ini di-host di server eksternal:\n\n%1$s\n\nMau mengganti server pesta dan ikut pesta %2$s?</string>
+    <string name="listen_together_custom_server_switch_and_join">Ganti &amp; Ikut</string>
+    <string name="listen_together_official_server_dialog_title">Beralih ke server resmi?</string>
+    <string name="listen_together_official_server_dialog_message">Pesta ini di-host di server resmi Laya.\n\nMau kembali ke server resmi dan ikut pesta %1$s?</string>
+    <string name="listen_together_switch_failed_stayed_in_party">Gagal ikut pesta: %1$s. Tetap di pesta %2$s.</string>
+    <string name="listen_together_switch_failed">Gagal ikut pesta: %1$s.</string>
+    <string name="listen_together_ping">%1$d ms</string>
+    <string name="listen_together_server_offline_dash">—</string>
+    <string name="listen_together_invalid_server_url">URL server tidak valid. Masukkan alamat yang valid (mis. https://your-server.com)</string>
+    <string name="listen_together_err_whitespace">URL server tidak boleh berisi spasi</string>
+    <string name="listen_together_err_invalid_path">URL server berisi path yang tidak valid</string>
+    <string name="listen_together_err_no_path">URL server tidak boleh menyertakan path</string>
+    <string name="listen_together_err_no_query">URL server tidak boleh menyertakan parameter query</string>
+    <string name="listen_together_err_no_fragment">URL server tidak boleh menyertakan fragmen</string>
+    <string name="listen_together_err_invalid_port">Port server harus antara 1 dan 65535</string>
+    <string name="listen_together_custom_server_connected">Terhubung ke server kustom</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Server kustom tidak terjangkau. Memakai server cadangan bawaan.</string>
+    <string name="listen_together_status_custom_online">Terhubung ke server kustom · %1$d ms</string>
+    <string name="listen_together_status_custom_fallback">Server kustom tidak terjangkau · Memakai cadangan bawaan (%1$d ms)</string>
+    <string name="listen_together_status_all_offline">Server kustom dan server bawaan sama-sama offline</string>
+    <string name="listen_together_top_bar_fallback">Cadangan · %1$s</string>
+
+    <string name="vietnamese">Vietnam</string>
+
+    <string name="miscellaneous_footer">Jika diaktifkan, menutup aplikasi dari aurabeatr aplikasi terbaru juga akan menghentikan pemutaran musik.</string>
+
+
+    <plurals name="track_count_plural">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+
+    <string name="account_profiles_help">Akun Google dapat memiliki profil Pribadi dan Merek. Masing-masing memiliki perpustakaan dan histori sendiri.</string>
+
+    <string name="accounts">Akun</string>
+
+    <string name="add_account">Tambah akun</string>
+
+    <string name="add_addon">Tambah addon</string>
+
+    <string name="add_addon_detail">Arahkan Laya ke server addon yang Anda miliki atau bagikan tautan</string>
+
+    <string name="addon_url_description">Tempel URL addon — direktori utama atau manifest.json.</string>
+
+    <string name="advanced_options">Opsi lanjutan</string>
+
+    <string name="automix_mode_balanced">Seimbang</string>
+
+    <string name="automix_mode_balanced_subtitle">2 thread · keseimbangan kecepatan dan baterai yang disarankan</string>
+
+    <string name="automix_mode_efficient">Efisien</string>
+
+    <string name="automix_mode_efficient_subtitle">1 thread · panas dan penggunaan baterai terendah</string>
+
+    <string name="automix_mode_performance">Performa</string>
+
+    <string name="automix_mode_performance_subtitle">4 thread · analisis tercepat · penggunaan baterai lebih tinggi</string>
+
+
+    <string name="automix_performance">Performa Automix</string>
+
+    <string name="automix_performance_subtitle">Mengatur seberapa banyak CPU yang dapat digunakan analisis latar belakang</string>
+
+    <string name="automix_performance_warning">Performa lebih tinggi menganalisis lebih cepat tetapi menggunakan lebih banyak baterai.</string>
+
+    <string name="blur_unfocused_lyrics">Buramkan lirik yang tidak aktif</string>
+
+    <string name="blur_unfocused_lyrics_subtitle">Menjaga fokus pada baris saat ini</string>
+
+    <string name="brand_account">Akun merek</string>
+
+    <string name="card_plays_format">%1$s diputar</string>
+
+    <string name="card_songs_format">%1$s lagu</string>
+
+    <string name="card_views_format">%1$s tayangan</string>
+
+    <string name="channel_session_unavailable">Belum ada sesi di sini — buka YouTube Music terlebih dahulu</string>
+
+    <string name="channel_switch_instructions">Beralih dengan avatar, lalu ketuk Gunakan channel ini</string>
+
+    <string name="choose_a_channel">Pilih channel</string>
+
+    <string name="choose_profile">Pilih profil</string>
+
+    <string name="convert_to_audio">Konversi ke audio</string>
+    <string name="convert_to_video">Ubah ke video</string>
+
+    <string name="converting_to_audio">Mengonversi ke audio…</string>
+
+    <string name="current_account">Akun saat ini</string>
+
+    <string name="current_profile">Profil saat ini</string>
+
+    <string name="default_youtube_profile">Profil default YouTube Music</string>
+
+    <string name="dolby_atmos">Dolby Atmos</string>
+
+    <string name="dolby_atmos_subtitle">Putar versi suara surround yang lebih imersif jika tersedia.</string>
+
+    <string name="dolby_atmos_unavailable">Perangkat ini tidak mendukung Atmos, lagu diputar dalam versi standar</string>
+
+    <string name="export_compatible_downloads">Ekspor unduhan yang kompatibel</string>
+
+    <string name="legacy_mesh_gradient">Gradien mesh klasik</string>
+
+    <string name="legacy_mesh_gradient_subtitle">Kembalikan efek warna mengalir di belakang pemutar dari v1.5</string>
+
+    <string name="liquid_glass">Kaca Cair</string>
+
+    <string name="liquid_glass_subtitle">Efek kaca pada bilah navigasi. Khusus Android 12+.</string>
+
+    <string name="liquid_glass_unavailable">Memerlukan Android 12 atau yang lebih baru</string>
+
+    <string name="listen_as">Dengarkan sebagai</string>
+
+    <string name="lyrics_debug_logs">Log debug lirik</string>
+
+    <string name="lyrics_debug_logs_subtitle">Tampilkan kueri API langsung di panel lirik</string>
+
+    <string name="manage_accounts">Kelola akun</string>
+
+    <string name="output_precision">Presisi output</string>
+
+    <string name="personal">Pribadi</string>
+
+
+    <string name="playlist_action">Playlist</string>
+
+    <string name="prefer_usb_dac">Pilih DAC USB</string>
+    <string name="loudness_normalization">Normalisasi kenyaringan</string>
+    <string name="loudness_normalization_subtitle">Menyamakan kenyaringan setiap lagu</string>
+    <string name="loudness_off_on_speaker">Nonaktifkan di speaker ponsel</string>
+    <string name="loudness_target">Target kenyaringan</string>
+    <string name="loudness_target_subtitle">Lebih pelan cocok untuk headphone; lebih keras cocok untuk mobil atau speaker ponsel</string>
+    <string name="loudness_target_value">%1$s LUFS</string>
+    <string name="pipeline_loudness">Kenyaringan</string>
+    <string name="pipeline_loudness_gain">Penguatan</string>
+    <string name="pipeline_loudness_measured">Terukur</string>
+    <string name="pipeline_bit_exact">Akurat per bit</string>
+    <string name="loudness_measuring">Mengukur…</string>
+    <string name="loudness_gain_db">%1$s dB</string>
+    <string name="loudness_lufs">%1$s LUFS</string>
+
+    <string name="profile_unavailable">Belum ada profil masuk yang tersedia di halaman ini.</string>
+
+    <string name="profiles">Profil</string>
+
+    <string name="radio_started">Radio %1$s dimulai</string>
+
+    <string name="revert_to_original">Kembalikan ke asli</string>
+
+    <string name="scrobble_primary_artist_only">Hanya scrobble artis utama</string>
+
+    <string name="scrobble_primary_artist_only_subtitle">Gunakan artis pertama jika ada beberapa artis yang dikreditkan</string>
+
+    <string name="select_all">Pilih semua</string>
+
+    <string name="selected_account">Akun terpilih</string>
+
+    <string name="shelf_100_on_repeat">Diputar berulang kali</string>
+
+    <string name="shelf_artists_on_the_rise">Artis pendatang baru</string>
+
+    <string name="shelf_chart">Tangga lagu</string>
+
+    <string name="shelf_charts">Tangga lagu</string>
+
+    <string name="shelf_commute">Perjalanan</string>
+
+    <string name="shelf_concerts">Konser</string>
+
+    <string name="shelf_energy_boosters">Penambah energi</string>
+
+    <string name="shelf_featured_playlists_for_you">Playlist pilihan untuk Anda</string>
+
+    <string name="shelf_feel_good">Penuh semangat</string>
+
+    <string name="shelf_focus">Fokus</string>
+
+    <string name="shelf_for_you">Untuk Anda</string>
+
+    <string name="shelf_forgotten_favorites">Favorit terlupakan</string>
+
+    <string name="shelf_from_the_community">Dari komunitas</string>
+
+    <string name="shelf_from_your_library">Dari perpustakaan Anda</string>
+
+    <string name="shelf_hits_today">Hits hari ini</string>
+
+    <string name="shelf_listen_again">Dengarkan lagi</string>
+
+    <string name="shelf_mixed_for_you">Campuran untuk Anda</string>
+
+    <string name="shelf_new_albums_singles">Album &amp; single baru</string>
+
+    <string name="shelf_new_releases">Rilisan baru</string>
+
+    <string name="shelf_party">Pesta</string>
+
+    <string name="shelf_quick_picks">Pilihan cepat</string>
+
+    <string name="shelf_recents">Terbaru</string>
+
+    <string name="shelf_recommended_music_videos">Video musik yang direkomendasikan</string>
+
+    <string name="shelf_relax">Santai</string>
+
+    <string name="shelf_romance">Romantis</string>
+
+    <string name="shelf_sad">Galau</string>
+
+    <string name="shelf_shorts">Shorts</string>
+
+    <string name="shelf_similar_to">Mirip dengan %1$s</string>
+
+    <string name="shelf_single">Single</string>
+
+    <string name="shelf_sleep">Tidur</string>
+
+    <string name="shelf_song_item">Lagu</string>
+
+    <string name="shelf_top_music_videos">Video musik teratas</string>
+
+    <string name="shelf_top_tunes_right_now">Lagu populer saat ini</string>
+
+    <string name="shelf_trending">Sedang tren</string>
+
+    <string name="shelf_trending_community_playlists">Playlist komunitas populer</string>
+
+    <string name="shelf_workout">Olahraga</string>
+
+    <string name="shelf_youtube_charts">Tangga Lagu YouTube</string>
+
+    <string name="sort_date_added_oldest">Tanggal ditambahkan (terlama lebih dulu)</string>
+
+    <string name="sort_date_added_toggle">Tanggal ditambahkan</string>
+
+    <string name="sort_default">Urutan default</string>
+
+    <string name="sort_library">Urutkan</string>
+
+    <string name="sort_songs">Urutkan lagu</string>
+
+    <string name="source_already_added">Sudah ditambahkan sebagai %1$s</string>
+
+    <string name="source_skipped_by_quality">Tidak digunakan pada %1$s · kualitas diatur ke %2$s</string>
+
+    <string name="source_unrecognised">Laya tidak mengenali tautan tersebut</string>
+
+    <string name="start_radio">Mulai radio</string>
+
+    <string name="subscribe">Langganan</string>
+
+    <string name="subscriptions">Langganan</string>
+
+    <string name="switch_account">Ganti akun</string>
+
+    <string name="switch_profile_hint">Beralih menggunakan avatar, lalu gunakan profil ini.</string>
+
+    <string name="unsubscribe">Berhenti berlangganan</string>
+
+    <string name="upgrade_quality">Tingkatkan kualitas</string>
+
+    <string name="use_this_channel">Gunakan channel ini</string>
+
+    <string name="use_this_profile">Gunakan profil ini</string>
+
+
+    <string name="lyrics_offset">Offset lirik</string>
+
+
+
+
+
+    <string name="auto_quick_picks">Pilihan cepat</string>
+
+    <string name="auto_recents">Terbaru</string>
+
+    <string name="auto_liked">Lagu yang disukai</string>
+
+    <string name="auto_login_title">Masuk ke YouTube di ponsel Anda</string>
+
+    <string name="auto_login_subtitle">Buka Laya di ponsel Anda untuk masuk</string>
+
+    <string name="auto_empty_recents_title">Tidak ada lagu terbaru</string>
+
+    <string name="auto_empty_recents_subtitle">Lagu yang Anda putar akan muncul di sini</string>
+
+    <string name="auto_empty_quick_picks_title">Tidak ada saran</string>
+
+    <string name="auto_empty_quick_picks_subtitle">Periksa koneksi Anda lalu coba lagi</string>
+
+    <string name="auto_empty_playlists_title">Tidak ada playlist tersedia</string>
+
+    <string name="auto_empty_playlists_subtitle">Periksa koneksi Anda lalu coba lagi</string>
+
+    <string name="auto_empty_liked_title">Tidak ada lagu yang disukai</string>
+
+    <string name="auto_empty_liked_subtitle">Ketuk hati pada lagu untuk menyimpannya di sini</string>
+
+    <string name="auto_empty_offline_title">Tidak ada lagu offline</string>
+
+    <string name="auto_empty_offline_subtitle">Unduh lagu di ponsel Anda untuk didengarkan di sini</string>
+
+    <string name="auto_unavailable_title">Konten tidak tersedia</string>
+
+    <string name="auto_unavailable_subtitle">Buka folder lagi lalu coba lagi</string>
+
+    <string name="settings_search_hint">Cari pengaturan</string>
+
+    <string name="settings_search_empty">Tidak ada pengaturan yang cocok dengan “%1$s”</string>
+
+    <string name="prefer_music_only">Utamakan versi musik saja</string>
+
+    <string name="prefer_music_only_subtitle">Video musik diputar sebagai lagu, dengan sampul albumnya, sampai kamu beralih ke video</string>
+    <string name="smart_version_alignment">Penyelarasan audio cerdas</string>
+    <string name="smart_version_alignment_subtitle">Menganalisis gelombang audio untuk mencocokkan momen pemutaran yang tepat</string>
+
+    <string name="equalizer_footer">Membentuk suara di dalam Laya sebelum sampai ke sistem.</string>
+
+    <string name="equalizer_dynamic">Dinamis</string>
+
+    <string name="equalizer_manual">Manual</string>
+
+    <string name="equalizer_tone">Nada</string>
+
+    <string name="equalizer_tilt">Kemiringan</string>
+
+    <string name="equalizer_contour">Kontur</string>
+
+    <string name="equalizer_broad">Luas</string>
+
+    <string name="equalizer_focused">Terfokus</string>
+
+    <string name="equalizer_broad_footer">Geser ke kiri untuk suara lebih hangat dan ke kanan untuk lebih cerah; ke bawah meredam nada tengah, ke atas memunculkannya. “Lebar” menggeser rentang spektrum yang luas sekaligus.</string>
+
+    <string name="equalizer_focused_footer">Geser ke kiri untuk suara lebih hangat dan ke kanan untuk lebih cerah; ke bawah meredam nada tengah, ke atas memunculkannya. “Fokus” bekerja pada rentang yang lebih sempit sehingga perubahan di sekitarnya lebih kecil.</string>
+
+    <string name="equalizer_preset">Preset</string>
+
+    <string name="equalizer_bands">Pita</string>
+
+    <string name="equalizer_bands_footer">Menggeser satu pita akan meninggalkan preset dan kurva menjadi milik Anda.</string>
+
+    <string name="equalizer_reset">Reset semua pita</string>
+
+    <string name="equalizer_balance">Balans</string>
+
+    <string name="equalizer_balance_left">L</string>
+
+    <string name="equalizer_balance_right">R</string>
+
+    <string name="equalizer_balance_footer">Menggeser suara ke satu telinga dengan memelankan telinga lainnya.</string>
+    <string name="equalizer_bitstream_title">Tidak berjalan saat ini</string>
+    <string name="equalizer_bitstream_subtitle">Lagu ini dikirim ke output tanpa didekode</string>
+    <string name="equalizer_bitstream_footer">Equalizer bekerja pada audio yang sudah didekode. Lagu ini diteruskan sebagai bitstream untuk didekode oleh perangkatmu, jadi tidak ada sampel yang bisa difilter di sini.</string>
+
+    <string name="system_equalizer">Equalizer sistem</string>
+
+    <string name="system_equalizer_subtitle">Panel bawaan perangkat Anda</string>
+
+    <string name="system_equalizer_footer">Berjalan setelah milik Laya, pada seluruh sesi audio. Jika keduanya dipakai, keduanya berlaku.</string>
+
+    <string name="eq_preset_flat">Datar</string>
+
+    <string name="eq_preset_acoustic">Akustik</string>
+
+    <string name="eq_preset_bass_boost">Penguat bass</string>
+
+    <string name="eq_preset_bass_cut">Pemotong bass</string>
+
+    <string name="eq_preset_vocal">Vokal</string>
+
+    <string name="eq_preset_treble_boost">Penguat treble</string>
+
+    <string name="eq_preset_treble_cut">Pemotong treble</string>
+
+    <string name="eq_preset_loudness">Kenyaringan</string>
+
+    <string name="eq_preset_spoken_word">Suara bicara</string>
+
+    <string name="eq_preset_electronic">Elektronik</string>
+
+    <string name="eq_preset_rock">Rock</string>
+
+    <string name="eq_preset_hip_hop">Hip-hop</string>
+
+    <string name="eq_preset_jazz">Jazz</string>
+
+    <string name="eq_preset_classical">Klasik</string>
+
+    <string name="eq_preset_small_speakers">Speaker kecil</string>
+
+    <string name="eq_preset_late_night">Larut malam</string>
+
+    <string name="eq_preset_custom">Kustom</string>
+
+    <string name="translation_language">Bahasa terjemahan</string>
+
+    <string name="translation_language_description">Bahasa tujuan terjemahan lirik saat tombol terjemahkan ditekan.</string>
+
+    <string name="translation_language_app_default">Bahasa aplikasi</string>
+
+    <string name="translation_language_subtitle">Mengikuti bahasa aplikasi</string>
+
+    <string name="search_languages">Cari bahasa</string>
+
+    <string name="no_languages_match">Tidak ada bahasa yang cocok</string>
+
+
+
+    <string name="audio_pipeline">Jalur audio</string>
+    <string name="cast_dialog_title">Cast</string>
+    <string name="cast_dialog_subtitle">Putar di speaker Chromecast atau Google Cast</string>
+    <string name="cast_searching">Mencari perangkat…</string>
+    <string name="cast_searching_hint">Ponsel Anda dan penerima harus berada di jaringan Wi-Fi yang sama.</string>
+    <string name="cast_device_connecting">Menyambungkan…</string>
+    <string name="cast_device_connected">Mentransmisikan</string>
+    <string name="cast_stop">Hentikan transmisi</string>
+    <string name="cast_track_unsupported">Lagu ini tidak dapat ditransmisikan</string>
+    <string name="cast_connect_failed">Tidak dapat terhubung ke penerima</string>
+    <string name="audio_pipeline_subtitle">Jalur sinyal langsung, dari dekoder ke output</string>
+
+    <string name="pipeline_track_info">Info trek</string>
+
+    <string name="pipeline_decoder">Dekoder</string>
+
+    <string name="pipeline_resampler">Resampler</string>
+
+    <string name="pipeline_dsp">DSP</string>
+
+    <string name="pipeline_output_device">Perangkat keluaran</string>
+
+    <string name="pipeline_source">Sumber</string>
+
+    <string name="pipeline_format">Format</string>
+
+    <string name="pipeline_bit_depth">Kedalaman bit</string>
+
+    <string name="pipeline_sample_rate">Laju sampel</string>
+
+    <string name="pipeline_bitrate">Bitrate</string>
+
+    <string name="pipeline_channels">Kanal</string>
+
+    <string name="pipeline_decoder_name">Nama dekoder</string>
+
+    <string name="pipeline_io_rate">Laju I/O</string>
+
+    <string name="pipeline_type">Jenis</string>
+
+    <string name="pipeline_cutoff">Frekuensi potong</string>
+
+    <string name="pipeline_quality">Kualitas</string>
+
+    <string name="pipeline_pcm_format">Format PCM</string>
+
+    <string name="pipeline_eq_preset">Preset EQ</string>
+
+    <string name="pipeline_stereo_expand">Perluasan stereo</string>
+
+    <string name="pipeline_buffers">Buffer</string>
+
+    <string name="pipeline_output_api">API keluaran</string>
+
+    <string name="pipeline_device_name">Nama perangkat</string>
+
+
+
+    <string name="shared_link">Tautan yang dibagikan</string>
+
+    <string name="song_will_play_next">Lagu akan diputar berikutnya</string>
+
+    <string name="song_added_to_queue">Lagu ditambahkan ke antrean</string>
+    <string name="song_added_to_playlist">Ditambahkan ke playlist</string>
+    <string name="song_already_in_playlist">Sudah ada di playlist</string>
+    <plurals name="add_to_playlists_count">
+        <item quantity="other">Tambahkan ke %1$d playlist</item>
+    </plurals>
+    <plurals name="added_to_playlists_notice">
+        <item quantity="other">Ditambahkan ke %1$d playlist</item>
+    </plurals>
+    <string name="party_queue_full">Antrean penuh (maksimal %d lagu di pesta)</string>
+
+    <string name="paxsenix_api_key">Kunci API PaxSenix</string>
+
+    <string name="paxsenix_api_key_configured">Kunci API PaxSenix — sudah dikonfigurasi</string>
+
+    <string name="paxsenix_api_key_missing">Kunci API PaxSenix — opsional, belum dikonfigurasi</string>
+
+
+
+
+
+
+
+
+
+
+
+    <string name="source_needs_lossless_output">Perlu output lossless · gunakan perangkat yang mendukung lossless</string>
+    <string name="source_needs_lossless_bt_codec">Perlu output lossless · Bluetooth memakai %1$s; gunakan perangkat yang mendukung lossless</string>
+    <string name="source_needs_lossless_bt_unknown">Perlu output lossless · codec Bluetooth yang dipakai tidak bisa diketahui</string>
+    <string name="source_downloads_off">Hanya streaming</string>
+    <string name="lossless_output_permission">Periksa codec Bluetooth</string>
+    <string name="lossless_output_permission_detail">Izinkan Perangkat di sekitar agar headphone LDAC atau LHDC bisa membuka addon lossless</string>
+    <string name="cached_songs">Lagu dalam cache</string>
+    <string name="cached_songs_subtitle">Lagu dari YouTube dan JioSaavn di cache lagu</string>
+    <string name="cached_songs_empty">Belum ada lagu dalam cache. Lagu yang kamu putar dari YouTube atau JioSaavn akan muncul di sini.</string>
+    <string name="cached_song_partial">Sebagian</string>
+    <string name="remove_from_cache">Hapus dari cache</string>
+    <string name="cached_song_remove">Hapus</string>
+    <string name="removed_from_cache">Dihapus dari cache lagu</string>
+    <string name="show_cache_folder">Tampilkan folder lagu dalam cache</string>
+    <string name="show_cache_folder_subtitle">Menambahkan folder di Pustaka berisi lagu YouTube dan JioSaavn yang disimpan di cache lagu</string>
+    <string name="song_cache_unlimited">Tanpa batas</string>
+    <string name="song_cache_unlimited_subtitle">Tanpa batas. Audio dalam cache bisa terus bertambah hingga penyimpanan penuh.</string>
+    <string name="clear_song_cache_title">Hapus cache lagu?</string>
+    <string name="clear_song_cache_warning">Semua lagu dalam cache akan dihapus dan folder lagu dalam cache akan dikosongkan. Lagu akan di-streaming lagi saat diputar berikutnya.</string>
+    <string name="import_spotify">Impor dari Spotify</string>
+    <string name="import_spotify_subtitle">Dari tautan playlist</string>
+    <string name="local_playlist_subtitle">%1$d lagu · Di perangkat ini</string>
+    <string name="lossless_output_permission_denied">Izin perangkat terdekat nonaktif</string>
+    <string name="lossless_output_permission_denied_detail">Ketuk untuk membuka Pengaturan dan mengizinkan perangkat terdekat — tanpa itu codec Bluetooth Anda tidak bisa dibaca</string>
+    <string name="recent_album">Album Terbaru</string>
+    <string name="recent_ep">EP Terbaru</string>
+    <string name="recent_single">Single Terbaru</string>
+    <string name="spotify">Spotify</string>
+    <string name="spotify_connect_subtitle">Masuk untuk memuat playlist Anda. Pemutaran memakai YouTube Music.</string>
+    <string name="spotify_disconnect">Putuskan</string>
+    <string name="spotify_empty_playlists">Tidak ada playlist di akun ini</string>
+    <string name="spotify_empty_tracks">Playlist ini tidak punya lagu</string>
+    <string name="spotify_import_button">Impor</string>
+    <string name="spotify_import_description">Tempelkan tautan playlist publik. Lagu dicocokkan di YouTube Music.</string>
+    <string name="spotify_import_description_local">Tempelkan tautan playlist publik. Lagu dicocokkan di YouTube Music dan disimpan di perangkat ini.</string>
+    <string name="spotify_import_done">‘%1$s’ diimpor</string>
+    <string name="spotify_import_empty_playlist">Tidak ada lagu di playlist ini</string>
+    <string name="spotify_import_failed">Gagal mengimpor playlist: %1$s</string>
+    <string name="spotify_import_fetching">Membaca playlist Spotify…</string>
+    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
+    <string name="spotify_import_invalid">Itu bukan tautan playlist Spotify.</string>
+    <string name="spotify_import_local_fallback">Tidak bisa dibuat di YouTube Music, jadi ‘%1$s’ disimpan di perangkat ini.</string>
+    <string name="spotify_import_matching">Mencocokkan lagu %1$d dari %2$d</string>
+    <string name="spotify_import_none">Tidak ada lagu itu yang ditemukan di YouTube Music.</string>
+    <string name="spotify_import_title">Impor playlist Spotify</string>
+    <string name="spotify_import_unmatched">%1$d lagu tidak ditemukan di YouTube Music</string>
+    <string name="spotify_library_subtitle">Playlist Spotify Anda</string>
+    <string name="spotify_sign_in">Masuk dengan Spotify</string>
+    <string name="spotify_track_unavailable">Lagu itu tidak ditemukan di YouTube Music</string>
+    <string name="artist_signatures">Tanda tangan artis</string>
+    <string name="artist_signatures_subtitle">Menampilkan tanda tangan tulisan tangan saat Apple Music tidak memiliki logo judul</string>
+    <string name="artist_signatures_url">URL API tanda tangan</string>
+    <string name="artist_signatures_url_hint">https://signatures.example.com</string>
+    <string name="artist_signatures_unconfigured">Belum dikonfigurasi — ketuk untuk mengatur URL API</string>
+    <string name="artist_signatures_test_failed">Tidak dapat menjangkau API di URL tersebut</string>
+    <string name="artist_signatures_builtin">Server bawaan</string>
+    <string name="artist_signatures_online">Online</string>
+    <string name="search_source_addons">Addon</string>
+    <string name="search_addons_none">Tidak ada addon yang aktif. Tambahkan satu di Pengaturan → Sumber.</string>
+    <string name="app_icon">Ikon aplikasi</string>
+    <string name="app_icon_default">Default</string>
+    <string name="app_icon_game_booster_note">Samsung Game Booster hanya menampilkan Laya di aplikasi pop-up-nya dengan ikon Default.</string>
+    <string name="show_queue_history">Tampilkan riwayat antrean</string>
+    <string name="show_queue_history_subtitle">Menampilkan hingga 25 lagu yang sudah diputar di atas “Sedang diputar” di antrean</string>
+    <string name="not_enough_this_week">Putar beberapa lagu lagi minggu ini untuk membuka Replay Anda.</string>
+    <string name="replay_artist_start_week">Sepanjang minggu ini, </string>
+    <string name="replay_songs_end_week"> mengisi minggu Anda.</string>
+    <string name="replay_summary_end_week">minggu</string>
+    <string name="replay_this_week">Minggu ini</string>
+    <string name="replay_period_weekly">Mingguan</string>
+    <string name="replay_period_monthly">Bulanan</string>
+    <string name="replay_period_yearly">Tahunan</string>
+    <string name="replay_period_lifetime">Sepanjang masa</string>
+    <string name="onboarding_title">Jutaan lagu, streaming di Laya</string>
+    <string name="onboarding_name_prompt">Anda ingin dipanggil apa?</string>
+    <string name="onboarding_name_hint">Nama Anda</string>
+    <string name="onboarding_name_footer">Teman akan melihatnya saat Anda memakai Dengarkan Bersama. Anda bisa mengubahnya nanti di Pengaturan.</string>
+    <string name="onboarding_next">Berikutnya</string>
+    <string name="onboarding_connect_title">Hubungkan akun YouTube Anda</string>
+    <string name="onboarding_connect_body">Bawa pustaka, playlist, dan mix Anda, lalu mulai sesi Dengarkan Bersama dengan teman.</string>
+    <string name="onboarding_sign_in_google">Masuk dengan Google</string>
+    <string name="onboarding_skip_sign_in">Lewati masuk</string>
+    <string name="onboarding_back">Kembali</string>
+    <string name="wear_os_section">Laya untuk Wear OS</string>
+    <string name="wear_os_page_title">Wear OS</string>
+    <string name="wear_os_your_watches">Jam tangan Anda</string>
+    <string name="wear_os_value_none">Tidak ada jam tangan</string>
+    <string name="wear_os_value_not_installed">Belum terpasang</string>
+    <string name="wear_os_value_up_to_date">Terbaru</string>
+    <string name="wear_os_looking">Mencari jam tangan…</string>
+    <string name="wear_os_no_watch">Tidak ada jam tangan yang terhubung</string>
+    <string name="wear_os_no_watch_subtitle">Pasangkan dulu jam tangan Wear OS dengan ponsel ini lewat aplikasi pendampingnya.</string>
+    <string name="wear_os_checking">Memeriksa…</string>
+    <string name="wear_os_not_installed">Laya tidak ada di jam tangan ini</string>
+    <string name="wear_os_up_to_date">Terbaru · %1$s</string>
+    <string name="wear_os_update_available">Pembaruan tersedia</string>
+    <string name="wear_os_unknown">Terpasang · versi tidak dapat diperiksa</string>
+    <string name="wear_os_sending">Mengirim ke jam tangan Anda…</string>
+    <string name="wear_os_sent">Terkirim — selesaikan di jam tangan jika diminta</string>
+    <string name="wear_os_send_failed">Tidak dapat mengirim pembaruan (%1$s)</string>
+    <string name="wear_os_install">Pasang</string>
+    <string name="wear_os_update">Perbarui</string>
+    <string name="wear_os_install_title">Pasang di jam tangan Anda</string>
+    <string name="wear_os_step_wifi">Hubungkan jam tangan ke Wi-Fi yang sama dengan ponsel ini.</string>
+    <string name="wear_os_step_developer">Aktifkan Opsi pengembang di jam tangan. Galaxy Watch: Pengaturan → Tentang jam tangan → Informasi perangkat lunak → ketuk Versi perangkat lunak lima kali. Pixel Watch: Pengaturan → Sistem → Tentang → ketuk Nomor build tujuh kali.</string>
+    <string name="wear_os_step_debugging">Di Opsi pengembang, aktifkan Debugging ADB dan Debugging nirkabel.</string>
+    <string name="wear_os_step_pair">Ketuk Pasangkan perangkat baru, lalu masukkan kode enam digit yang ditampilkan jam tangan.</string>
+    <string name="wear_os_searching">Mencari jam tangan Anda di Wi-Fi…</string>
+    <string name="wear_os_found">Jam tangan ditemukan</string>
+    <string name="wear_os_pairing">Memasangkan…</string>
+    <string name="wear_os_installing">Memasang Laya di jam tangan Anda…</string>
+    <string name="wear_os_installed">Terpasang. Anda dapat mematikan Debugging nirkabel lagi.</string>
+    <string name="wear_os_failed">Gagal (%1$s). Periksa kodenya dan coba lagi.</string>
+    <string name="wear_os_unsupported">Memasang di jam tangan memerlukan Android 11 atau lebih baru di ponsel ini.</string>
+    <string name="wear_os_code_hint">Kode pemasangan</string>
+    <string name="wear_os_done">Selesai</string>
+    <string name="signed_by">Ditandatangani oleh %1$s</string>
+    <string name="song_info">Info lagu</string>
+    <string name="song_info_album">Album</string>
+    <string name="song_info_release_date">Tanggal rilis</string>
+    <string name="song_info_views">Pemutaran / penayangan</string>
+    <string name="song_info_likes">Suka</string>
+    <string name="song_info_comments">Komentar</string>
+    <string name="song_info_unavailable">Tidak tersedia</string>
+    <string name="song_info_error">Sebagian informasi tidak dapat dimuat.</string>
+    <string name="song_info_retry">Coba lagi</string>
+    <string name="user_agent">Agen pengguna</string>
+    <string name="no_audio_version">Versi audio untuk video ini tidak ditemukan</string>
+    <string name="no_video_version">Versi video untuk lagu ini tidak ditemukan</string>
+    <string name="version_switch_in_party">Semua orang di Dengar bersama mendengar versi yang sama</string>
+    <string name="video_scale">Ukuran video</string>
+    <string name="video_scale_best_fit">Paling pas</string>
+    <string name="video_scale_fit_screen">Penuhi aurabeatr</string>
+    <string name="video_scale_fill">Rentangkan</string>
+    <string name="video_skip_seconds">%1$d detik</string>
+    <string name="recognize_title">Kenali musik</string>
+    <string name="recognize_channel">Pengenalan musik</string>
+    <string name="recognize_tile_idle">Ketuk untuk mendengarkan</string>
+    <string name="recognize_listening">Mendengarkan…</string>
+    <string name="recognize_identifying">Mengenali…</string>
+    <string name="recognize_not_found">Lagu tidak dapat dikenali</string>
+    <string name="recognize_failed">Pengenalan gagal — ketuk untuk membuka</string>
+    <string name="recognize_permission">Izinkan akses mikrofon untuk mengenali musik</string>
+    <string name="recognize_cancel">Batal</string>
+    <string name="recognize_try_again">Coba lagi</string>
+    <string name="recognize_channel_results">Lagu yang dikenali</string>
+    <string name="lossless_verified">Terverifikasi</string>
+    <string name="lossless_verify_on_enable">Diverifikasi saat dinyalakan</string>
+    <string name="lossless_verify_title">Verifikasi %1$s</string>
+    <string name="lossless_verify_browser_hint">Selesaikan pemeriksaan Cloudflare di browser. Laya akan menyelesaikannya sendiri.</string>
+    <string name="lossless_verified_toast">%1$s terverifikasi</string>
+    <string name="lossless_verify_failed">Verifikasi gagal</string>
+    <string name="lossless_verify_unreachable">Layanan verifikasi tidak dapat dijangkau</string>
+    <string name="lossless_verify_expired_notice">Verifikasi %1$s kedaluwarsa. Nyalakan lagi di Sumber agar tetap lossless.</string>
+    <string name="lossless_verify_expired">Verifikasi kedaluwarsa · nyalakan lagi</string>
+    <string name="lossless_verified_until">Terverifikasi · hingga %1$s</string>
+    <string name="best_part_description">Lompat ke bagian terbaik</string>
+    <string name="show_best_part">Tombol Bagian Terbaik</string>
+    <string name="show_best_part_subtitle">Tombol di sampul yang melompat ke bagian lagu yang paling sering diputar ulang</string>
+    <string name="lyrics_share_video_silent">Audio lagu tidak dapat diambil, jadi video ini tanpa suara.</string>
+    <string name="choose_in_youtube_music">Pilih di YouTube Music</string>
+    <string name="lock_screen_player">Pemutar aurabeatr kunci</string>
+    <string name="lock_screen_player_subtitle">Sampul, lirik tersinkron, dan kontrol di aurabeatr kunci saat musik diputar</string>
+    <string name="lock_screen_player_needs_setup">Berikan izin penyiapan untuk mengaktifkannya. Ketuk untuk menyiapkan</string>
+    <string name="lock_screen_previous">Sebelumnya</string>
+    <string name="lock_screen_play_pause">Putar atau jeda</string>
+    <string name="lock_screen_next">Berikutnya</string>
+    <string name="lock_screen_like">Suka</string>
+    <string name="lock_screen_unlock">Buka kunci</string>
+    <string name="lock_screen_setup">Penyiapan aurabeatr kunci</string>
+    <string name="lock_screen_setup_subtitle">Berikan semua izin ini untuk mengaktifkan pemutar aurabeatr kunci</string>
+    <string name="lock_screen_setup_overlay">Tampilkan di atas aplikasi lain</string>
+    <string name="lock_screen_setup_overlay_subtitle">Memungkinkan pemutar terbuka di atas aurabeatr kunci</string>
+    <string name="lock_screen_setup_battery">Baterai: tanpa batasan</string>
+    <string name="lock_screen_setup_battery_subtitle">Mencegah sistem menutup pemutar selama pemutaran</string>
+    <string name="lock_screen_setup_manufacturer">Izin produsen</string>
+    <string name="lock_screen_setup_manufacturer_subtitle">Di Xiaomi, vivo, dan ponsel serupa, izinkan juga Tampilkan di aurabeatr kunci, jendela pop-up di latar belakang, dan Mulai otomatis</string>
+    <string name="lock_screen_setup_grant">Izinkan</string>
+    <string name="lock_screen_setup_open">Buka setelan</string>
+    <string name="lock_screen_options">Opsi</string>
+    <string name="lock_screen_lyrics_interactive">Lirik interaktif</string>
+    <string name="lock_screen_lyrics_interactive_subtitle">Gulir lirik dan ketuk baris untuk melompat ke sana</string>
+    <string name="lock_screen_progress">Bilah progres</string>
+    <string name="lock_screen_progress_subtitle">Tampilkan bilah geser dengan waktu berjalan dan total</string>
+    <string name="remove_from_history">Hapus dari riwayat</string>
+    <string name="history_removed">Dihapus dari riwayat</string>
+    <string name="history_remove_failed">Tidak dapat menghapus dari riwayat</string>
+    <string name="lock_screen_art_transition">Transisi sampul</string>
+    <string name="lock_screen_art_transition_subtitle">Memadukan sampul ke sampul lagu berikutnya saat Automix mencampurnya.</string>
+    <string name="all_cache_cleared">Semua cache dibersihkan</string>
+    <string name="lossless_expiring_title">Sesi %1$s segera berakhir</string>
+    <string name="lossless_expiring_body">Berakhir dalam %1$d mnt. Ketuk untuk memperpanjang.</string>
+    <string name="lossless_renew_failed_body">Tidak bisa diperpanjang otomatis. Berakhir dalam %1$d mnt; ketuk untuk mencoba lagi.</string>
+    <string name="lossless_renewed_until">%1$s diperpanjang hingga %2$s</string>
+    <string name="lossless_renew_failed">Tidak bisa memperpanjang %1$s. Perpanjang sendiri dari addon.</string>
+    <string name="lossless_channel">Sesi lossless</string>
+    <string name="direct_source_stream">Streaming langsung dari sumber</string>
+    <string name="direct_source_stream_subtitle">Putar dari sumber di atas YouTube sejak nada pertama, tanpa beralih di tengah lagu</string>
+    <string name="direct_source_stream_in_party">Nonaktif selama kamu di pesta Dengar bersama</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">%1$d lagu tidak ditemukan di Spotify</string>
+    <string name="spotify_like_sync">Sinkronkan suka dengan Spotify</string>
+    <string name="spotify_like_sync_summary">♡ juga menyimpan ke dan menghapus dari Spotify Liked Songs</string>
+    <string name="spotify_like_no_match">Hanya disukai di YouTube Music: tidak ada kecocokan di Spotify</string>
+    <string name="spotify_like_failed">Tidak dapat memperbarui Spotify Liked Songs</string>
+    <string name="home_customize">Sesuaikan Beranda</string>
+    <string name="home_customize_button">Sesuaikan</string>
+    <string name="home_customize_body">Centang bagian yang tampil di Beranda dan seret ke urutan yang Anda suka.</string>
+    <string name="home_customize_reset">Setel ulang ke default</string>
+    <string name="home_your_playlists">Playlist Anda</string>
+    <string name="home_spotify_charts">Spotify Charts</string>
+    <string name="home_spotify_for_you">Rekomendasi Spotify</string>
+    <string name="home_spotify_sign_in">Masuk ke Spotify untuk menambahkan ini</string>
+    <string name="save_to">Simpan ke</string>
+    <string name="saved_to_spotify_account">Disimpan ke akun Spotify kamu</string>
+    <string name="cover_photo">Foto sampul</string>
+    <string name="add_photo">Tambah foto</string>
+    <string name="spotify_playlist_created">“%1$s” dibuat di Spotify</string>
+    <string name="spotify_playlist_failed">Tidak dapat membuat playlist Spotify</string>
+    <string name="spotify_cover_failed">Playlist dibuat, tetapi Spotify tidak menerima fotonya</string>
+    <string name="crop_photo">Pangkas foto</string>
+    <string name="add_songs">Tambah lagu</string>
+    <string name="search_for_songs">Cari lagu</string>
+</resources>

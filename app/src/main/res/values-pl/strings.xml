@@ -1,0 +1,1520 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Aurabeat</string>
+    <string name="playback_channel_name">Teraz gra</string>
+    <string name="download_channel_name">Pobrane</string>
+    <string name="download_channel_description">Utwory są zapisywane do folderu Muzyka</string>
+    <string name="download_notification_title">Pobieranie</string>
+    <string name="download_notification_starting">Rozpoczynanie</string>
+    <string name="download_notification_queued">%1$s · %2$d jeszcze w kolejce</string>
+    <string name="upload_channel_name">Przesyłanie</string>
+    <string name="upload_channel_description">Utwory wysyłane na twój serwer WebDAV</string>
+    <string name="upload_notification_title">Przesyłanie</string>
+    <string name="upload_notification_queued">%1$s · jeszcze %2$d w kolejce</string>
+    <plurals name="uploading_song_count">
+        <item quantity="one">Przesyłanie %1$d utworu</item>
+        <item quantity="few">Przesyłanie %1$d utworów</item>
+        <item quantity="many">Przesyłanie %1$d utworów</item>
+        <item quantity="other">Przesyłanie %1$d utworu</item>
+    </plurals>
+    <string name="cancel">Anuluj</string>
+    <string name="save">Zapisz</string>
+    <string name="close">Zamknij</string>
+    <string name="back">Cofnij</string>
+    <string name="settings">Ustawienia</string>
+    <string name="search">Szukaj</string>
+    <string name="clear_search">Wyczyść wyszukiwanie</string>
+    <string name="library">Biblioteka</string>
+    <string name="radio">Radio</string>
+    <string name="home">Główna</string>
+    <string name="play">Odtwórz</string>
+    <string name="explore">Odkrywaj</string>
+    <string name="listen_now">Posłuchaj teraz</string>
+    <string name="downloads">Pobrane</string>
+    <string name="downloaded_songs">Pobrane piosenki</string>
+    <string name="local_music">Muzyka lokalna</string>
+    <string name="audio_files_on_device">Pliki audio na urządzeniu</string>
+    <string name="on_device">Na urządzeniu</string>
+    <string name="playlists">Playlisty</string>
+    <string name="new_playlist">Nowa playlista</string>
+    <string name="saved_to_youtube_music">Zapisano do YouTube Music</string>
+    <string name="sign_in">Zaloguj</string>
+    <string name="sign_out">Wyloguj</string>
+    <string name="signed_in">Zalogowano</string>
+    <string name="not_signed_in">Nie zalogowano</string>
+    <string name="retry">Spróbuj ponownie</string>
+    <string name="shuffle">Losowo</string>
+    <string name="more">Więcej</string>
+    <string name="add_to_playlist">Dodaj do playlisty</string>
+    <string name="add_to_library">Dodaj do biblioteki</string>
+    <string name="remove_from_library">Usuń z biblioteki</string>
+    <string name="download_all">Pobierz wszystko</string>
+    <string name="top_songs">Top piosenek</string>
+    <string name="suggested">Proponowane</string>
+    <string name="song_count">%1$d piosenka</string>
+    <plurals name="song_count_plural">
+        <item quantity="one">%1$d piosenka</item>
+        <item quantity="other">%1$d piosenki</item>
+    </plurals>
+    <plurals name="artist_count">
+        <item quantity="one">%1$d artysta</item>
+        <item quantity="other">%1$d artystów</item>
+    </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albumów</item>
+    </plurals>
+    <string name="songs">Piosenki</string>
+    <string name="artists">Artyści</string>
+    <string name="albums">Albumy</string>
+    <string name="no_album_metadata">Żaden z tych utworów nie informuje z jakiego albumu pochodzi.</string>
+    <string name="search_empty">Szukaj milionów utworów na YouTube Music.</string>
+    <string name="recent_searches">Ostatnie wyszukiwania</string>
+    <string name="clear">Wyczyść</string>
+    <string name="search_hint">Artyści, Piosenki, Teksty i więcej</string>
+    <string name="recent_search_edit">Edytuj “%1$s”</string>
+    <string name="recent_search_remove">Usuń “%1$s” z ostatnich wyszukiwań</string>
+    <string name="storage_required_save">Wymagany dostęp do pamięci, aby zapisać piosenki</string>
+    <string name="storage_required_read">Wymagane uprawnienia do odczytu plików audio na urządzeniu</string>
+    <string name="sharing_coming_soon">Udostępnianie już wkrótce</string>
+    <string name="already_downloaded">Już pobrane</string>
+    <plurals name="downloading_song_count">
+        <item quantity="one">Pobieranie %1$d piosenki</item>
+        <item quantity="other">Pobieranie %1$d piosenek</item>
+    </plurals>
+    <string name="source">Źródła</string>
+    <string name="lossless_audio">Bezstratna jakość dźwięku</string>
+    <string name="prefer_lossless">Preferuj bezstratną jakość dźwięku</string>
+    <string name="lossless_source_subtitle">FLAC i ALAC prosto ze źródła</string>
+    <string name="overridden">Nadpisano</string>
+    <string name="add_module_source">Dodaj źródło modułu</string>
+    <string name="remove_source">Usuń to źródło</string>
+    <string name="test">Test</string>
+    <string name="testing">Testowanie…</string>
+    <string name="connected">Połączono</string>
+    <string name="account_integrations">Konto i integracje</string>
+    <string name="account_scrobbling">Konto i scrobbling</string>
+    <string name="rich_presence">Status na Discordzie</string>
+    <string name="scrobbling">Scrobbling</string>
+    <string name="now_playing">Teraz odtwarzane</string>
+    <string name="selected">Wybrano</string>
+    <string name="password">Hasło</string>
+    <string name="username">Nazwa użytkownika</string>
+    <string name="login_failed">Nie udało się zalogować</string>
+    <string name="song_cache_cleared">Piosenki w pamięci podręcznej zostały usunięte</string>
+    <string name="image_cache_cleared">Obrazy w pamięci podręcznej zostały usunięte</string>
+    <string name="no_equalizer">Brak systemowego equalizera na tym urządzeniu</string>
+    <string name="no_dolby_atmos">Brak panelu Dolby Atmos na tym urządzeniu</string>
+    <string name="dolby_atmos_open_failed">Nie można było otworzyć ustawień Dolby Atmos</string>
+    <string name="update_available">Dostępna aktualizacja: v%1$s</string>
+    <string name="software_update">Aktualizacja oprogramowania</string>
+    <string name="update_available_body">aurabeat %1$s jest dostępny do pobrania.</string>
+    <string name="update_downloading_body">Pobieranie aurabeat %1$s…</string>
+    <string name="update_ready_body">aurabeat %1$s jest gotowy do zainstalowania.</string>
+    <string name="update_failed_body">Nie udało się pobrać aurabeat %1$s.</string>
+    <string name="download_now">Pobierz teraz</string>
+    <string name="install_now">Zainstaluj teraz</string>
+    <string name="later">Później</string>
+    <string name="remind_me_later">Przypomnij mi później</string>
+    <string name="try_again">Spróbuj ponownie</string>
+    <string name="open_releases_page">Otwórz stronę wydań</string>
+    <string name="whats_new">Co nowego</string>
+    <string name="log_copied">Logi zostały skopiowane · %1$d lines</string>
+    <string name="sign_in_youtube_music">Zaloguj się do YouTube Music</string>
+    <string name="sign_in_discord">Zaloguj się do Discorda</string>
+    <string name="personalized_recommendations">Otrzymuj spersonalizowane rekomendacje</string>
+    <string name="play_next">Odtwarzaj dalej</string>
+    <string name="queue">Kolejka</string>
+    <string name="source_setup_required">Dotknij, aby zakończyć konfigurację</string>
+    <string name="source_unreachable">Nie można się teraz połączyć · %1$s</string>
+    <string name="checking">Sprawdzanie…</string>
+    <string name="failed">Błąd</string>
+    <string name="widget_square_label">Teraz odtwarzane 2×2</string>
+    <string name="widget_wide_label">Teraz odtwarzane 4×2</string>
+    <string name="widget_square_description">Okładka albumu z kontrolkami odtwarzania, w kwadracie.</string>
+    <string name="widget_wide_description">Okładka albumu z utworem i kontrolkami odtwarzania, na pełną szerokość.</string>
+    <string name="widget_play">Graj</string>
+    <string name="widget_pause">Pauza</string>
+    <string name="widget_next">Dalej</string>
+    <string name="widget_previous">Poprzedni</string>
+    <string name="widget_artwork">Okładka albumu</string>
+    <string name="widget_nothing_played">Nic nie zostało odtworzone</string>
+    <string name="widget_open_aurabeat">Otwórz Laya</string>
+    <string name="widget_preview_title">Tytuł utworu</string>
+    <string name="widget_preview_artist">Artysta</string>
+    <string name="widget_pill_label">Teraz odtwarzane 4×1</string>
+    <string name="widget_library_label">Now playing + Polubione 4×2</string>
+    <string name="widget_library_description">Utwór i kontrolki odtwarzania, a pod nimi polubione utwory.</string>
+    <string name="widget_pill_description">Utwór z polubieniem, losowaniem i kontrolkami odtwarzania w jednym wierszu.</string>
+    <string name="widget_preview_pill">Tytuł utworu - Artysta</string>
+    <string name="download_quality">Jakość pobierania</string>
+    <string name="download_wifi_only">Pobieraj tylko przez Wi-Fi</string>
+    <string name="spatial_audio">Dźwięk przestrzenny</string>
+    <string name="spatial_audio_subtitle">Większa immersja dzięki poszerzeniu utworów stereo</string>
+    <string name="spatial_audio_atmos_subtitle">Wstrzymane dla tego utworu – Dolby Atmos już jest przestrzenny</string>
+    <string name="animated_cover_cellular">Odtwarzaj animowaną okładkę w sieci komórkowej</string>
+    <string name="replay">Replay</string>
+    <string name="replay_subtitle">Twoje top utwory, artyści, albumy i gatunki</string>
+    <string name="work_out_genres">Gatunki do ćwiczeń</string>
+    <string name="export_data">Wyeksportuj dane</string>
+    <string name="export_data_subtitle">Ustawienia i historia słuchania jako jeden plik JSON</string>
+    <string name="import_data">Importuj dane</string>
+    <string name="import_data_subtitle">Zastępuje ustawienia i historię na tym urządzeniu</string>
+    <string name="import_backup_title">Zaimportować kopię zapasową?</string>
+    <string name="choose_file">Wybierz plik</string>
+    <string name="top_artists">Topowi artyści</string>
+    <string name="top_albums">Topowe albumy</string>
+    <string name="top_genres">Topowe gatunki</string>
+    <string name="cancel_all">Anuluj wszystkie</string>
+    <string name="language">Język</string>
+    <string name="app_language">Język aplikacji</string>
+    <string name="app_language_description">Wybierz język używany przez Laya.</string>
+    <string name="english">Angielski</string>
+    <string name="spanish">Hiszpański</string>
+    <string name="french">Francuski</string>
+    <string name="german">Niemiecki</string>
+    <string name="polish">Polski</string>
+    <string name="portuguese">Portugalski</string>
+    <string name="indonesian">Indonezyjski</string>
+    <string name="hindi">Hindi</string>
+    <string name="bengali">Bengalski</string>
+    <string name="japanese">Japoński</string>
+    <string name="russian">Rosyjski</string>
+    <string name="chinese">Chiński (uproszczony)</string>
+    <string name="chinese_simplified">Chiński (uproszczony)</string>
+    <string name="chinese_traditional">Chiński (tradycyjny)</string>
+    <string name="italian">Włoski</string>
+    <string name="turkish">Turecki</string>
+    <string name="thai">Tajski</string>
+    <string name="show_all">Pokaż wszystkie</string>
+    <string name="audio_quality">Jakość audio</string>
+    <string name="playback">Odtwarzanie</string>
+    <string name="appearance">Wygląd</string>
+    <string name="storage">Pamięć masowa</string>
+    <string name="your_data">Twoje dane</string>
+    <string name="miscellaneous">Różne</string>
+    <string name="lossless_hq_audio">Lossless / dźwięk HQ</string>
+    <string name="on_wifi">Na Wi-Fi</string>
+    <string name="on_mobile_data">Na danych komórkowych</string>
+    <string name="in_use">W użyciu</string>
+    <string name="blocking">Blokowanie</string>
+    <string name="crossfade">Przenikanie</string>
+    <string name="crossfade_subtitle">Płynne przejścia między utworami</string>
+    <string name="automix">Automix [BETA]</string>
+    <string name="skip_silence">Pomiń ciszę</string>
+    <string name="skip_silence_subtitle">Przycinanie przerw dłuższych niż sekunda</string>
+    <string name="skip_silence_float_subtitle">Niedostępne przy 32-bitowym wyjściu float</string>
+    <string name="equalizer">Korektor</string>
+    <string name="equalizer_subtitle">Panel systemowy Twojego urządzenia</string>
+    <string name="show_nerd_stats">Pokaż statystyki dla nerdów</string>
+    <string name="show_nerd_stats_subtitle">Kodek, bitrate i sample rate na odtwarzaczu</string>
+    <string name="theme">Motyw</string>
+    <string name="reduce_animation">Zmniejsz animację</string>
+    <string name="reduce_animation_subtitle">Zatrzymuje gradient głównego odtwarzacza zamiast dryfowania</string>
+    <string name="system_font">Użyj czcionki systemowej</string>
+    <string name="system_font_subtitle">Wyświetla tekst czcionką urządzenia zamiast SF Pro</string>
+    <string name="reduce_dynamic_blur">Zmniejsz rozmycie dynamiczne</string>
+    <string name="reduce_dynamic_blur_subtitle">Zastępuje matowe szkło jednolitymi wypełnieniami w całej aplikacji</string>
+    <string name="full_screen_cover_art">Pełnoekranowa okładka</string>
+    <string name="animated_cover_art">Animowana okładka</string>
+    <string name="synced_lyrics">Zsynchronizowany tekst</string>
+    <string name="synced_lyrics_subtitle">Podświetla słowa na odtwarzaczu w miarę ich śpiewania</string>
+    <string name="lyrics_sources">Źródła tekstów</string>
+    <string name="song_cache_limit">Limit pamięci podręcznej utworów</string>
+    <string name="clear_song_cache">Wyczyść pamięć podręczną utworów</string>
+    <string name="clear_song_cache_subtitle">Zwalnia miejsce zajmowane przez pobrane pliki audio</string>
+    <string name="clear_image_cache">Wyczyść pamięć podręczną obrazów</string>
+    <string name="clear_image_cache_subtitle">Zwalnia miejsce zajmowane przez okładki albumów</string>
+    <string name="play_next_on_swipe">Graj następny po przesunięciu</string>
+    <string name="dont_repeat_songs">Nie powtarzaj utworów w bieżącej sesji</string>
+    <string name="stop_music_on_close">Zatrzymaj muzykę po wyjściu z ostatnich</string>
+    <string name="stop_music_on_close_subtitle">Zatrzymuje odtwarzanie po usunięciu z listy ostatnich aplikacji</string>
+    <string name="hide_volume_bar">Ukryj pasek głośności</string>
+    <string name="hide_volume_bar_subtitle">Usuwa suwak głośności z głównego odtwarzacza</string>
+    <string name="hide_status_bar_in_player">Ukryj pasek stanu w odtwarzaczu</string>
+    <string name="hide_status_bar_in_player_subtitle">Ukrywa zegar, baterię i ikony powiadomień, gdy główny odtwarzacz jest otwarty</string>
+    <string name="hide_song_status">Ukryj status utworu</string>
+    <string name="hide_song_status_subtitle">Ukrywa tekst „Odtwarzane z” lub „Odtwarzane przez” w głównym odtwarzaczu</string>
+    <string name="off">Wyłączone</string>
+    <string name="low">Niskie</string>
+    <string name="medium">Średnie</string>
+    <string name="high">Wysokie</string>
+    <string name="standard">Standardowy</string>
+    <string name="lossless">Lossless</string>
+    <string name="system">System</string>
+    <string name="light">Jasny</string>
+    <string name="dark">Ciemny</string>
+    <string name="full_screen_cover_art_subtitle">Wyświetla okładkę na całym ekranie odtwarzacza zamiast kwadratowej okładki</string>
+    <string name="animated_cover_art_subtitle">Odtwarza animowaną okładkę dostępną w niektórych wydaniach zamiast statycznej</string>
+    <string name="dont_repeat_songs_subtitle">AutoPlay nie zaproponuje utworu, który został już odtworzony lub zaproponowany w tej sesji</string>
+    <string name="download_quality_subtitle">%1$s na utwór, niezależnie od połączenia</string>
+    <string name="filter_non_music_audio">Filtruj dźwięk inny niż muzyka</string>
+    <string name="filter_non_music_audio_subtitle">Ukrywa klipy krótsze niż 30 sekund, pliki WAV, notatki głosowe, nagrania i dźwięki systemowe</string>
+    <string name="performance">Wydajność</string>
+    <string name="high_performance_mode">Tryb wysokiej wydajności</string>
+    <string name="high_performance_subtitle">Używa pełnych animacji i rozmycia oraz żąda wyższej częstotliwości odświeżania ekranu</string>
+    <string name="high_performance_active">Zażądano %1$d Hz. Android może ją obniżyć, jeśli to konieczne.</string>
+    <string name="beta">Beta</string>
+    <string name="refresh_rate">Częstotliwość odświeżania</string>
+    <string name="high_performance_before_enabling">Przed włączeniem</string>
+    <string name="high_performance_battery_warning">Najpierw ustaw użycie baterii przez Laya na Bez ograniczeń. Wyższe częstotliwości odświeżania zużywają więcej baterii, procesora i układu graficznego oraz mogą nagrzewać urządzenie.</string>
+    <string name="open_battery_settings">Otwórz ustawienia baterii</string>
+    <string name="enable_high_performance_title">Włączyć tryb wysokiej wydajności?</string>
+    <string name="enable_high_performance_confirmation">Włącz tylko wtedy, gdy użycie baterii przez Laya jest ustawione na Bez ograniczeń. Android nadal może ograniczyć częstotliwość odświeżania, gdy urządzenie jest gorące lub ma mało energii.</string>
+    <string name="enable">Włącz</string>
+    <string name="not_yet">Jeszcze nie</string>
+    <string name="activity">Aktywność</string>
+    <string name="activity_competing">Rywalizuje</string>
+    <string name="activity_dialog_message">Czasownik wyświetlany nad kartą.</string>
+    <string name="activity_listening">Słucha</string>
+    <string name="activity_name_message">Co następuje po czasowniku na profilu. Zostaw puste, aby użyć %1$s.</string>
+    <string name="activity_playing">Gra</string>
+    <string name="activity_watching">Ogląda</string>
+    <string name="add_to_queue">Dodaj do kolejki</string>
+    <string name="after_this_song">Po tej piosence</string>
+    <string name="always_on">Zawsze włączone</string>
+    <string name="api_token">Token API</string>
+    <string name="audio_quality_connection">Gdy połączono przez %1$s</string>
+    <string name="back_in_future_version">Powróci w przyszłej wersji</string>
+    <string name="buttons">Przyciski</string>
+    <string name="clear_name">Wyczyść nazwę</string>
+    <string name="connect_account_first">Najpierw połącz konto</string>
+    <string name="connected_presence_off">Połączono, obecność wyłączona</string>
+    <string name="copy_log">Kopiuj log</string>
+    <string name="couldnt_find">Nie znaleziono %1$s</string>
+    <string name="couldnt_open_link">Nie udało się otworzyć tego linku</string>
+    <string name="create_playlist">Utwórz playlistę</string>
+    <string name="customize_card">Dostosuj kartę</string>
+    <string name="customize_card_subtitle">Status, treść i oba przyciski</string>
+    <string name="delete">Usuń</string>
+    <string name="disconnect">Odłącz</string>
+    <string name="discord">Discord</string>
+    <string name="discord_account">Konto Discord</string>
+    <string name="discord_button_variables">{song_name}, {artist_name} i {album_name} są zastępowane obecnym utworem.</string>
+    <string name="discord_buttons_footer">{song_name}, {artist_name} i {album_name} są zastępowane utworem. Pierwszy przycisk otwiera utwór w YouTube Music, a drugi otwiera ten projekt.</string>
+    <string name="discord_presence_footer">Karta aktualizuje się, gdy zmieni się utwór, pozycja lub stan odtwarzania. Znika, gdy odtwarzanie się zatrzyma.</string>
+    <string name="discord_show_audio_quality">Pokaż jakość dźwięku</string>
+    <string name="discord_show_audio_quality_subtitle">Parametry Hi-Res, bezstratne i Dolby na karcie statusu</string>
+    <string name="discord_sign_in_footer">Logowanie otwiera stronę logowania Discord. Nic nie jest wpisywane do Laya.</string>
+    <string name="discord_token">Token Discord</string>
+    <string name="discord_token_description">Wklej token swojego konta Discord. Pozostaje on zaszyfrowany na tym urządzeniu i jest wysyłany tylko do Discorda.</string>
+    <string name="discord_token_rejected">Discord odrzucił ten token.</string>
+    <string name="discord_token_warning">Discord nie oferuje API, które pozwala aplikacjom na ustawianie statusu aktywności, więc ta funkcja loguje się na twoje konto i używa protokołu Discorda. Twój token pozostaje zaszyfrowany na tym urządzeniu i jest wysyłany tylko do Discorda. Daje dostęp do całego konta, a automatyzacja konta narusza regulamin Discorda. Używaj tylko jeśli akceptujesz to ryzyko.</string>
+    <string name="dislike">Nie lubię</string>
+    <string name="done">Gotowe</string>
+    <string name="download">Pobierz</string>
+    <string name="download_quality_dialog_subtitle">Dla plików trzymanych na tym urządzeniu</string>
+    <string name="downloaded">Pobrane</string>
+    <string name="drag_to_reorder">Przeciągnij, aby zmienić kolejność</string>
+    <string name="enabled">Włączone</string>
+    <string name="enter_token_instead">Wprowadź token</string>
+    <string name="enter_token_instead_subtitle">Użyj tego, jeśli strona logowania się nie ładuje</string>
+    <string name="enter_token_to_enable">Wprowadź token, aby włączyć</string>
+    <string name="first_button">Pierwszy przycisk</string>
+    <string name="got_it">Rozumiem</string>
+    <string name="pause">Wstrzymaj</string>
+    <string name="shuffle_on">Losowanie włączone</string>
+    <string name="shuffle_off">Losowanie wyłączone</string>
+    <string name="mono">Mono</string>
+    <string name="stereo">Stereo</string>
+    <string name="history">Historia</string>
+    <string name="sources">Źródła</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="mobile_data">Dane komórkowe</string>
+    <string name="couldnt_load_tracks">Nie można załadować tych utworów</string>
+    <string name="wifi_only_download_refusal">Pobieranie jest ograniczone do Wi-Fi. Wyłącz to w Ustawieniach, aby korzystać z danych komórkowych.</string>
+    <string name="pinned_playlist_limit">Tylko %1$d playlist może być przypiętych</string>
+    <string name="downloaded_playlist">Pobrana playlista</string>
+    <string name="library_sign_in_description">Zaloguj się na swoje konto Google, aby zobaczyć polubione piosenki, playlisty i historię YouTube Music.</string>
+    <string name="downloads_progress">Pobieranie · %1$d%%</string>
+    <string name="downloads_finished">Pobieranie · zakończone</string>
+    <string name="downloading_progress">Pobieranie · %1$d%%</string>
+    <string name="starting">Rozpoczynanie</string>
+    <string name="saved_to_aurabeat_folder">Zapisano w Music/Laya</string>
+    <string name="nothing_downloading">Nic się nie pobiera</string>
+    <string name="nothing_to_explore">Nie ma teraz nic do odkrycia</string>
+    <string name="no_youtube_music_results">Brak wyników z YouTube Music</string>
+    <string name="library_empty">Nie masz jeszcze nic w bibliotece</string>
+    <string name="history_sign_in_required">Zaloguj się, aby zobaczyć, czego słuchałeś</string>
+    <string name="history_empty">Nie odtworzono jeszcze nic</string>
+    <string name="no_results">Brak wyników</string>
+    <string name="downloaded_playlist_empty">Nic z tej playlisty nie pozostało na tym urządzeniu</string>
+    <string name="no_local_audio_found">Nie znaleziono plików audio na tym urządzeniu</string>
+    <string name="no_internet_connection">Brak połączenia internetowego</string>
+    <string name="youtube_request_rejected">YouTube Music odrzucił żądanie. Spróbuj zalogować się ponownie.</string>
+    <string name="something_went_wrong">Coś poszło nie tak</string>
+    <string name="unknown_artist">Nieznany artysta</string>
+    <string name="your_playlists">Twoje playlisty</string>
+    <string name="who_can_see_it">Kto to widzi</string>
+    <string name="about_artist">O artyście</string>
+    <string name="about_album">O albumie</string>
+    <string name="nothing_matches">Nic tu nie pasuje do „%1$s”</string>
+    <string name="close_search">Zamknij wyszukiwanie</string>
+    <string name="less">Mniej</string>
+    <string name="song_count_with_minutes">%1$s, %2$d minut</string>
+    <string name="song_count_with_duration">%1$s, %2$s</string>
+    <string name="song_count_with_hours_minutes">%1$s, %2$s %3$d minut</string>
+    <string name="integrate_spotify_canvas">Skonfiguruj Spotify Canvas</string>
+    <string name="lastfm_login">Logowanie do Last.fm</string>
+    <string name="lastfm_login_description">Zaloguj się za pomocą konta Last.fm, aby włączyć scrobbling.</string>
+    <string name="lastfm_now_playing_subtitle">Aktualizuj Last.fm tym, czego słuchasz</string>
+    <string name="lead_with_song">Podkreśl piosenkę</string>
+    <string name="lead_with_song_subtitle">Umieszcza tytuł na pogrubionej linii zamiast artysty</string>
+    <string name="like">Lubię</string>
+    <string name="listenbrainz_token">Token ListenBrainz</string>
+    <string name="listenbrainz_token_description">Wklej token użytkownika ListenBrainz, aby włączyć scrobbling.</string>
+    <string name="listening_history">Historia odtwarzania</string>
+    <string name="lyrics_sources_order">Źródła są sprawdzane w tej kolejności. Przeciągnij, aby zmienić ich kolejność. Pierwsze źródło z tekstami wygrywa, chyba że preferowane są teksty zsynchronizowane do sylab.</string>
+    <string name="max_delay">Maksymalne opóźnienie</string>
+    <string name="max_delay_subtitle">Maksymalne opóźnienie scrobble w sekundach</string>
+    <string name="min_song_duration">Minimalny czas trwania piosenki</string>
+    <string name="min_song_duration_subtitle">Krótsze utwory nie będą scrobblowane</string>
+    <string name="monthly_listeners">%1$s słuchaczy miesięcznie</string>
+    <string name="name">Nazwa</string>
+    <string name="no_playlists_yet">Brak playlist. Użyj rzędu powyżej, by jedną stworzyć.</string>
+    <string name="no_tracks_here">Nie ma tu utworów</string>
+    <string name="not_connected">Nie połączono</string>
+    <string name="one_hour">1 godzina</string>
+    <string name="open_album">Otwórz album</string>
+    <string name="open_artist">Otwórz artystę</string>
+    <string name="pause_after_a_while">Zatrzymaj odtwarzanie po pewnym czasie</string>
+    <string name="pause_after_song">Wstrzymanie po zakończeniu tego utworu</string>
+    <string name="pause_countdown">%1$s do wstrzymania odtwarzania</string>
+    <string name="play_to_preview">Odtwórz coś, aby wypełnić podgląd.</string>
+    <string name="playlist_name">Nazwa playlisty</string>
+    <string name="presence">Aktywność</string>
+    <string name="preview">Podgląd</string>
+    <string name="prioritize_syllable_lyrics">Preferuj teksty po sylabach</string>
+    <string name="prioritize_syllable_lyrics_subtitle">Kontynuuj wyszukiwanie w poszukiwaniu tekstów słowo po słowie</string>
+    <string name="quality_hourly">%1$s · %2$s</string>
+    <string name="quality_per_track">%1$s · %2$s na utwór</string>
+    <string name="queued">W kolejce</string>
+    <string name="remove">Usuń</string>
+    <string name="remove_from_liked">Usuń z Polubionych Utworów</string>
+    <string name="remove_from_playlist">Usuń z tej playlisty</string>
+    <string name="rename_playlist">Zmień nazwę playlisty</string>
+    <string name="reorder_songs">Zmień kolejność utworów</string>
+    <string name="reorder_failed">Nie udało się zapisać nowej kolejności</string>
+    <string name="playlist_reordered">Zapisano kolejność playlisty</string>
+    <string name="save_order">Zapisz</string>
+    <string name="reset_to_default">Przywróć domyślne</string>
+    <string name="rich_presence_footer">Pokaż w co grasz na swoim profilu na Discordzie.</string>
+    <string name="save_name">Zapisz nazwę</string>
+    <string name="saved_to_downloads">Zapisano w Pobranych</string>
+    <string name="saved_to_youtube_music_account">Zapisano na twoim koncie YouTube Music</string>
+    <string name="scrobble_delay">Opóźnienie scrobblingu</string>
+    <string name="scrobble_delay_subtitle">Jak daleko w piosence, aby to scrobblować</string>
+    <string name="scrobble_timing">Czasowanie scrobblingu</string>
+    <string name="scrobble_tracks">Scrobbluj utwory</string>
+    <string name="scrobble_tracks_subtitle">Zapisuj odtworzenia na swojej osi czasu Last.fm</string>
+    <string name="scrobbling_footer">Scrobbluj to, czego słuchasz, do Last.fm i ListenBrainz.</string>
+    <string name="scrobbling_paused_footer">Last.fm i ListenBrainz są wstrzymane w tej wersji i powrócą później. Istniejące połączenia pozostają zapisane.</string>
+    <string name="search_this_folder">Przeszukaj ten folder</string>
+    <string name="search_this_list">Przeszukaj tę listę</string>
+    <string name="second_button">Drugi przycisk</string>
+    <string name="share">Udostępnij</string>
+    <string name="sharing_as">Udostępnianie jako @%1$s</string>
+    <string name="sharing_listens">Udostępnianie tego, co słuchasz</string>
+    <string name="show_what_playing">Pokaż co odtwarzam</string>
+    <string name="signed_in_as">Zalogowano jako %1$s</string>
+    <string name="signing_in">Logowanie…</string>
+    <string name="sleep_timer">Wyłącznik czasowy</string>
+    <string name="sources_no_lossless">Żadne włączone źródło nie może dostarczyć bezstratnego dźwięku. Dodaj moduł niestandardowy, aby odtwarzać dostępne pliki bezstratne bez transkodowania.</string>
+    <string name="sources_order_footer">Jeśli źródło nie ma utworu lub jest niedostępne, Laya próbuje następne. Źródła przed YouTube mogą je zastąpić, gdy znajdą lepszą wersję.</string>
+    <string name="sources_order_header">Źródła, sprawdzane w tej kolejności</string>
+    <string name="sources_quality_capped">To połączenie jest ustawione poniżej Wysokiej jakości, więc strumienie są transkodowane. Pobierania pozostają nienaruszone.</string>
+    <string name="jiosaavn_mismatch_warning">Może dopasować złą wersję utworu. Włączasz na własne ryzyko.</string>
+    <string name="enable_jiosaavn">Włączyć JioSaavn?</string>
+    <string name="enable_anyway">Włącz mimo to</string>
+    <string name="sources_subtitle">Skąd pochodzi dźwięk i używana kolejność</string>
+    <string name="source_matching">Dopasowanie źródeł</string>
+    <string name="upgrade_length_slack">Tolerancja długości utworu</string>
+    <string name="upgrade_length_slack_subtitle">Maksymalna dozwolona różnica długości dla strumienia zastępczego</string>
+    <string name="upgrade_length_slack_footer">Większa tolerancja akceptuje więcej dopasowań ze źródeł; mniejsza jest bardziej rygorystyczna. Domyślnie 3 sekundy.</string>
+    <string name="seconds_short">%1$d s</string>
+    <string name="spotify_canvas_setup">Skonfiguruj Spotify</string>
+    <string name="spotify_canvas_auto_hide">Automatycznie ukrywaj sterowanie</string>
+    <string name="spotify_canvas_auto_hide_subtitle">Zwija połowę odtwarzacza po 5 sekundach, gdy odtwarzany jest Spotify Canvas</string>
+    <string name="prioritize_spotify_canvas">Preferuj Spotify Canvas</string>
+    <string name="prioritize_spotify_canvas_subtitle">Próbuj Spotify przed Apple Music i innymi dostawcami animowanych okładek</string>
+    <string name="status">Status</string>
+    <string name="status_dialog_message">Co pokazuje twoje konto podczas aktywności.</string>
+    <string name="status_dnd">Nie przeszkadzać</string>
+    <string name="status_dnd_detail">Czerwona kreska. Ukrywa również powiadomienia.</string>
+    <string name="status_idle">Zaraz wracam</string>
+    <string name="status_idle_detail">Bursztynowy półksiężyc, pokazywany jako oddalony</string>
+    <string name="status_online">Dostępny</string>
+    <string name="status_online_detail">Zielona kropka</string>
+    <string name="subscribers">%1$s subskrybentów</string>
+    <string name="tap_to_connect">Stuknij, by połączyć</string>
+    <string name="tap_to_sign_in">Stuknij, by zalogować</string>
+    <string name="tap_to_sign_in_discord">Stuknij, aby zalogować się przez Discord</string>
+    <string name="token">Token</string>
+    <string name="turn_off_timer">Wyłącz minutnik</string>
+    <string name="undo_dislike">Cofnij Nie lubię</string>
+    <string name="verb_competing">Rywalizuje w</string>
+    <string name="verb_listening">Słucha</string>
+    <string name="verb_playing">Gra w</string>
+    <string name="verb_watching">Ogląda</string>
+    <string name="biggest_day_note">Twój najlepszy dzień to %1$s z %2$s muzyki.</string>
+    <string name="close_replay">Zamknij Replay</string>
+    <string name="couldnt_draw_picture">Nie można utworzyć obrazka</string>
+    <string name="default_replay_holder">Słuchacz Laya</string>
+    <string name="different_albums">Różne albumy</string>
+    <string name="genres_pending">Gatunki pojawią się w miarę wzrostu historii słuchania</string>
+    <string name="hour_am">%1$d AM</string>
+    <string name="hour_pm">%1$d PM</string>
+    <string name="hours_minutes_short">%1$dh %2$dm</string>
+    <string name="listen_most_around">Słuchasz muzyki głównie około %1$s.</string>
+    <string name="lyrics_share_title">Udostępnij tekst</string>
+    <string name="lyrics_share_description">Wybrane wersy, ułożone na karcie z okładką.</string>
+    <string name="lyrics_share_story">Zmień na relację</string>
+    <string name="lyrics_share_story_revert">Wróć do karty</string>
+    <string name="lyrics_share_video">Wideo</string>
+    <string name="lyrics_share_image">Obraz</string>
+    <string name="lyrics_share_saving">Zapisywanie…</string>
+    <string name="lyrics_share_gradient">Gradient</string>
+    <string name="lyrics_share_canvas">Płótno</string>
+    <string name="lyrics_share_show_logo">Pokaż logo Laya</string>
+    <string name="lyrics_share_making_video">Tworzenie wideo…</string>
+    <string name="listening_shape">Twój wzorzec słuchania</string>
+    <string name="member_since">Członek od</string>
+    <string name="member_since_value">Członek od %1$s</string>
+    <string name="midday">południe</string>
+    <string name="midnight">północ</string>
+    <string name="minutes">Minuty</string>
+    <string name="minutes_grouped_short">%1$s min</string>
+    <string name="minutes_listened">Przesłuchane minuty</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="not_enough_listening">Brak wystarczającej historii</string>
+    <string name="not_enough_this_month">Zagraj jeszcze kilka piosenek w tym miesiącu, aby odblokować swój Replay.</string>
+    <string name="pinned">Przypięte</string>
+    <string name="replay_across"> w </string>
+    <string name="replay_album_end"> przykuł twoją uwagę.</string>
+    <string name="replay_album_focus">Jeden album</string>
+    <string name="replay_album_start">Tym razem, </string>
+    <string name="replay_artist_end"> ciągle powracał.</string>
+    <string name="replay_artist_focus">Jeden artysta</string>
+    <string name="replay_artist_start">Przez cały miesiąc, </string>
+    <string name="replay_empty_description">Posłuchaj trochę więcej, a Laya przekształci twoją historię w Replay.</string>
+    <string name="replay_genre_end"> ukształtowały twoje brzmienie.</string>
+    <string name="replay_genre_focus">Twoje gatunki</string>
+    <string name="replay_genre_start">Razem, </string>
+    <string name="replay_habits_middle"> od </string>
+    <string name="replay_habits_start">Odkrywałeś </string>
+    <string name="replay_hours_across">%1$s godzin</string>
+    <string name="replay_intro_end"> jest gotowy.</string>
+    <string name="replay_intro_start">Twój </string>
+    <string name="replay_minutes_end"> przy muzyce.</string>
+    <string name="replay_minutes_start">Spędziłeś </string>
+    <string name="replay_minutes_value">%1$s</string>
+    <plurals name="replay_minutes_unit">
+        <item quantity="one">%1$s minutę</item>
+        <item quantity="few">%1$s minuty</item>
+        <item quantity="many">%1$s minut</item>
+        <item quantity="other">%1$s minuty</item>
+    </plurals>
+    <string name="replay_mostly_around">, w większości wokół %1$s.</string>
+    <string name="replay_private_counting">Zbudowane prywatnie na podstawie historii lokalnej</string>
+    <string name="replay_share_card_description">Dopracowana karta z głównymi wydarzeniami muzycznymi.</string>
+    <string name="replay_share_summary_description">Pełny obraz piosenek, artystów i więcej.</string>
+    <string name="replay_songs_end"> wypełniły twój miesiąc.</string>
+    <string name="replay_songs_start">W sumie, </string>
+    <string name="replay_summary_start">Twój styl słuchania miał </string>
+    <string name="saved">Zapisano</string>
+    <string name="saved_bang">Zapisano!</string>
+    <string name="share_my_replay">Udostępnij mój Replay</string>
+    <string name="share_your_lyrics">Wyślij kartę tekstu</string>
+    <string name="share_your_replay">Udostępnij swój Replay</string>
+    <string name="tap_share_for_picture">Stuknij Udostępnij, aby utworzyć obrazek</string>
+    <string name="top_album">Najlepszy album</string>
+    <string name="top_artist">Najlepszy artysta</string>
+    <string name="top_genre">Najlepszy gatunek</string>
+    <string name="top_song">Najlepsza piosenka</string>
+    <string name="when_you_listen_the_most">Kiedy słuchasz najwięcej</string>
+    <string name="your_biggest_day">Twój najlepszy dzień: %1$s</string>
+    <string name="your_listening_experience">Twoje doświadczenie ze słuchaniem</string>
+    <string name="your_lyrics_card">Twoja karta tekstu</string>
+    <string name="your_replay">Twój Replay</string>
+    <string name="all_audio_folders">Wszystkie foldery z dźwiękami</string>
+    <string name="local_music_folder">Folder z lokalną muzyką</string>
+    <string name="sort_music">Sortuj muzykę</string>
+    <string name="sort_title_ascending">Alfabetycznie (A-Z)</string>
+    <string name="sort_title_descending">Alfabetycznie (Z-A)</string>
+    <string name="sort_date_added">Data dodania (najnowsze na początku)</string>
+    <string name="sort_date_modified">Data modyfikacji (najnowsze na początku)</string>
+    <string name="use_all_audio_folders">Użyj wszystkich folderów audio</string>
+    <string name="use_all_audio_folders_subtitle">Usunięcie limitu folderów i skanowanie muzyki na całym urządzeniu</string>
+    <string name="album">album</string>
+    <string name="artist">artysta</string>
+    <string name="webdav">WebDAV</string>
+    <string name="webdav_subtitle">Muzyka na twoim serwerze</string>
+    <string name="webdav_not_configured">Połącz serwer w Źródłach</string>
+    <string name="webdav_empty">Nie znaleziono plików audio na serwerze WebDAV. Sprawdź adres URL w Ustawieniach.</string>
+    <string name="webdav_description">Wskaż Laya folder z muzyką WebDAV – katalog Muzyka w Nextcloud lub dowolny serwer obsługujący WebDAV.</string>
+    <string name="webdav_server_url">Adres URL serwera</string>
+    <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
+    <string name="webdav_disconnect">Rozłącz</string>
+    <string name="webdav_test_failed">Nie udało się połączyć: %1$s</string>
+    <string name="upload_to_webdav">Prześlij do WebDAV</string>
+    <string name="webdav_conflict_title">„%1$s” już jest na serwerze</string>
+    <string name="webdav_conflict_message">Nadpisać czy zachować obie kopie?</string>
+    <string name="webdav_overwrite">Nadpisz</string>
+    <string name="webdav_keep_both">Zachowaj obie</string>
+    <string name="webdav_skip">Pomiń</string>
+    <string name="webdav_apply_to_all">Zastosuj do wszystkich</string>
+    <string name="webdav_upload_summary">Przesłano: %1$d · pominięto: %2$d · błędy: %3$d</string>
+    <string name="smb">SMB</string>
+    <string name="smb_subtitle">Muzyka w udziale sieciowym</string>
+    <string name="smb_not_configured">Połącz udział w Źródłach</string>
+    <string name="smb_empty">Nie znaleziono plików audio w udziale SMB. Sprawdź serwer w Źródłach.</string>
+    <string name="smb_description">Wskaż Laya udostępniony folder z muzyką – NAS lub udział Windows przez SMB.</string>
+    <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
+    <string name="smb_share_hint">Nazwa udziału, np. Music</string>
+    <string name="smb_folder_hint">Folder (opcjonalnie)</string>
+    <string name="smb_disconnect">Rozłącz</string>
+    <string name="smb_test_failed">Nie udało się połączyć: %1$s</string>
+    <string name="playlist">playlista</string>
+    <string name="open">Otwórz</string>
+    <string name="open_playlist">Otwórz playlistę</string>
+    <string name="pin">Przypnij w bibliotece</string>
+    <string name="unpin">Odepnij z biblioteki</string>
+    <string name="rename">Zmień nazwę</string>
+    <string name="downloading">Pobieranie</string>
+    <string name="delete_playlist">Usuń playlistę</string>
+    <string name="delete_download">Usuń pobrane pliki</string>
+    <string name="delete_playlist_confirmation">Usunąć „%1$s”? Stuknij ponownie, by potwierdzić.</string>
+    <string name="delete_download_confirmation">Usunąć „%1$s” z urządzenia? Stuknij ponownie, by potwierdzić.</string>
+    <string name="running">Uruchomiono</string>
+    <string name="version_alignment_status">%1$s · %2$s</string>
+    <string name="version_cut_not_fetched">nie pobrano</string>
+    <string name="version_cut_fetching">pobieranie</string>
+    <string name="version_cut_measuring">analiza</string>
+    <string name="version_cut_aligned">wyrównano</string>
+    <string name="automix_enabled_subtitle">Dostosowuje czas i miesza przejścia każdego z utworów. Wyłącz, jeżeli urządzenie się grzeje lub muzyka przycina.</string>
+    <string name="automix_disabled_subtitle">Dostosowuje czas i miesza przejścia automatycznie, bez suwaka. Wydajność może różnić się na wolniejszych urządzeniach.</string>
+    <string name="advanced_automix">Zaawansowany Automix</string>
+    <string name="advanced_automix_subtitle">Miksuje jak DJ: utrzymuje zgrane bity, każdą zmianę robi w rytm i tnie między utworami, które do siebie nie pasują. Bez dodatkowego przetwarzania.</string>
+    <string name="no_lyrics_sources_enabled">Brak. Teksty nie zostaną pobrane.</string>
+    <string name="song_cache_large_subtitle">Zachowuje maksymalnie %1$s pobranego dźwięku na dysku. To może zająć znaczną część wolnego miejsca.</string>
+    <string name="song_cache_limit_subtitle">Trzyma pobrany dźwięk na dysku do natychmiastowego przeglądania i odtwarzania</string>
+    <string name="replay_genres_enabled_subtitle">Pobiera z Last.fm gatunki artysty. Wysłane zostaje tylko imię/nazwa artysty.</string>
+    <string name="replay_genres_disabled_subtitle">Wykres gatunków Replay pozostaje ukryty z powodu wyłączonej funkcji</string>
+    <string name="swipe_plays_next">Przeciągnięcie utworu doda do odtworzenia na następnym miejscu</string>
+    <string name="swipe_adds_to_queue">Jeżeli jest wyłączone, przeciągnięcie powoduje dodanie go na sam koniec kolejki</string>
+    <string name="import_backup_warning">To zamieni te dane z danymi na tym urządzeniu. Wyeksportuj istniejące, jeżeli nie chcesz ich stracić.</string>
+    <string name="youtube_music_account">Konto YouTube Music</string>
+    <string name="tap_to_sign_in_google">Stuknij, aby zalogować się z kontem Google</string>
+    <string name="export_succeeded">Ustawienia eksportu i %1$s</string>
+    <string name="export_failed">Eksport nie powiódł się: %1$s</string>
+    <string name="import_succeeded">Zaimportowano %1$s z wersji v%2$s</string>
+    <string name="import_failed">Import nie powiódł się: %1$s</string>
+    <string name="unknown_error">nieznany błąd</string>
+    <string name="no_listening_history">brak historii odtwarzania</string>
+    <string name="no_local_albums">Nic stąd jeszcze nie należy do albumu ani playlisty. Pobierz cały album lub playlistę, a pojawi się tutaj.</string>
+    <string name="play_your_replay">Odtwórz swój Replay</string>
+    <string name="counted_on_device_with_aurabeat">Obliczono na tym urządzeniu z Laya</string>
+    <string name="this_month">Ten miesiąc</string>
+    <string name="this_year">Ten rok</string>
+    <string name="all_time">Cały czas</string>
+    <plurals name="downloads_failed_count">
+        <item quantity="one">Pobrania · %1$d zakończone niepowodzeniem</item>
+        <item quantity="few">Pobrania · %1$d zakończone niepowodzeniem</item>
+        <item quantity="many">Pobrania · %1$d zakończonych niepowodzeniem</item>
+        <item quantity="other">Pobrania · %1$d zakończonych niepowodzeniem</item>
+    </plurals>
+    <plurals name="download_waiting_count">
+        <item quantity="one">%1$d oczekuje</item>
+        <item quantity="few">%1$d oczekują</item>
+        <item quantity="many">%1$d oczekuje</item>
+        <item quantity="other">%1$d oczekuje</item>
+    </plurals>
+    <plurals name="download_done_count">
+        <item quantity="one">%1$d gotowe</item>
+        <item quantity="few">%1$d gotowe</item>
+        <item quantity="many">%1$d gotowych</item>
+        <item quantity="other">%1$d gotowych</item>
+    </plurals>
+    <plurals name="download_failed_count">
+        <item quantity="one">%1$d zawiodło</item>
+        <item quantity="few">%1$d zawiodły</item>
+        <item quantity="many">%1$d zawiodło</item>
+        <item quantity="other">%1$d zawiodło</item>
+    </plurals>
+    <plurals name="all_songs_downloaded">
+        <item quantity="one">Cała %1$d piosenka pobrana</item>
+        <item quantity="few">Wszystkie %1$d piosenki pobrane</item>
+        <item quantity="many">Wszystkich %1$d piosenek pobrano</item>
+        <item quantity="other">Wszystkich %1$d piosenek pobrano</item>
+    </plurals>
+    <plurals name="hour_count">
+        <item quantity="one">%1$d godzina</item>
+        <item quantity="few">%1$d godziny</item>
+        <item quantity="many">%1$d godzin</item>
+        <item quantity="other">%1$d godzin</item>
+    </plurals>
+    <plurals name="songs_will_play_next">
+        <item quantity="one">%1$d piosenka zagra następna</item>
+        <item quantity="few">%1$d piosenki zagrają następne</item>
+        <item quantity="many">%1$d piosenek zagra jako następne</item>
+        <item quantity="other">%1$d piosenek zagra jako następne</item>
+    </plurals>
+    <plurals name="songs_added_to_queue">
+        <item quantity="one">Dodano %1$d piosenkę do kolejki</item>
+        <item quantity="few">Dodano %1$d piosenki do kolejki</item>
+        <item quantity="many">Dodano %1$d piosenek do kolejki</item>
+        <item quantity="other">Dodano %1$d piosenek do kolejki</item>
+    </plurals>
+    <plurals name="log_copied_line_count">
+        <item quantity="one">Log skopiowany · %1$d linia</item>
+        <item quantity="few">Log skopiowany · %1$d linie</item>
+        <item quantity="many">Log skopiowany · %1$d linii</item>
+        <item quantity="other">Log skopiowany · %1$d linii</item>
+    </plurals>
+    <plurals name="minute_count">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+    <plurals name="replay_artist_count">
+        <item quantity="one">%1$s artysta</item>
+        <item quantity="few">%1$s artystów</item>
+        <item quantity="many">%1$s artystów</item>
+        <item quantity="other">%1$s artystów</item>
+    </plurals>
+    <plurals name="replay_play_count">
+        <item quantity="one">%1$s odtworzenie</item>
+        <item quantity="few">%1$s odtworzenia</item>
+        <item quantity="many">%1$s odtworzeń</item>
+        <item quantity="other">%1$s odtworzeń</item>
+    </plurals>
+    <plurals name="replay_song_count">
+        <item quantity="one">%1$s piosenka</item>
+        <item quantity="few">%1$s piosenki</item>
+        <item quantity="many">%1$s piosenek</item>
+        <item quantity="other">%1$s piosenek</item>
+    </plurals>
+    <plurals name="listening_month_count">
+        <item quantity="one">%1$d miesiąc słuchania</item>
+        <item quantity="few">%1$d miesiące słuchania</item>
+        <item quantity="many">%1$d miesięcy słuchania</item>
+        <item quantity="other">%1$d miesięcy słuchania</item>
+    </plurals>
+    <string name="hebrew">Hebrajski</string>
+    <string name="switch_to_grid_view">Przełącz na widok siatki</string>
+    <string name="grid_view">Siatka</string>
+    <string name="list_view">Lista</string>
+    <string name="switch_to_list_view">Przełącz na widok listy</string>
+
+    <!-- Listen together -->
+    <string name="listen_together">Słuchajcie razem</string>
+    <string name="listen_together_subtitle">Podziel się kodem i słuchajcie tej samej muzyki, równocześnie</string>
+    <string name="listen_together_in_party">W imprezie · %1$s</string>
+    <string name="listen_together_sign_in_footer">Wspólne słuchanie wymaga konta, żeby każdy w imprezie widział, kto jeszcze słucha.</string>
+    <string name="listen_together_server">Serwer imprezy</string>
+    <string name="listen_together_server_online">Online · %1$d ms</string>
+    <string name="listen_together_server_online_fallback">Online (domyślny zapasowy) · %1$d ms</string>
+    <string name="listen_together_server_offline">Teraz nieosiągalny</string>
+    <string name="listen_together_server_checking">Sprawdzanie…</string>
+    <string name="listen_together_server_unknown">Dotknij, aby sprawdzić</string>
+    <string name="listen_together_custom_server">Użyj własnego serwera</string>
+    <string name="listen_together_custom_server_footer">Zostaw puste, aby użyć wbudowanego serwera. Jeśli prowadzisz własną kopię, wszyscy w imprezie muszą wskazywać ten sam adres.</string>
+    <string name="listen_together_using_default">Używany jest wbudowany serwer</string>
+    <string name="listen_together_remove_server">Usuń serwer</string>
+    <string name="listen_together_switched_to_default">Przełączono na serwer domyślny</string>
+    <string name="listen_together_custom_server_saved">Zapisano własny serwer</string>
+    <string name="listen_together_create">Utwórz imprezę</string>
+    <string name="listen_together_create_subtitle">Odbierz kod do udostępnienia znajomym</string>
+    <string name="listen_together_create_footer">Otrzymasz sześcioznakowy kod. Każdy, kto go ma, może się dołączyć — do %1$d urządzeń, licząc twoje.</string>
+    <string name="listen_together_profile">Twój profil na imprezie</string>
+    <string name="listen_together_nickname_hint">Pseudonim na tę imprezę</string>
+    <string name="listen_together_party_size">Rozmiar imprezy</string>
+    <string name="listen_together_party_size_subtitle">Wybierz od 2 do 10 słuchaczy</string>
+    <string name="listen_together_host_controls">Tylko ty możesz zmienić limit lub usunąć słuchaczy</string>
+    <string name="listen_together_remove">Usuń</string>
+    <string name="listen_together_activity">Ostatnia aktywność</string>
+    <string name="listen_together_activity_footer">Tylko ta sesja · najnowsze na górze · do 100 działań</string>
+    <string name="listen_together_activity_played">Rozpoczęto odtwarzanie</string>
+    <string name="listen_together_activity_paused">Wstrzymano odtwarzanie</string>
+    <string name="listen_together_activity_seeked">Przewinięto utwór</string>
+    <string name="listen_together_activity_skipped">Przeskoczono dalej</string>
+    <string name="listen_together_activity_went_back">Cofnięto</string>
+    <string name="listen_together_activity_added">Dodano do kolejki</string>
+    <string name="listen_together_activity_removed_track">Usunięto utwór z kolejki</string>
+    <string name="listen_together_activity_cleared">Wyczyszczono nadchodzące utwory</string>
+    <string name="listen_together_activity_reordered">Zmieniono kolejność kolejki</string>
+    <string name="listen_together_activity_removed_member">Usunięto słuchacza</string>
+    <string name="listen_together_activity_changed_size">Zmieniono rozmiar imprezy</string>
+    <string name="listen_together_activity_updated">Zaktualizowano imprezę</string>
+    <string name="listen_together_join">Dołącz do imprezy</string>
+    <string name="listen_together_join_action">Dołącz</string>
+    <string name="listen_together_code_hint">Sześć liter lub cyfr</string>
+    <string name="listen_together_code">Kod imprezy</string>
+    <string name="listen_together_code_footer">Przeczytaj go na głos albo wyślij. Liter O i I nie używamy, więc „o” to zawsze zero.</string>
+    <string name="copy_code">Kopiuj kod</string>
+    <string name="listen_together_share_text">Posłuchaj ze mną w Laya — kod imprezy %1$s</string>
+    <string name="listen_together_now_playing">Teraz odtwarzane</string>
+    <string name="listen_together_nothing_playing">Jeszcze nic nie gra</string>
+    <string name="listen_together_listening">Słucha · %1$d z %2$d</string>
+    <string name="listen_together_members_footer">Impreza pomieści %1$d urządzeń. Każdy w niej może sterować muzyką.</string>
+    <string name="listen_together_you">Ty</string>
+    <string name="listen_together_host">Gospodarz</string>
+    <string name="listen_together_away">Poza zasięgiem — miejsce jest trzymane</string>
+    <string name="listen_together_landing_title">Rozpocznij imprezę</string>
+    <string name="listen_together_landing_subtitle">Bo muzyka razem brzmi lepiej. Zaproś znajomych, by słuchali i dodawali utwory na żywo, gdziekolwiek są.</string>
+    <string name="listen_together_create_action">Utwórz imprezę</string>
+    <string name="listen_together_join_existing">Dołącz do istniejącej</string>
+    <string name="listen_together_create_sheet_subtitle">Wybierz, jak się pokażesz i ile osób może dołączyć.</string>
+    <string name="listen_together_creating">Tworzenie…</string>
+    <string name="listen_together_joining">Dołączanie…</string>
+    <string name="listen_together_full">Ta impreza jest pełna</string>
+    <string name="listen_together_join_question">Dołączyć do imprezy %1$s?</string>
+    <string name="listen_together_join_question_unnamed">Dołączyć do tej imprezy?</string>
+    <string name="listen_together_not_now">Nie teraz</string>
+    <string name="listen_together_preview_footer">Uczestnicy imprezy zobaczą twoje imię i zdjęcie profilowe.</string>
+    <string name="listen_together_invite_title">Zaproś znajomych na imprezę</string>
+    <string name="listen_together_share_link">Udostępnij link</string>
+    <string name="listen_together_scan_qr">Zeskanuj kod QR</string>
+    <string name="listen_together_scan_qr_subtitle">Znajomi mogą go zeskanować, by dołączyć.</string>
+    <string name="listen_together_invite">Zaproś</string>
+    <string name="listen_together_host_only">Tylko ja steruję muzyką</string>
+    <string name="listen_together_host_only_subtitle">Pozostali słuchają razem i mogą wstrzymać na własnym urządzeniu</string>
+    <string name="listen_together_host_only_notice">Tylko gospodarz może sterować muzyką</string>
+    <string name="listen_together_leave">Opuść imprezę</string>
+    <string name="listen_together_leave_subtitle">Pozostali słuchają dalej</string>
+    <string name="listen_together_reconnecting">Ponowne łączenie…</string>
+    <string name="listen_together_syncing_clock">Mierzenie zegara…</string>
+    <string name="listen_together_in_sync">Zsynchronizowano · %1$d ms w obie strony</string>
+    <string name="listen_together_custom_server_dialog_title">Dołączyć do imprezy na własnym serwerze?</string>
+    <string name="listen_together_custom_server_dialog_message">Ta impreza działa na zewnętrznym serwerze:\n\n%1$s\n\nCzy chcesz zmienić serwer imprez i dołączyć do imprezy %2$s?</string>
+    <string name="listen_together_custom_server_switch_and_join">Zmień i dołącz</string>
+    <string name="listen_together_official_server_dialog_title">Przełączyć na oficjalny serwer?</string>
+    <string name="listen_together_official_server_dialog_message">Ta impreza działa na oficjalnym serwerze Laya.\n\nCzy chcesz wrócić na oficjalny serwer i dołączyć do imprezy %1$s?</string>
+    <string name="listen_together_switch_failed_stayed_in_party">Nie udało się dołączyć do imprezy: %1$s. Pozostajesz na imprezie %2$s.</string>
+    <string name="listen_together_switch_failed">Nie udało się dołączyć do imprezy: %1$s.</string>
+    <string name="listen_together_ping">%1$d ms</string>
+    <string name="listen_together_server_offline_dash">—</string>
+    <string name="listen_together_invalid_server_url">Nieprawidłowy adres serwera. Wpisz poprawny adres (np. https://your-server.com)</string>
+    <string name="listen_together_err_whitespace">Adres serwera nie może zawierać spacji</string>
+    <string name="listen_together_err_invalid_path">Adres serwera zawiera nieprawidłową ścieżkę</string>
+    <string name="listen_together_err_no_path">Adres serwera nie może zawierać ścieżki</string>
+    <string name="listen_together_err_no_query">Adres serwera nie może zawierać parametrów zapytania</string>
+    <string name="listen_together_err_no_fragment">Adres serwera nie może zawierać fragmentów</string>
+    <string name="listen_together_err_invalid_port">Port serwera musi mieścić się w zakresie od 1 do 65535</string>
+    <string name="listen_together_custom_server_connected">Połączono z własnym serwerem</string>
+    <string name="listen_together_custom_server_unreachable_fallback">Własny serwer jest niedostępny. Używany jest serwer domyślny.</string>
+    <string name="listen_together_status_custom_online">Połączono z własnym serwerem · %1$d ms</string>
+    <string name="listen_together_status_custom_fallback">Własny serwer niedostępny · Używany domyślny zapasowy (%1$d ms)</string>
+    <string name="listen_together_status_all_offline">Zarówno własny, jak i domyślny serwer są offline</string>
+    <string name="listen_together_top_bar_fallback">Zapasowy · %1$s</string>
+
+    <string name="vietnamese">Wietnamski</string>
+
+    <string name="miscellaneous_footer">Po włączeniu, zamknięcie aplikacji z listy ostatnio używanych aplikacji zatrzyma odtwarzanie muzyki.</string>
+
+
+    <plurals name="track_count_plural">
+        <item quantity="one">%1$d utwór</item>
+        <item quantity="few">%1$d utwory</item>
+        <item quantity="many">%1$d utworów</item>
+        <item quantity="other">%1$d utworów</item>
+    </plurals>
+
+    <string name="account_profiles_help">Konto Google może mieć profile osobiste i marki, każdy z własną biblioteką i historią.</string>
+
+    <string name="accounts">Konta</string>
+
+    <string name="add_account">Dodaj konto</string>
+
+    <string name="add_addon">Dodaj wtyczkę</string>
+
+    <string name="add_addon_detail">Wskaż serwer wtyczki, który hostujesz lub do którego masz link</string>
+
+    <string name="addon_url_description">Wklej adres URL wtyczki — katalog główny lub manifest.json.</string>
+
+    <string name="advanced_options">Opcje zaawansowane i eksperymentalne</string>
+
+    <string name="automix_mode_balanced">Zrównoważony</string>
+
+    <string name="automix_mode_balanced_subtitle">2 wątki · zalecana równowaga szybkości i baterii</string>
+
+    <string name="automix_mode_efficient">Oszczędny</string>
+
+    <string name="automix_mode_efficient_subtitle">1 wątek · najmniejsze zużycie baterii · dłuższa analiza</string>
+
+    <string name="automix_mode_performance">Wydajność</string>
+
+    <string name="automix_mode_performance_subtitle">4 wątki · najszybsza analiza · większe zużycie baterii</string>
+
+
+    <string name="automix_performance">Wydajność Automix</string>
+
+    <string name="automix_performance_subtitle">Określa, ile procesora może używać analiza w tle</string>
+
+    <string name="automix_performance_warning">Wyższa wydajność szybciej analizuje utwory, ale zużywa więcej baterii.</string>
+
+    <string name="blur_unfocused_lyrics">Rozmywaj nieaktywne wersy</string>
+
+    <string name="blur_unfocused_lyrics_subtitle">Utrzymuje skupienie na bieżącej linii</string>
+
+    <string name="brand_account">Konto marki</string>
+
+    <string name="card_plays_format">%1$s odtworzeń</string>
+
+    <string name="card_songs_format">%1$s utworów</string>
+
+    <string name="card_views_format">%1$s wyświetleń</string>
+
+    <string name="channel_session_unavailable">Brak sesji — najpierw otwórz YouTube Music</string>
+
+    <string name="channel_switch_instructions">Zmień za pomocą awatara, a następnie naciśnij Użyj tego kanału</string>
+
+    <string name="choose_a_channel">Wybierz kanał</string>
+
+    <string name="choose_profile">Wybierz profil</string>
+
+    <string name="convert_to_audio">Konwertuj na dźwięk</string>
+    <string name="convert_to_video">Konwertuj na wideo</string>
+
+    <string name="converting_to_audio">Konwertowanie na dźwięk…</string>
+
+    <string name="current_account">Bieżące konto</string>
+
+    <string name="current_profile">Bieżący profil</string>
+
+    <string name="default_youtube_profile">Domyślny profil YouTube Music</string>
+
+    <string name="dolby_atmos">Dolby Atmos</string>
+
+    <string name="dolby_atmos_subtitle">Odtwarza bardziej wciągający dźwięk przestrzenny, jeśli jest dostępny.</string>
+
+    <string name="dolby_atmos_unavailable">To urządzenie nie obsługuje Atmos, utwory będą odtwarzane w wersji standardowej</string>
+
+    <string name="export_compatible_downloads">Eksportuj zgodne pobrane pliki</string>
+
+    <string name="legacy_mesh_gradient">Klasyczny gradient siatkowy</string>
+
+    <string name="legacy_mesh_gradient_subtitle">Przywraca płynne plamy kolorów z wersji v1.5</string>
+
+    <string name="liquid_glass">Płynne szkło</string>
+
+    <string name="liquid_glass_subtitle">Efekt szkła na pasku nawigacyjnym. Tylko Android 12+.</string>
+
+    <string name="liquid_glass_unavailable">Wymaga systemu Android 12 lub nowszego</string>
+
+    <string name="listen_as">Słuchaj jako</string>
+
+    <string name="lyrics_debug_logs">Dzienniki debugowania tekstu</string>
+
+    <string name="lyrics_debug_logs_subtitle">Pokaż zapytania API na żywo w panelu tekstów</string>
+
+    <string name="manage_accounts">Zarządzaj kontami</string>
+
+    <string name="output_precision">Precyzja wyjścia</string>
+
+    <string name="personal">Osobisty</string>
+
+
+    <string name="playlist_action">Playlista</string>
+
+    <string name="prefer_usb_dac">Preferuj USB DAC</string>
+    <string name="loudness_normalization">Normalizacja głośności</string>
+    <string name="loudness_normalization_subtitle">Wyrównuje głośność wszystkich utworów</string>
+    <string name="loudness_off_on_speaker">Wyłącz na głośniku telefonu</string>
+    <string name="loudness_target">Docelowa głośność</string>
+    <string name="loudness_target_subtitle">Ciszej pasuje do słuchawek; głośniej do samochodu lub głośnika telefonu</string>
+    <string name="loudness_target_value">%1$s LUFS</string>
+    <string name="pipeline_loudness">Głośność</string>
+    <string name="pipeline_loudness_gain">Wzmocnienie</string>
+    <string name="pipeline_loudness_measured">Zmierzona</string>
+    <string name="pipeline_bit_exact">Bit-perfect</string>
+    <string name="loudness_measuring">Mierzenie…</string>
+    <string name="loudness_gain_db">%1$s dB</string>
+    <string name="loudness_lufs">%1$s LUFS</string>
+
+    <string name="profile_unavailable">Na tej stronie nie ma jeszcze zalogowanego profilu.</string>
+
+    <string name="profiles">Profile</string>
+
+    <string name="radio_started">Uruchomiono radio %1$s</string>
+
+    <string name="revert_to_original">Przywróć oryginał</string>
+
+    <string name="scrobble_primary_artist_only">Scrobbluj tylko głównego wykonawcę</string>
+
+    <string name="scrobble_primary_artist_only_subtitle">Użyj pierwszego wykonawcy, gdy wymieniono kilku</string>
+
+    <string name="select_all">Zaznacz wszystko</string>
+
+    <string name="selected_account">Wybrane konto</string>
+
+    <string name="shelf_100_on_repeat">Ciągłe powtarzanie</string>
+
+    <string name="shelf_artists_on_the_rise">Wschodzący artyści</string>
+
+    <string name="shelf_chart">Listy przebojów</string>
+
+    <string name="shelf_charts">Listy przebojów</string>
+
+    <string name="shelf_commute">W drodze</string>
+
+    <string name="shelf_concerts">Koncerty</string>
+
+    <string name="shelf_energy_boosters">Zastrzyk energii</string>
+
+    <string name="shelf_featured_playlists_for_you">Polecane playlisty dla Ciebie</string>
+
+    <string name="shelf_feel_good">Dobre samopoczucie</string>
+
+    <string name="shelf_focus">Skupienie</string>
+
+    <string name="shelf_for_you">Dla Ciebie</string>
+
+    <string name="shelf_forgotten_favorites">Zapomniane ulubione</string>
+
+    <string name="shelf_from_the_community">Od społeczności</string>
+
+    <string name="shelf_from_your_library">Z Twojej biblioteki</string>
+
+    <string name="shelf_hits_today">Dzisiejsze hity</string>
+
+    <string name="shelf_listen_again">Posłuchaj ponownie</string>
+
+    <string name="shelf_mixed_for_you">Mixy dla Ciebie</string>
+
+    <string name="shelf_new_albums_singles">Nowe albumy i single</string>
+
+    <string name="shelf_new_releases">Nowości</string>
+
+    <string name="shelf_party">Impreza</string>
+
+    <string name="shelf_quick_picks">Szybki wybór</string>
+
+    <string name="shelf_recents">Ostatnie</string>
+
+    <string name="shelf_recommended_music_videos">Polecane teledyski</string>
+
+    <string name="shelf_relax">Relaks</string>
+
+    <string name="shelf_romance">Romantyczne</string>
+
+    <string name="shelf_sad">Smutek</string>
+
+    <string name="shelf_shorts">Shorts</string>
+
+    <string name="shelf_similar_to">Podobne do %1$s</string>
+
+    <string name="shelf_single">Singiel</string>
+
+    <string name="shelf_sleep">Sen</string>
+
+    <string name="shelf_song_item">Utwór</string>
+
+    <string name="shelf_top_music_videos">Najlepsze teledyski</string>
+
+    <string name="shelf_top_tunes_right_now">Najpopularniejsze teraz</string>
+
+    <string name="shelf_trending">Trendy</string>
+
+    <string name="shelf_trending_community_playlists">Popularne playlisty społeczności</string>
+
+    <string name="shelf_workout">Trening</string>
+
+    <string name="shelf_youtube_charts">Listy przebojów YouTube</string>
+
+    <string name="sort_date_added_oldest">Data dodania (najpierw najstarsze)</string>
+
+    <string name="sort_date_added_toggle">Data dodania</string>
+
+    <string name="sort_default">Kolejność domyślna</string>
+
+    <string name="sort_library">Sortuj</string>
+
+    <string name="sort_songs">Sortuj utwory</string>
+
+    <string name="source_already_added">Już dodano jako %1$s</string>
+
+    <string name="source_skipped_by_quality">Nie używane na %1$s · jakość ustawiona na %2$s</string>
+
+    <string name="source_unrecognised">Laya nie rozpoznał tego linku</string>
+
+    <string name="start_radio">Uruchom radio</string>
+
+    <string name="subscribe">Subskrybuj</string>
+
+    <string name="subscriptions">Subskrypcje</string>
+
+    <string name="switch_account">Zmień konto</string>
+
+    <string name="switch_profile_hint">Zmień za pomocą awatara, a następnie użyj tego profilu.</string>
+
+    <string name="unsubscribe">Anuluj subskrypcję</string>
+
+    <string name="upgrade_quality">Ulepsz jakość</string>
+
+    <string name="use_this_channel">Użyj tego kanału</string>
+
+    <string name="use_this_profile">Użyj tego profilu</string>
+
+
+    <string name="lyrics_offset">Przesunięcie tekstu</string>
+
+
+
+
+
+    <string name="auto_quick_picks">Szybki wybór</string>
+
+    <string name="auto_recents">Ostatnie</string>
+
+    <string name="auto_liked">Polubione utwory</string>
+
+    <string name="auto_login_title">Zaloguj się do YouTube na telefonie</string>
+
+    <string name="auto_login_subtitle">Otwórz Laya na telefonie, aby się zalogować</string>
+
+    <string name="auto_empty_recents_title">Brak ostatnich utworów</string>
+
+    <string name="auto_empty_recents_subtitle">Odtwarzane utwory pojawią się tutaj</string>
+
+    <string name="auto_empty_quick_picks_title">Brak sugestii</string>
+
+    <string name="auto_empty_quick_picks_subtitle">Sprawdź połączenie i spróbuj ponownie</string>
+
+    <string name="auto_empty_playlists_title">Brak dostępnych playlist</string>
+
+    <string name="auto_empty_playlists_subtitle">Sprawdź połączenie i spróbuj ponownie</string>
+
+    <string name="auto_empty_liked_title">Brak polubionych utworów</string>
+
+    <string name="auto_empty_liked_subtitle">Dotknij serca przy utworze, aby zapisać go tutaj</string>
+
+    <string name="auto_empty_offline_title">Brak utworów offline</string>
+
+    <string name="auto_empty_offline_subtitle">Pobierz utwory na telefonie, aby słuchać ich tutaj</string>
+
+    <string name="auto_unavailable_title">Treść niedostępna</string>
+
+    <string name="auto_unavailable_subtitle">Otwórz folder ponownie i spróbuj jeszcze raz</string>
+
+    <string name="settings_search_hint">Szukaj w ustawieniach</string>
+
+    <string name="settings_search_empty">Brak ustawień pasujących do „%1$s”</string>
+
+    <string name="prefer_music_only">Preferuj wersję muzyczną</string>
+
+    <string name="prefer_music_only_subtitle">Teledyski są odtwarzane jak utwory, z okładką, dopóki nie przełączysz na wideo</string>
+
+    <string name="smart_version_alignment">Inteligentne dopasowanie dźwięku</string>
+
+    <string name="smart_version_alignment_subtitle">Analizuje ścieżkę dźwiękową, by idealnie zgrać moment utworu (np. omijając intro w wideo)</string>
+
+    <string name="equalizer_footer">Kształtuje dźwięk wewnątrz Laya, zanim trafi do systemu.</string>
+
+    <string name="equalizer_dynamic">Dynamiczny</string>
+
+    <string name="equalizer_manual">Ręczny</string>
+
+    <string name="equalizer_tone">Ton</string>
+
+    <string name="equalizer_tilt">Nachylenie</string>
+
+    <string name="equalizer_contour">Kontur</string>
+
+    <string name="equalizer_broad">Szeroki</string>
+
+    <string name="equalizer_focused">Skupiony</string>
+
+    <string name="equalizer_broad_footer">Przeciągnij w lewo, by dźwięk był cieplejszy, w prawo — jaśniejszy; w dół wycina środek, w górę wysuwa go do przodu. „Szeroki” przesuwa naraz duże fragmenty widma.</string>
+
+    <string name="equalizer_focused_footer">Przeciągnij w lewo, by dźwięk był cieplejszy, w prawo — jaśniejszy; w dół wycina środek, w górę wysuwa go do przodu. „Wąski” działa na mniejsze fragmenty, więc mniej zmienia się wokół nich.</string>
+
+    <string name="equalizer_preset">Ustawienie</string>
+
+    <string name="equalizer_bands">Pasma</string>
+
+    <string name="equalizer_bands_footer">Przesunięcie pasma opuszcza preset, a krzywa staje się Twoja.</string>
+
+    <string name="equalizer_reset">Zresetuj wszystkie pasma</string>
+
+    <string name="equalizer_balance">Balans</string>
+
+    <string name="equalizer_balance_left">L</string>
+
+    <string name="equalizer_balance_right">R</string>
+
+    <string name="equalizer_balance_footer">Przesuwa dźwięk w stronę jednego ucha, ściszając drugie.</string>
+    <string name="equalizer_bitstream_title">Teraz nieaktywny</string>
+    <string name="equalizer_bitstream_subtitle">Ten utwór trafia na wyjście bez dekodowania</string>
+    <string name="equalizer_bitstream_footer">Korektor działa na zdekodowanym dźwięku. Ten utwór jest przekazywany jako bitstream do zdekodowania przez twoje urządzenie, więc nie ma tu próbek do filtrowania.</string>
+
+    <string name="system_equalizer">Korektor systemowy</string>
+
+    <string name="system_equalizer_subtitle">Własny panel urządzenia</string>
+
+    <string name="system_equalizer_footer">Działa po korektorze Laya, na całej sesji audio. Użycie obu stosuje oba.</string>
+
+    <string name="eq_preset_flat">Płaski</string>
+
+    <string name="eq_preset_acoustic">Akustyczna</string>
+
+    <string name="eq_preset_bass_boost">Wzmocnienie basów</string>
+
+    <string name="eq_preset_bass_cut">Obcięcie basów</string>
+
+    <string name="eq_preset_vocal">Wokal</string>
+
+    <string name="eq_preset_treble_boost">Wzmocnienie wysokich tonów</string>
+
+    <string name="eq_preset_treble_cut">Obcięcie wysokich tonów</string>
+
+    <string name="eq_preset_loudness">Głośność</string>
+
+    <string name="eq_preset_spoken_word">Mowa</string>
+
+    <string name="eq_preset_electronic">Elektroniczna</string>
+
+    <string name="eq_preset_rock">Rock</string>
+
+    <string name="eq_preset_hip_hop">Hip-hop</string>
+
+    <string name="eq_preset_jazz">Jazz</string>
+
+    <string name="eq_preset_classical">Klasyczna</string>
+
+    <string name="eq_preset_small_speakers">Małe głośniki</string>
+
+    <string name="eq_preset_late_night">Późny wieczór</string>
+
+    <string name="eq_preset_custom">Własne</string>
+
+    <string name="translation_language">Język tłumaczenia</string>
+
+    <string name="translation_language_description">Język, na który przycisk tłumaczenia zamienia tekst utworu.</string>
+
+    <string name="translation_language_app_default">Język aplikacji</string>
+
+    <string name="translation_language_subtitle">Zgodnie z językiem aplikacji</string>
+
+    <string name="search_languages">Szukaj języków</string>
+
+    <string name="no_languages_match">Brak pasujących języków</string>
+
+
+
+    <string name="audio_pipeline">Tor audio</string>
+    <string name="cast_dialog_title">Cast</string>
+    <string name="cast_dialog_subtitle">Odtwarzaj na Chromecast lub głośniku Google Cast</string>
+    <string name="cast_searching">Szukanie urządzeń…</string>
+    <string name="cast_searching_hint">Telefon i odbiornik muszą być w tej samej sieci Wi-Fi.</string>
+    <string name="cast_device_connecting">Łączenie…</string>
+    <string name="cast_device_connected">Przesyłanie</string>
+    <string name="cast_stop">Zatrzymaj przesyłanie</string>
+    <string name="cast_track_unsupported">Tego utworu nie można przesłać</string>
+    <string name="cast_connect_failed">Nie udało się połączyć z odbiornikiem</string>
+    <string name="audio_pipeline_subtitle">Ścieżka sygnału na żywo, od dekodera do wyjścia</string>
+
+    <string name="pipeline_track_info">Informacje o utworze</string>
+
+    <string name="pipeline_decoder">Dekoder</string>
+
+    <string name="pipeline_resampler">Resampler</string>
+
+    <string name="pipeline_dsp">DSP</string>
+
+    <string name="pipeline_output_device">Urządzenie wyjściowe</string>
+
+    <string name="pipeline_source">Źródło</string>
+
+    <string name="pipeline_format">Format</string>
+
+    <string name="pipeline_bit_depth">Głębia bitowa</string>
+
+    <string name="pipeline_sample_rate">Częstotliwość próbkowania</string>
+
+    <string name="pipeline_bitrate">Przepływność</string>
+
+    <string name="pipeline_channels">Kanały</string>
+
+    <string name="pipeline_decoder_name">Nazwa dekodera</string>
+
+    <string name="pipeline_io_rate">Częstotliwość We/Wy</string>
+
+    <string name="pipeline_type">Typ</string>
+
+    <string name="pipeline_cutoff">Częstotliwość odcięcia</string>
+
+    <string name="pipeline_quality">Jakość</string>
+
+    <string name="pipeline_pcm_format">Format PCM</string>
+
+    <string name="pipeline_eq_preset">Ustawienie korektora</string>
+
+    <string name="pipeline_stereo_expand">Rozszerzenie stereo</string>
+
+    <string name="pipeline_buffers">Bufory</string>
+
+    <string name="pipeline_output_api">API wyjścia</string>
+
+    <string name="pipeline_device_name">Nazwa urządzenia</string>
+
+
+
+    <string name="shared_link">Udostępniony link</string>
+
+    <string name="song_will_play_next">Utwór zagra jako następny</string>
+
+    <string name="song_added_to_queue">Utwór dodano do kolejki</string>
+    <string name="song_added_to_playlist">Dodano do playlisty</string>
+    <string name="song_already_in_playlist">Już jest na playliście</string>
+    <plurals name="add_to_playlists_count">
+        <item quantity="one">Dodaj do %1$d playlisty</item>
+        <item quantity="other">Dodaj do %1$d playlist</item>
+    </plurals>
+    <plurals name="added_to_playlists_notice">
+        <item quantity="one">Dodano do %1$d playlisty</item>
+        <item quantity="other">Dodano do %1$d playlist</item>
+    </plurals>
+    <string name="party_queue_full">Kolejka jest pełna (maksymalnie %d utworów na imprezie)</string>
+
+    <string name="paxsenix_api_key">Klucz API PaxSenix</string>
+
+    <string name="paxsenix_api_key_configured">Klucz API PaxSenix — skonfigurowany</string>
+
+    <string name="paxsenix_api_key_missing">Klucz API PaxSenix — opcjonalny, nieskonfigurowany</string>
+
+
+
+
+
+
+
+
+
+
+
+    <string name="source_needs_lossless_output">Wymaga wyjścia bezstratnego · użyj urządzenia obsługującego dźwięk bezstratny</string>
+    <string name="source_needs_lossless_bt_codec">Wymaga wyjścia bezstratnego · Bluetooth używa %1$s; użyj urządzenia obsługującego dźwięk bezstratny</string>
+    <string name="source_needs_lossless_bt_unknown">Wymaga wyjścia bezstratnego · nie można ustalić, jaki kodek Bluetooth jest używany</string>
+    <string name="source_downloads_off">Tylko streaming</string>
+    <string name="lossless_output_permission">Sprawdź kodek Bluetooth</string>
+    <string name="lossless_output_permission_detail">Zezwól na Urządzenia w pobliżu, by słuchawki LDAC lub LHDC odblokowały dodatki bezstratne</string>
+    <string name="cached_songs">Utwory w pamięci podręcznej</string>
+    <string name="cached_songs_subtitle">Utwory z YouTube i JioSaavn w pamięci podręcznej utworów</string>
+    <string name="cached_songs_empty">Brak utworów w pamięci podręcznej. Utwory odtwarzane z YouTube lub JioSaavn pojawią się tutaj.</string>
+    <string name="cached_song_partial">Częściowo</string>
+    <string name="remove_from_cache">Usuń z pamięci podręcznej</string>
+    <string name="cached_song_remove">Usuń</string>
+    <string name="removed_from_cache">Usunięto z pamięci podręcznej utworów</string>
+    <string name="show_cache_folder">Pokaż folder utworów w pamięci podręcznej</string>
+    <string name="show_cache_folder_subtitle">Dodaje do Biblioteki folder z utworami z YouTube i JioSaavn przechowywanymi w pamięci podręcznej</string>
+    <string name="song_cache_unlimited">Bez limitu</string>
+    <string name="song_cache_unlimited_subtitle">Bez limitu. Dźwięk w pamięci podręcznej może rosnąć, aż zapełni się pamięć.</string>
+    <string name="clear_song_cache_title">Wyczyścić pamięć podręczną utworów?</string>
+    <string name="clear_song_cache_warning">Wszystkie utwory z pamięci podręcznej zostaną usunięte, a folder utworów w pamięci podręcznej zostanie opróżniony. Przy następnym odtworzeniu zostaną ponownie przesłane strumieniowo.</string>
+    <string name="import_spotify">Importuj z Spotify</string>
+    <string name="import_spotify_subtitle">Z linku do playlisty</string>
+    <string name="local_playlist_subtitle">%1$d utworów · Na tym urządzeniu</string>
+    <string name="lossless_output_permission_denied">Uprawnienie Urządzenia w pobliżu jest wyłączone</string>
+    <string name="lossless_output_permission_denied_detail">Dotknij, aby otworzyć ustawienia i zezwolić na Urządzenia w pobliżu — bez tego nie odczytamy Twojego kodeka Bluetooth</string>
+    <string name="recent_album">Ostatni album</string>
+    <string name="recent_ep">Ostatnia EP</string>
+    <string name="recent_single">Ostatni singiel</string>
+    <string name="spotify">Spotify</string>
+    <string name="spotify_connect_subtitle">Zaloguj się, aby wczytać swoje playlisty. Odtwarzanie korzysta z YouTube Music.</string>
+    <string name="spotify_disconnect">Rozłącz</string>
+    <string name="spotify_empty_playlists">Brak playlist na tym koncie</string>
+    <string name="spotify_empty_tracks">Ta playlista nie ma utworów</string>
+    <string name="spotify_import_button">Importuj</string>
+    <string name="spotify_import_description">Wklej link do publicznej playlisty. Utwory są dopasowywane w YouTube Music.</string>
+    <string name="spotify_import_description_local">Wklej link do publicznej playlisty. Utwory są dopasowywane w YouTube Music i zapisywane na tym urządzeniu.</string>
+    <string name="spotify_import_done">Zaimportowano „%1$s”</string>
+    <string name="spotify_import_empty_playlist">Brak utworów w tej playliście</string>
+    <string name="spotify_import_failed">Nie udało się zaimportować playlisty: %1$s</string>
+    <string name="spotify_import_fetching">Odczytywanie playlisty Spotify…</string>
+    <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
+    <string name="spotify_import_invalid">To nie jest link do playlisty Spotify.</string>
+    <string name="spotify_import_local_fallback">Nie udało się utworzyć jej w YouTube Music, więc „%1$s” zapisano na tym urządzeniu.</string>
+    <string name="spotify_import_matching">Dopasowywanie utworów %1$d z %2$d</string>
+    <string name="spotify_import_none">Żaden z tych utworów nie został znaleziony w YouTube Music.</string>
+    <string name="spotify_import_title">Importuj playlistę z Spotify</string>
+    <string name="spotify_import_unmatched">%1$d utworów nie znaleziono w YouTube Music</string>
+    <string name="spotify_library_subtitle">Twoje playlisty Spotify</string>
+    <string name="spotify_sign_in">Zaloguj się przez Spotify</string>
+    <string name="spotify_track_unavailable">Nie znaleziono tego utworu w YouTube Music</string>
+    <string name="artist_signatures">Podpisy artystów</string>
+    <string name="artist_signatures_subtitle">Pokazuje własnoręczny podpis, gdy Apple Music nie ma logo tytułowego</string>
+    <string name="artist_signatures_url">Adres URL interfejsu API podpisów</string>
+    <string name="artist_signatures_url_hint">https://signatures.example.com</string>
+    <string name="artist_signatures_unconfigured">Nieskonfigurowano — dotknij, aby ustawić adres URL interfejsu API</string>
+    <string name="artist_signatures_test_failed">Nie można połączyć się z API pod tym adresem URL</string>
+    <string name="artist_signatures_builtin">Wbudowany serwer</string>
+    <string name="artist_signatures_online">Dostępny</string>
+    <string name="search_source_addons">Dodatki</string>
+    <string name="search_addons_none">Brak włączonych dodatków. Dodaj jeden w Ustawienia → Źródła.</string>
+    <string name="app_icon">Ikona aplikacji</string>
+    <string name="app_icon_default">Domyślna</string>
+    <string name="app_icon_game_booster_note">Samsung Game Booster pokazuje Laya w aplikacjach w oknie podręcznym tylko z domyślną ikoną.</string>
+    <string name="show_queue_history">Pokaż historię kolejki</string>
+    <string name="show_queue_history_subtitle">Pokazuje do 25 wcześniej odtworzonych utworów nad pozycją „Teraz odtwarzane” w kolejce</string>
+    <string name="not_enough_this_week">Posłuchaj w tym tygodniu jeszcze kilku utworów, aby odblokować swój Replay.</string>
+    <string name="replay_artist_start_week">Przez cały tydzień, </string>
+    <string name="replay_songs_end_week"> wypełniły twój tydzień.</string>
+    <string name="replay_summary_end_week">tydzień</string>
+    <string name="replay_this_week">W tym tygodniu</string>
+    <string name="replay_period_weekly">Tydzień</string>
+    <string name="replay_period_monthly">Miesiąc</string>
+    <string name="replay_period_yearly">Rok</string>
+    <string name="replay_period_lifetime">Cały czas</string>
+    <string name="onboarding_title">Miliony utworów w streamingu w Laya</string>
+    <string name="onboarding_name_prompt">Jak mamy się do ciebie zwracać?</string>
+    <string name="onboarding_name_hint">Twoje imię</string>
+    <string name="onboarding_name_footer">Znajomi zobaczą je podczas Wspólnego słuchania. Możesz je później zmienić w Ustawieniach.</string>
+    <string name="onboarding_next">Dalej</string>
+    <string name="onboarding_connect_title">Połącz swoje konto YouTube</string>
+    <string name="onboarding_connect_body">Zabierz ze sobą bibliotekę, playlisty i miksy oraz rozpocznij Wspólne słuchanie ze znajomymi.</string>
+    <string name="onboarding_sign_in_google">Zaloguj się przez Google</string>
+    <string name="onboarding_skip_sign_in">Pomiń logowanie</string>
+    <string name="onboarding_back">Wstecz</string>
+    <string name="wear_os_section">Laya na Wear OS</string>
+    <string name="wear_os_page_title">Wear OS</string>
+    <string name="wear_os_your_watches">Twoje zegarki</string>
+    <string name="wear_os_value_none">Brak zegarka</string>
+    <string name="wear_os_value_not_installed">Nie zainstalowano</string>
+    <string name="wear_os_value_up_to_date">Aktualna</string>
+    <string name="wear_os_looking">Szukanie zegarków…</string>
+    <string name="wear_os_no_watch">Brak połączonego zegarka</string>
+    <string name="wear_os_no_watch_subtitle">Najpierw sparuj zegarek Wear OS z tym telefonem w jego aplikacji towarzyszącej.</string>
+    <string name="wear_os_checking">Sprawdzanie…</string>
+    <string name="wear_os_not_installed">Laya nie jest zainstalowany na tym zegarku</string>
+    <string name="wear_os_up_to_date">Aktualna · %1$s</string>
+    <string name="wear_os_update_available">Dostępna aktualizacja</string>
+    <string name="wear_os_unknown">Zainstalowano · nie udało się sprawdzić wersji</string>
+    <string name="wear_os_sending">Wysyłanie na zegarek…</string>
+    <string name="wear_os_sent">Wysłano — dokończ na zegarku, jeśli o to poprosi</string>
+    <string name="wear_os_send_failed">Nie udało się wysłać aktualizacji (%1$s)</string>
+    <string name="wear_os_install">Zainstaluj</string>
+    <string name="wear_os_update">Zaktualizuj</string>
+    <string name="wear_os_install_title">Zainstaluj na zegarku</string>
+    <string name="wear_os_step_wifi">Połącz zegarek z tą samą siecią Wi-Fi co telefon.</string>
+    <string name="wear_os_step_developer">Włącz opcje programisty na zegarku. Galaxy Watch: Ustawienia → Informacje o zegarku → Informacje o oprogramowaniu → pięć razy stuknij Wersja oprogramowania. Pixel Watch: Ustawienia → System → Informacje → siedem razy stuknij Numer kompilacji.</string>
+    <string name="wear_os_step_debugging">W opcjach programisty włącz debugowanie ADB i debugowanie bezprzewodowe.</string>
+    <string name="wear_os_step_pair">Stuknij Sparuj nowe urządzenie i wpisz sześciocyfrowy kod widoczny na zegarku.</string>
+    <string name="wear_os_searching">Szukanie zegarka w sieci Wi-Fi…</string>
+    <string name="wear_os_found">Znaleziono zegarek</string>
+    <string name="wear_os_pairing">Parowanie…</string>
+    <string name="wear_os_installing">Instalowanie Laya na zegarku…</string>
+    <string name="wear_os_installed">Zainstalowano. Możesz ponownie wyłączyć debugowanie bezprzewodowe.</string>
+    <string name="wear_os_failed">To nie zadziałało (%1$s). Sprawdź kod i spróbuj ponownie.</string>
+    <string name="wear_os_unsupported">Instalacja na zegarku wymaga na tym telefonie Androida 11 lub nowszego.</string>
+    <string name="wear_os_code_hint">Kod parowania</string>
+    <string name="wear_os_done">Gotowe</string>
+    <string name="signed_by">Podpisano przez %1$s</string>
+    <string name="song_info">Informacje o utworze</string>
+    <string name="song_info_album">Album</string>
+    <string name="song_info_release_date">Data wydania</string>
+    <string name="song_info_views">Odtworzenia / wyświetlenia</string>
+    <string name="song_info_likes">Polubienia</string>
+    <string name="song_info_comments">Komentarze</string>
+    <string name="song_info_unavailable">Niedostępne</string>
+    <string name="song_info_error">Nie udało się wczytać części informacji.</string>
+    <string name="song_info_retry">Spróbuj ponownie</string>
+    <string name="user_agent">Agent użytkownika</string>
+    <string name="no_audio_version">Nie znaleziono wersji audio tego teledysku</string>
+    <string name="no_video_version">Nie znaleziono wersji wideo tego utworu</string>
+    <string name="version_switch_in_party">W Słuchajcie razem wszyscy słyszą tę samą wersję</string>
+    <string name="video_scale">Rozmiar wideo</string>
+    <string name="video_scale_best_fit">Najlepsze dopasowanie</string>
+    <string name="video_scale_fit_screen">Wypełnij ekran</string>
+    <string name="video_scale_fill">Rozciągnij</string>
+    <string name="video_skip_seconds">%1$d sekund</string>
+    <string name="recognize_title">Rozpoznaj muzykę</string>
+    <string name="recognize_channel">Rozpoznawanie muzyki</string>
+    <string name="recognize_tile_idle">Dotknij, aby słuchać</string>
+    <string name="recognize_listening">Słucham…</string>
+    <string name="recognize_identifying">Rozpoznawanie…</string>
+    <string name="recognize_not_found">Nie udało się rozpoznać utworu</string>
+    <string name="recognize_failed">Rozpoznawanie nie powiodło się — dotknij, aby otworzyć</string>
+    <string name="recognize_permission">Zezwól na dostęp do mikrofonu, aby rozpoznawać muzykę</string>
+    <string name="recognize_cancel">Anuluj</string>
+    <string name="recognize_try_again">Spróbuj ponownie</string>
+    <string name="recognize_channel_results">Rozpoznane utwory</string>
+    <string name="lossless_verified">Zweryfikowano</string>
+    <string name="lossless_verify_on_enable">Weryfikacja po włączeniu</string>
+    <string name="lossless_verify_title">Zweryfikuj %1$s</string>
+    <string name="lossless_verify_browser_hint">Dokończ weryfikację Cloudflare w przeglądarce. Laya dokończy resztę sama.</string>
+    <string name="lossless_verified_toast">Zweryfikowano %1$s</string>
+    <string name="lossless_verify_failed">Weryfikacja nie powiodła się</string>
+    <string name="lossless_verify_unreachable">Usługa weryfikacji jest niedostępna</string>
+    <string name="lossless_verify_expired_notice">Weryfikacja %1$s wygasła. Włącz ponownie w Źródłach, aby słuchać bezstratnie.</string>
+    <string name="lossless_verify_expired">Weryfikacja wygasła · włącz ponownie</string>
+    <string name="lossless_verified_until">Zweryfikowano · do %1$s</string>
+    <string name="best_part_description">Przejdź do najlepszego fragmentu</string>
+    <string name="show_best_part">Przycisk najlepszego fragmentu</string>
+    <string name="show_best_part_subtitle">Przycisk na okładce, który przeskakuje do fragmentu utworu odtwarzanego najczęściej</string>
+    <string name="lyrics_share_video_silent">Nie udało się pobrać dźwięku utworu, więc ten film jest bez dźwięku.</string>
+    <string name="choose_in_youtube_music">Wybierz w YouTube Music</string>
+    <string name="lock_screen_player">Odtwarzacz na ekranie blokady</string>
+    <string name="lock_screen_player_subtitle">Okładka, zsynchronizowany tekst i sterowanie na ekranie blokady podczas odtwarzania</string>
+    <string name="lock_screen_player_needs_setup">Przyznaj uprawnienia z konfiguracji, aby włączyć. Dotknij, aby skonfigurować</string>
+    <string name="lock_screen_previous">Poprzedni</string>
+    <string name="lock_screen_play_pause">Odtwórz lub wstrzymaj</string>
+    <string name="lock_screen_next">Następny</string>
+    <string name="lock_screen_like">Lubię to</string>
+    <string name="lock_screen_unlock">Odblokuj</string>
+    <string name="lock_screen_setup">Konfiguracja ekranu blokady</string>
+    <string name="lock_screen_setup_subtitle">Przyznaj wszystkie te uprawnienia, aby włączyć odtwarzacz na ekranie blokady</string>
+    <string name="lock_screen_setup_overlay">Wyświetlanie nad innymi aplikacjami</string>
+    <string name="lock_screen_setup_overlay_subtitle">Pozwala otworzyć odtwarzacz nad ekranem blokady</string>
+    <string name="lock_screen_setup_battery">Bateria: bez ograniczeń</string>
+    <string name="lock_screen_setup_battery_subtitle">Nie pozwala systemowi zamknąć odtwarzacza podczas odtwarzania</string>
+    <string name="lock_screen_setup_manufacturer">Uprawnienia producenta</string>
+    <string name="lock_screen_setup_manufacturer_subtitle">Na telefonach Xiaomi, vivo i podobnych zezwól też na Pokazywanie na ekranie blokady, okna wyskakujące w tle i Autostart</string>
+    <string name="lock_screen_setup_grant">Przyznaj</string>
+    <string name="lock_screen_setup_open">Otwórz ustawienia</string>
+    <string name="lock_screen_options">Opcje</string>
+    <string name="lock_screen_lyrics_interactive">Interaktywny tekst</string>
+    <string name="lock_screen_lyrics_interactive_subtitle">Przewijaj tekst i dotknij wiersza, aby do niego przejść</string>
+    <string name="lock_screen_progress">Pasek postępu</string>
+    <string name="lock_screen_progress_subtitle">Pokazuj pasek przewijania z czasem odtworzonym i całkowitym</string>
+    <string name="remove_from_history">Usuń z historii</string>
+    <string name="history_removed">Usunięto z historii</string>
+    <string name="history_remove_failed">Nie udało się usunąć z historii</string>
+    <string name="lock_screen_art_transition">Przejście okładki</string>
+    <string name="lock_screen_art_transition_subtitle">Płynnie przechodzi w okładkę następnego utworu, gdy Automix je miksuje.</string>
+    <string name="all_cache_cleared">Cała pamięć podręczna została wyczyszczona</string>
+    <string name="lossless_expiring_title">Sesja %1$s wkrótce wygaśnie</string>
+    <string name="lossless_expiring_body">Wygaśnie za %1$d min. Dotknij, aby odnowić.</string>
+    <string name="lossless_renew_failed_body">Nie udało się odnowić automatycznie. Wygaśnie za %1$d min; dotknij, aby spróbować ponownie.</string>
+    <string name="lossless_renewed_until">Odnowiono %1$s do %2$s</string>
+    <string name="lossless_renew_failed">Nie udało się odnowić %1$s. Odnów ręcznie w dodatku.</string>
+    <string name="lossless_channel">Sesje bezstratne</string>
+    <string name="direct_source_stream">Strumień prosto ze źródła</string>
+    <string name="direct_source_stream_subtitle">Odtwarzaj ze źródeł powyżej YouTube od pierwszej nuty, bez zmiany w trakcie utworu</string>
+    <string name="direct_source_stream_in_party">Wyłączone podczas imprezy Słuchajcie razem</string>
+    <string name="youtube_music">YouTube Music</string>
+    <string name="spotify_no_match">Utwory bez dopasowania w Spotify: %1$d</string>
+    <string name="spotify_like_sync">Synchronizuj polubienia ze Spotify</string>
+    <string name="spotify_like_sync_summary">♡ zapisuje też w Polubionych utworach Spotify i usuwa z nich</string>
+    <string name="spotify_like_no_match">Polubiono tylko w YouTube Music: brak dopasowania w Spotify</string>
+    <string name="spotify_like_failed">Nie udało się zaktualizować Polubionych utworów Spotify</string>
+    <string name="home_customize">Dostosuj ekran główny</string>
+    <string name="home_customize_button">Dostosuj</string>
+    <string name="home_customize_body">Zaznacz sekcje widoczne na ekranie głównym i przeciągnij je w wybranej kolejności.</string>
+    <string name="home_customize_reset">Przywróć domyślne</string>
+    <string name="home_your_playlists">Twoje playlisty</string>
+    <string name="home_spotify_charts">Listy przebojów Spotify</string>
+    <string name="home_spotify_for_you">Rekomendacje Spotify</string>
+    <string name="home_spotify_sign_in">Zaloguj się do Spotify, aby to dodać</string>
+    <string name="save_to">Zapisz w</string>
+    <string name="saved_to_spotify_account">Zapisywana na Twoim koncie Spotify</string>
+    <string name="cover_photo">Zdjęcie okładki</string>
+    <string name="add_photo">Dodaj zdjęcie</string>
+    <string name="spotify_playlist_created">Utworzono „%1$s” w Spotify</string>
+    <string name="spotify_playlist_failed">Nie udało się utworzyć playlisty w Spotify</string>
+    <string name="spotify_cover_failed">Playlista utworzona, ale Spotify nie przyjął zdjęcia</string>
+    <string name="crop_photo">Przytnij zdjęcie</string>
+    <string name="add_songs">Dodaj utwory</string>
+    <string name="search_for_songs">Szukaj utworów</string>
+</resources>
