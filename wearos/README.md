@@ -1,4 +1,4 @@
-# Laya for Wear OS
+# Aurabeat for Wear OS
 
 A watch remote for the Laya phone app: now playing over the player's mesh
 backdrop, play/pause on the cover with a progress ring (hold it to seek), skip,

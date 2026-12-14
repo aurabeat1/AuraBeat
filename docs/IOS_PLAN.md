@@ -1,4 +1,4 @@
-# Laya for iOS — build plan
+# Aurabeat for iOS — build plan
 
 Goal: an `.ipa` for iPhone that matches the Android app feature-for-feature, built by
 reusing the existing Kotlin Multiplatform code instead of writing a Swift app from scratch.

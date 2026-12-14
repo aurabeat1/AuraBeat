@@ -1,4 +1,4 @@
-# Laya Desktop
+# Aurabeat Desktop
 
 Laya has a Kotlin Multiplatform shared module and a Compose Multiplatform
 desktop application for macOS, Linux, and Windows. Desktop uses the JVM target, which is
