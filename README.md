@@ -3,19 +3,19 @@
 <br/>
 <br/>
 
-<img src="Logo.png" alt="Laya app icon" width="200" />
+<img src="Logo.png" alt="Aurabeat app icon" width="200" />
 
-# Laya
+# Aurabeat
 
 ### Lossless Music Streaming & Download App — Hi-Res FLAC, Word-Synced Lyrics, Every Device
 
-**Laya** is a free, open-source, ad-free **lossless music streaming and download app** and **YouTube Music client**. It streams and downloads **Hi-Res lossless audio (FLAC / ALAC, 24-bit)** from YouTube Music, Tidal and Qobuz, plays your Spotify playlists, shows **word-synced lyrics**, and runs on **Android, iPhone, Windows, macOS, Linux, Android TV and Wear OS** from a single Kotlin Multiplatform codebase.
+**Aurabeat** is a free, open-source, ad-free **lossless music streaming and download app** and **YouTube Music client**. It streams and downloads **Hi-Res lossless audio (FLAC / ALAC, 24-bit)** from YouTube Music, Tidal and Qobuz, plays your Spotify playlists, shows **word-synced lyrics**, and runs on **Android, iPhone, Windows, macOS, Linux, Android TV and Wear OS** from a single Kotlin Multiplatform codebase.
 
 <br/>
 
-[![Latest release](https://img.shields.io/github/v/release/impin2rex/Laya?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/releases)
-[![License](https://img.shields.io/github/license/impin2rex/Laya?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/impin2rex/Laya/total?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/releases)
+[![Latest release](https://img.shields.io/github/v/release/aurabeat1/AuraBeat?style=for-the-badge&labelColor=0d1117)](https://github.com/aurabeat1/AuraBeat/releases)
+[![License](https://img.shields.io/github/license/aurabeat1/AuraBeat?style=for-the-badge&labelColor=0d1117)](https://github.com/aurabeat1/AuraBeat/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/aurabeat1/AuraBeat/total?style=for-the-badge&labelColor=0d1117)](https://github.com/aurabeat1/AuraBeat/releases)
 
 <br/>
 
@@ -33,7 +33,7 @@
 
 <div align="center">
 
-<img src="Banner.png" alt="Laya — free open-source lossless music streaming and download app" width="100%" />
+<img src="Banner.png" alt="Aurabeat — free open-source lossless music streaming and download app" width="100%" />
 
 <h1><a id="screenshots"></a>Screenshots</h1>
 
@@ -110,13 +110,13 @@
 
 <h1><a id="download"></a>Download</h1>
 
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://api.jm26.net/badge?label=&icon=f17b&message=Android%20TV&color=000000&labelcolor=000000&fontcolor=white&autofontcolor=false&scale=20" alt="Android TV" height="55"/></a>
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Wear%20OS-%234285F4.svg?style=for-the-badge&logo=wear-os&logoColor=white" alt="Available on Wear%20OS" height="55"/></a>
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/windows/cozy.svg" alt="Download for Windows" height="55"/></a>
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/macos/cozy.svg" alt="Download for macOS" height="55"/></a>
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://api.jm26.net/badge?label=&icon=f17c&message=Linux&color=000000&labelcolor=000000&fontcolor=white&autofontcolor=false&scale=20" alt="Linux" height="55"/></a>
-<a href="https://github.com/impin2rex/Laya/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/ios/cozy.svg" alt="Download for iPhone" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/android/cozy.svg" alt="Download for Android" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://api.jm26.net/badge?label=&icon=f17b&message=Android%20TV&color=000000&labelcolor=000000&fontcolor=white&autofontcolor=false&scale=20" alt="Android TV" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Wear%20OS-%234285F4.svg?style=for-the-badge&logo=wear-os&logoColor=white" alt="Available on Wear%20OS" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/windows/cozy.svg" alt="Download for Windows" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/macos/cozy.svg" alt="Download for macOS" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://api.jm26.net/badge?label=&icon=f17c&message=Linux&color=000000&labelcolor=000000&fontcolor=white&autofontcolor=false&scale=20" alt="Linux" height="55"/></a>
+<a href="https://github.com/aurabeat1/AuraBeat/releases" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/supported/ios/cozy.svg" alt="Download for iPhone" height="55"/></a>
 
 <br/>
 
@@ -126,7 +126,7 @@
 
 <br/>
 
-Grab the latest build for your device from the [Releases](https://github.com/impin2rex/Laya/releases) page.
+Grab the latest build for your device from the [Releases](https://github.com/aurabeat1/AuraBeat/releases) page.
 
 | Platform | File | Notes |
 |---|---|---|
@@ -152,9 +152,9 @@ The iOS build is an unsigned `.ipa`, so it has to be signed with your own Apple 
 
 1. **Set up SideStore** once by following the official guide at [docs.sidestore.io](https://docs.sidestore.io). It needs a computer for the first install, a free Apple ID, and a local VPN (LocalDevVPN / StosVPN) that SideStore uses to refresh apps.
 2. **Enable Developer Mode** on the device: Settings → Privacy & Security → Developer Mode → On, then restart.
-3. **Download the IPA** from [Releases](https://github.com/impin2rex/Laya/releases) straight onto the iPhone (`Laya-<version>-ios.ipa`).
+3. **Download the IPA** from [Releases](https://github.com/aurabeat1/AuraBeat/releases) straight onto the iPhone (`Laya-<version>-ios.ipa`).
 4. In SideStore open **My Apps**, tap **+**, and pick the downloaded IPA. Sign in with your Apple ID if asked and wait for the install to finish.
-5. Turn the VPN on and open **Laya** from the home screen. If iOS says the developer is untrusted, go to Settings → General → VPN & Device Management and trust your Apple ID.
+5. Turn the VPN on and open **Aurabeat** from the home screen. If iOS says the developer is untrusted, go to Settings → General → VPN & Device Management and trust your Apple ID.
 
 **Good to know**
 - A free Apple ID signs apps for **7 days**. SideStore refreshes Laya in the background while the VPN is on; you can also refresh by hand in My Apps.
@@ -171,7 +171,7 @@ The iOS build is an unsigned `.ipa`, so it has to be signed with your own Apple 
 </div>
 
 **What is Laya?**
-Laya is a free, open-source, ad-free music player and YouTube Music client that streams and downloads lossless audio. It is built with Kotlin Multiplatform and Compose Multiplatform, and ships for Android, iPhone, Windows, macOS, Linux, Android TV and Wear OS from one codebase.
+Aurabeat is a free, open-source, ad-free music player and YouTube Music client that streams and downloads lossless audio. It is built with Kotlin Multiplatform and Compose Multiplatform, and ships for Android, iPhone, Windows, macOS, Linux, Android TV and Wear OS from one codebase.
 
 **Does Laya support lossless and Hi-Res audio?**
 Yes. Laya plays Hi-Res lossless FLAC and ALAC from built-in Tidal and Qobuz support (a one-time verification on the Sources screen) and from pluggable module sources, with YouTube Music as the fallback stream. The now-playing screen reports the live codec, bit depth and sample rate.
@@ -195,7 +195,7 @@ Yes — word and syllable-level synced lyrics with an Apple Music–style animat
 Android phones and tablets, iPhone and iPad (iPhone compatibility mode), Windows, macOS (Apple Silicon and Intel), Linux, Android TV and Wear OS watches.
 
 **Is Laya affiliated with YouTube Music or Spotify?**
-No. Laya is an independent third-party client and is not affiliated with, endorsed by or connected to Google, YouTube, Spotify, Tidal, Qobuz or Deezer.
+No. Aurabeat is an independent third-party client and is not affiliated with, endorsed by or connected to Google, YouTube, Spotify, Tidal, Qobuz or Deezer.
 
 ---
 
@@ -203,7 +203,7 @@ No. Laya is an independent third-party client and is not affiliated with, endors
 
 <h1><a id="disclaimer"></a>Disclaimer & Legal Notice</h1>
 
-Laya is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
+Aurabeat is an independent, community-driven third-party audio player and client. It is **not** associated with Google LLC, YouTube Music, Deezer, Telegram, or any of their parent companies.
 
 * **No Media Hosting:** Laya does not host, upload, or store copyrighted music files. It operates strictly as an interface to scan local device storage or stream media directly from public, public-facing, or user-authenticated APIs.
 * **Fair Use & API Usage:** This software is created solely for personal research, educational, and fair-use purposes. The user is entirely responsible for ensuring their usage aligns with their local copyright laws and YouTube Terms of Service.
@@ -220,6 +220,6 @@ Laya is an independent, community-driven third-party audio player and client. It
 
 This project is licensed under the **GNU General Public License v3.0 (GPLv3)**. See the [LICENSE](LICENSE) file for details.
 
-Laya is a modified version of [BitChord](https://github.com/kushagrasinghx/BitChord), also licensed under GPLv3.
+Aurabeat is a fork of [BitChord](https://github.com/kushagrasinghx/BitChord), also licensed under GPLv3.
 
 </div>
