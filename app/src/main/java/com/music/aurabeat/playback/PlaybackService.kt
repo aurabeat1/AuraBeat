@@ -8793,7 +8793,7 @@ class PlaybackService : MediaLibraryService() {
                     MediaMetadata.Builder()
                         .setTitle(getString(R.string.app_name))
                         .setIsBrowsable(true)
-                        .setIsPaurabeatble(false)
+                        .setIsPlayable(false)
                         .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
                         .setExtras(rootExtras)
                         .build(),
@@ -9013,7 +9013,7 @@ class PlaybackService : MediaLibraryService() {
                         MediaMetadata.Builder()
                             .setTitle(getString(R.string.app_name))
                             .setIsBrowsable(true)
-                            .setIsPaurabeatble(false)
+                            .setIsPlayable(false)
                             .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
                             .build(),
                     ).build()
@@ -9344,7 +9344,7 @@ class PlaybackService : MediaLibraryService() {
                 .setSubtitle(subtitle)
                 .setArtworkUri(artworkUrl?.artworkAt(NOTIFICATION_ART_PX)?.let(Uri::parse))
                 .setIsBrowsable(true)
-                .setIsPaurabeatble(false)
+                .setIsPlayable(false)
                 .setMediaType(folderType)
                 .setExtras(buildContentStyleBundle(CONTENT_STYLE_GRID_ITEM_HINT_VALUE, CONTENT_STYLE_LIST_ITEM_HINT_VALUE))
                 .build(),
@@ -9419,7 +9419,7 @@ class PlaybackService : MediaLibraryService() {
                     .setTitle(title)
                     .setSubtitle(subtitle)
                     .setIsBrowsable(true)
-                    .setIsPaurabeatble(false)
+                    .setIsPlayable(false)
                     .setMediaType(if (isGrid && folderType == MediaMetadata.MEDIA_TYPE_FOLDER_MIXED) MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS else folderType)
                     .setExtras(extras)
                     .build(),
@@ -9447,7 +9447,7 @@ class PlaybackService : MediaLibraryService() {
             .setMediaMetadata(
                 mediaMetadata.buildUpon()
                     .setIsBrowsable(true)
-                    .setIsPaurabeatble(true)
+                    .setIsPlayable(true)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS)
                     .setExtras(newExtras)
                     .build(),
@@ -9477,7 +9477,7 @@ class PlaybackService : MediaLibraryService() {
                         .setSubtitle(subtitle)
                         .setArtworkUri(thumbnailUrl.artworkAt(NOTIFICATION_ART_PX)?.let { Uri.parse(it) })
                         .setIsBrowsable(true)
-                        .setIsPaurabeatble(false)
+                        .setIsPlayable(false)
                         .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS)
                         .build(),
                 )
@@ -9504,7 +9504,7 @@ class PlaybackService : MediaLibraryService() {
                     .setTitle(getString(R.string.auto_login_title))
                     .setSubtitle(getString(R.string.auto_login_subtitle))
                     .setIsBrowsable(false)
-                    .setIsPaurabeatble(false)
+                    .setIsPlayable(false)
                     .build(),
             )
             .build()
@@ -9517,7 +9517,7 @@ class PlaybackService : MediaLibraryService() {
                     .setTitle(title)
                     .setSubtitle(subtitle)
                     .setIsBrowsable(false)
-                    .setIsPaurabeatble(false)
+                    .setIsPlayable(false)
                     .setExtras(buildContentStyleBundle(CONTENT_STYLE_LIST_ITEM_HINT_VALUE, CONTENT_STYLE_LIST_ITEM_HINT_VALUE))
                     .build(),
             )

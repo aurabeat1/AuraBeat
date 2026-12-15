@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-namespace laya::usb {
+namespace aurabeat::usb {
 
 // One libusb isochronous packet reduced to the facts the transport needs.
 // Keeping this header free of libusb makes the policy testable on the host.
@@ -47,4 +47,4 @@ inline std::size_t packetMusicBytes(const IsoPacketView &packet,
     return sent < remaining ? sent : remaining;
 }
 
-}  // namespace laya::usb
+}  // namespace aurabeat::usb
