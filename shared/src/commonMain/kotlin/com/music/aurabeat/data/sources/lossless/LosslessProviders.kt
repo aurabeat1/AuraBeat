@@ -116,7 +116,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
 
         // LOSSLESS (16/44.1). The broker answers with a plain FLAC URL or, more often now, a DASH
         // manifest of FLAC segments, which is saved where the player can open it.
-        override suspend fun stream(trackId: String, quality: String): LosslessStream? {
+        override suspend fun stream(trackId: String, quality: String = "LOSSLESS"): LosslessStream? {
             val startedAt = Clock.System.now()
             val ticket = ticket("tid", trackId)
             val ticketAt = Clock.System.now()
@@ -128,7 +128,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 },
                 mapOf("X-Zarz-Ticket" to ticket),
             )
-            slowBroker("Laya", trackId, startedAt, ticketAt)
+            slowBroker("Aurabeat", trackId, startedAt, ticketAt)
             val data = payload["data"] as? JsonObject ?: return null
             if (data.str("assetPresentation").equals("PREVIEW", ignoreCase = true)) return null
             val manifest = Base64.decode(data.str("manifest").ifBlank { return null }).decodeToString()
@@ -193,7 +193,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }
         }
 
-        override suspend fun stream(trackId: String, quality: String): LosslessStream? {
+        override suspend fun stream(trackId: String, quality: String = "LOSSLESS"): LosslessStream? {
             val trackUrl = "https://open.qobuz.com/track/$trackId"
             val startedAt = Clock.System.now()
             // The broker hashes the ticket on `url`, not the id — see qobuz-web's fetchProviderDownloadInfo.
@@ -210,7 +210,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 },
                 mapOf("X-Zarz-Ticket" to ticket),
             )
-            slowBroker("Laya", trackId, startedAt, ticketAt)
+            slowBroker("Aurabeat", trackId, startedAt, ticketAt)
             val nested = payload["data"] as? JsonObject
             val url = listOf(payload, nested).firstNotNullOfOrNull { obj ->
                 obj?.let { o -> listOf("download_url", "url", "link").map { o.str(it) }.firstOrNull(String::isNotBlank) }
@@ -228,7 +228,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
     }
 
     companion object {
-        private const val TAG = "Laya"
+        private const val TAG = "Aurabeat"
         private val json = Json { ignoreUnknownKeys = true }
 
         /**

@@ -72,7 +72,7 @@ android {
     lint { checkReleaseBuilds = false }
     namespace = "com.music.aurabeat"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
-    compileSdk = 37
+    compileSdkVersion("android-37.0")
     defaultConfig {
         applicationId = "com.music.aurabeat"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
@@ -427,7 +427,7 @@ dependencies {
     // Opens the watch app after an update, so its install prompt is on screen.
     implementation("androidx.wear:wear-remote-interactions:1.1.0")
 
-    // ---- "Laya for Wear OS": the first install onto a watch ----
+    // ---- "Aurabeat for Wear OS": the first install onto a watch ----
     // Without the Play Store only ADB can install on a watch, so this phone is
     // the ADB client, over the watch's Wireless debugging — see WatchInstaller.
     // GPL-3.0/Apache-2.0 dual-licensed. Its own BouncyCastle (jdk15to18) is the
@@ -486,7 +486,7 @@ val verifyDevInstall = tasks.register("verifyDevInstall") {
 tasks.matching { it.name == "installDevDebug" }.configureEach { finalizedBy(verifyDevInstall) }
 
 /*
- * The watch app rides inside the phone app, so "Laya for Wear OS" in
+ * The watch app rides inside the phone app, so "Aurabeat for Wear OS" in
  * Settings can put it on a watch — or update it — with no computer involved.
  *
  * Each phone variant carries the watch build of the same flavor *and* build
@@ -512,7 +512,7 @@ abstract class BundleWearApk : DefaultTask() {
         out.mkdirs()
         val apk = apks.asFileTree.matching { include("*.apk") }.files.singleOrNull()
             ?: throw GradleException("Expected exactly one watch APK in ${apks.files}")
-        val target = out.resolve("LayaWear.apk")
+        val target = out.resolve("AurabeatWear.apk")
         apk.copyTo(target, overwrite = true)
         val digest = MessageDigest.getInstance("SHA-256")
         target.inputStream().use { input ->
@@ -523,7 +523,7 @@ abstract class BundleWearApk : DefaultTask() {
                 digest.update(buffer, 0, read)
             }
         }
-        out.resolve("LayaWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
+        out.resolve("AurabeatWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
     }
 }
 

@@ -92,10 +92,26 @@ internal object DesktopLossless {
     fun owns(kind: DesktopSourceKind, song: Song): Boolean =
         song.videoId.startsWith("$PREFIX${provider(kind).id}:")
 
-    suspend fun stream(config: DesktopSourceConfig, song: Song): Result<DesktopStream?> = runCatching {
+    suspend fun stream(config: DesktopSourceConfig, song: Song, quality: String = "LOSSLESS"): Result<DesktopStream?> = runCatching {
         val provider = provider(config.kind)
         val id = song.videoId.removePrefix("$PREFIX${provider.id}:").takeIf { it != song.videoId } ?: return@runCatching null
-        val stream = provider.stream(id) ?: run {
+        // Map the quality string to the broker's quality token.
+        // Tidal: "HI_RES_LOSSLESS" (up to 24-bit/192kHz), "LOSSLESS" (16-bit/44.1kHz), "HIGH"
+        // Qobuz: "hi-res-max", "hi-res", "lo"
+        val brokerQuality = when {
+            provider == LosslessProvider.Tidal -> when (quality.uppercase()) {
+                "LOSSLESS" -> "HI_RES_LOSSLESS"  // Max quality
+                "HIGH" -> "LOSSLESS"             // Standard FLAC
+                else -> "LOSSLESS"
+            }
+            provider == LosslessProvider.Qobuz -> when (quality.uppercase()) {
+                "LOSSLESS" -> "hi-res-max"
+                "HIGH" -> "hi-res"
+                else -> "hi-res"
+            }
+            else -> quality
+        }
+        val stream = provider.stream(id, brokerQuality) ?: run {
             DesktopTrackLog.log("${provider.label}: no lossless stream for track $id")
             return@runCatching null
         }
@@ -117,9 +133,9 @@ internal object DesktopLossless {
 
     /**
      * Runs the captcha in the listener's own browser — Cloudflare's check never passes in JavaFX's
-     * WebKit, nor in a browser Laya drives over DevTools. The zarz page only redirects to app
+     * WebKit, nor in a browser Aurabeat drives over DevTools. The zarz page only redirects to app
      * schemes, but a page it was opened from gets the grant by `postMessage` (`zarz_grant`). So
-     * Laya serves a one-shot page on loopback that opens the captcha as a popup, receives that
+     * Aurabeat serves a one-shot page on loopback that opens the captcha as a popup, receives that
      * message and hands the grant back here. Throws on timeout.
      */
     suspend fun verify(kind: DesktopSourceKind) {

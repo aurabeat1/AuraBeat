@@ -69,7 +69,7 @@
         android:maxSdkVersion="28" />
 
     <application
-        android:name=".LayaApplication"
+        android:name=".AuraBeatApplication"
         android:allowBackup="true"
         android:appCategory="audio"
         android:usesCleartextTraffic="false"
@@ -80,7 +80,7 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Laya"
+        android:theme="@style/Theme.Aurabeat"
         tools:targetApi="34">
 
         <!--
@@ -170,7 +170,7 @@
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:theme="@style/Theme.Laya">
+            android:theme="@style/Theme.Aurabeat">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <!--
@@ -495,7 +495,7 @@
         </service>
 
         <!--
-          Commands from the Laya watch app (wearos/). Exported because Play
+          Commands from the Aurabeat watch app (wearos/). Exported because Play
           services binds it; only messages from the same package and signing key
           on a paired watch are ever delivered, and only under this path.
         -->

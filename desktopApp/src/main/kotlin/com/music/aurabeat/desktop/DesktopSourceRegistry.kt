@@ -3,6 +3,7 @@ package com.music.aurabeat.desktop
 import com.music.aurabeat.data.model.SearchFilter
 import com.music.aurabeat.data.model.SearchResult
 import com.music.aurabeat.data.model.Song
+import com.music.aurabeat.data.sources.lossless.LosslessProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -126,7 +127,7 @@ internal object DesktopSourceRegistry {
         override fun owns(song: Song): Boolean = DesktopLossless.owns(config.kind, song)
 
         override suspend fun resolve(song: Song, quality: String?): Result<DesktopStream?> =
-            DesktopLossless.stream(config, song)
+            DesktopLossless.stream(config, song, quality ?: "LOSSLESS")
 
         override suspend fun matches(song: Song): List<Song> = DesktopLossless.matches(config.kind, song)
     }

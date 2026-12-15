@@ -53,20 +53,19 @@ class LosslessSource(
         if (!provider.session.verified.value) return null
         val stream = try {
             // Map the request to a quality string the broker understands.
-            // Tidal: "LOSSLESS", "HIRES", or nothing (default to LOSSLESS).
+            // Tidal: "HI_RES_LOSSLESS" (up to 24-bit/192kHz), "LOSSLESS" (16-bit/44.1kHz), or "HIGH".
             // Qobuz: "hi-res-max", "hi-res", or "lo".
-            val quality = when (request) {
-                is StreamRequest.Lossless -> "LOSSLESS"
-                is StreamRequest.Best -> "HIRES"
-                is StreamRequest.Capped -> {
-                    // Capped means a specific kbps ceiling; ask for the best
-                    // the broker can provide within that ceiling. Both Tidal and
-                    // Qobuz brokers accept a quality token; falling back to the
-                    // provider's default highest quality when we can't express
-                    // the exact kbps in their token system.
-                    "LOSSLESS"
+            val quality = when (provider) {
+                LosslessProvider.Tidal -> when (request) {
+                    is StreamRequest.Lossless -> "HI_RES_LOSSLESS"
+                    is StreamRequest.Best -> "LOSSLESS"
+                    is StreamRequest.Capped -> "HIGH"
                 }
-                else -> "LOSSLESS"
+                LosslessProvider.Qobuz -> when (request) {
+                    is StreamRequest.Lossless -> "hi-res-max"
+                    is StreamRequest.Best -> "hi-res"
+                    is StreamRequest.Capped -> "lo"
+                }
             }
             provider.stream(trackId, quality)
         } catch (e: VerificationRequired) {
@@ -79,7 +78,7 @@ class LosslessSource(
     }
 
     companion object {
-        private const val TAG = "Laya"
+        private const val TAG = "Aurabeat"
 
         fun providerFor(kind: SourceKind): LosslessProvider = when (kind) {
             SourceKind.QOBUZ -> LosslessProvider.Qobuz
