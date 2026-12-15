@@ -191,3 +191,20 @@ struct AurabeatCancelRecognitionIntent: LiveActivityIntent {
     }
 }
 
+// MARK: - Type aliases for backwards compatibility with Laya-prefixed names
+
+/// Alias for `AurabeatWidgetSnapshot` (previously `LayaWidgetSnapshot`)
+typealias LayaWidgetSnapshot = AurabeatWidgetSnapshot
+
+/// Alias for `AurabeatWidgetStore` (previously `LayaWidgetStore`)
+typealias LayaWidgetStore = AurabeatWidgetStore
+
+/// Alias for `AurabeatRecognizeIntent` (previously `LayaRecognizeIntent`)
+typealias LayaRecognizeIntent = AurabeatRecognizeIntent
+
+/// Alias for `AurabeatRecognitionAttributes` (previously `LayaRecognitionAttributes`)
+typealias LayaRecognitionAttributes = AurabeatRecognitionAttributes
+
+/// Alias for `AurabeatCancelRecognitionIntent` (previously `LayaCancelRecognitionIntent`)
+typealias LayaCancelRecognitionIntent = AurabeatCancelRecognitionIntent
+
