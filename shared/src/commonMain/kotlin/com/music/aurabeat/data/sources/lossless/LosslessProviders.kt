@@ -193,7 +193,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }
         }
 
-        override suspend fun stream(trackId: String, quality: String = "hi-res-max"): LosslessStream? {
+        override suspend fun stream(trackId: String, quality: String = "LOSSLESS"): LosslessStream? {
             val trackUrl = "https://open.qobuz.com/track/$trackId"
             val startedAt = Clock.System.now()
             // The broker hashes the ticket on `url`, not the id — see qobuz-web's fetchProviderDownloadInfo.
