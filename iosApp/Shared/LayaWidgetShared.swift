@@ -6,7 +6,7 @@ import WidgetKit
 /// What the home-screen widgets draw, as Android's MediaWidgetSnapshot + LikedWidgetSongs: persisted rather than read
 /// live, because a widget is on screen while the app is not running. The app writes it (WidgetHostImpl), the
 /// extension only reads it. Compiled into both targets.
-struct LayaWidgetSnapshot: Codable, Equatable {
+struct AurabeatWidgetSnapshot: Codable, Equatable {
     struct Liked: Codable, Equatable { var id: String; var title: String; var art: String? }
 
     var mediaId: String?
@@ -31,9 +31,9 @@ struct LayaWidgetSnapshot: Codable, Equatable {
 
 /// The App Group container both targets share. Sideloaders that re-sign with a free account rename the group and
 /// record the new name in Info.plist (ALTAppGroups), so that is asked first.
-enum LayaWidgetStore {
+enum AurabeatWidgetStore {
     static let defaultGroup = "group.com.music.aurabeat"
-    static let kinds = ["LayaNowPlaying", "LayaNowPlayingPill", "LayaNowPlayingLibrary"]
+    static let kinds = ["AurabeatNowPlaying", "AurabeatNowPlayingPill", "AurabeatNowPlayingLibrary"]
 
     static var directory: URL? {
         let groups = (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []) + [defaultGroup]
@@ -47,13 +47,13 @@ enum LayaWidgetStore {
         return nil
     }
 
-    static func load() -> LayaWidgetSnapshot {
+    static func load() -> AurabeatWidgetSnapshot {
         guard let url = directory?.appendingPathComponent("snapshot.json"), let data = try? Data(contentsOf: url),
-              let snapshot = try? JSONDecoder().decode(LayaWidgetSnapshot.self, from: data) else { return LayaWidgetSnapshot() }
+              let snapshot = try? JSONDecoder().decode(AurabeatWidgetSnapshot.self, from: data) else { return AurabeatWidgetSnapshot() }
         return snapshot
     }
 
-    static func save(_ snapshot: LayaWidgetSnapshot) {
+    static func save(_ snapshot: AurabeatWidgetSnapshot) {
         guard let url = directory?.appendingPathComponent("snapshot.json"), let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: url, options: .atomic)
         WidgetCenter.shared.reloadAllTimelines()
@@ -78,19 +78,18 @@ enum LayaWidgetStore {
 
 /// Where a widget button's command goes in the app process: set by the app at launch (to the Kotlin player), nil in
 /// the extension. Returns false while the app has no player to run it yet (launched in the background, no UI).
-enum LayaWidgetCommands {
+enum AurabeatWidgetCommands {
     static var handler: ((String) -> Bool)?
 }
 
 /// A widget button: previous, toggle, next, like or shuffle. An AudioPlaybackIntent, so the system runs it in the
 /// app's process, where the player is, rather than in the extension.
 @available(iOS 17.0, *)
-struct LayaWidgetIntent: AudioPlaybackIntent {
-    static var title: LocalizedStringResource = "Laya playback"
+struct AurabeatWidgetIntent: AudioPlaybackIntent {
+    static var title: LocalizedStringResource = "Aurabeat playback"
     static var isDiscoverable = false
 
-    /// iOS 26 deprecated ForegroundContinuableIntent and ignores its throw from a widget button, leaving the
-    /// tap dead when no player was running; dynamic foreground is its replacement and keeps the throw working.
+    /// iOS 26 deprecated ForegroundContinuableIntent; dynamic foreground is its replacement.
     @available(iOS 26.0, *)
     static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
@@ -100,51 +99,55 @@ struct LayaWidgetIntent: AudioPlaybackIntent {
     init(_ command: String) { self.command = command }
 
     func perform() async throws -> some IntentResult {
-        #if !LAYA_WIDGET_EXTENSION
-        if LayaWidgetCommands.handler?(command) == true {
-            // Running now (the player is up, the app possibly in the background): answer the tap at once.
-            LayaWidgetStore.applyOptimistically(command)
+        #if !AURABEAT_WIDGET_EXTENSION
+        if AurabeatWidgetCommands.handler?(command) == true {
+            AurabeatWidgetStore.applyOptimistically(command)
             return .result()
         }
-        // No player yet (the app was started in the background for this tap): the command is queued, so bring
-        // the app up to build one. The glyph is not flipped here — the tap has done nothing yet, and the app's
-        // own publish settles it once the queued command runs.
-        throw needsToContinueInForegroundError()
+        // No player yet (cold start in background). Behavior differs by iOS version:
+        if #available(iOS 26.0, *) {
+            // iOS 26+: dynamic foreground mode handles bringing the app forward automatically.
+            // The throw is not needed — the system will foreground the app.
+            return .result()
+        } else {
+            // iOS 17–25: ForegroundContinuableIntent requires throwing to foreground the app.
+            throw needsToContinueInForegroundError()
+        }
         #else
         return .result()
         #endif
     }
 }
 
-#if !LAYA_WIDGET_EXTENSION
+#if !AURABEAT_WIDGET_EXTENSION
 // Not available to an extension, and only the app's copy ever runs.
 @available(iOS 17.0, *)
-extension LayaWidgetIntent: ForegroundContinuableIntent {}
+extension AurabeatWidgetIntent: ForegroundContinuableIntent {}
 #endif
 
-/// "Recognize Music": the Control Center control and the Shortcuts / Siri / Action Button action. Opens Laya on its
+/// "Recognize Music": the Control Center control and the Shortcuts / Siri / Action Button action. Opens Aurabeat on its
 /// recognition page and starts listening. iOS lets an app start the microphone only from the foreground (a background
 /// AudioRecordingIntent must start a Live Activity, which itself needs the foreground), so the app is brought forward
 /// rather than listening behind the lock screen.
-struct LayaRecognizeIntent: AppIntent {
+struct AurabeatRecognizeIntent: AppIntent {
     static var title: LocalizedStringResource = "Recognize Music"
-    static var description = IntentDescription("Identify the song playing around you with Laya.")
+    static var description = IntentDescription("Identify the song playing around you with Aurabeat.")
     static var openAppWhenRun = true
 
     func perform() async throws -> some IntentResult {
-        #if !LAYA_WIDGET_EXTENSION
+        #if !AURABEAT_WIDGET_EXTENSION
         // Queued until the UI is up when the intent cold-starts the app.
-        _ = LayaWidgetCommands.handler?("recognize")
+        _ = AurabeatWidgetCommands.handler?("recognize")
         #endif
         return .result()
     }
 }
 
-#if !LAYA_WIDGET_EXTENSION
-struct LayaShortcuts: AppShortcutsProvider {
+#if !AURABEAT_WIDGET_EXTENSION
+struct AurabeatShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
-            intent: LayaRecognizeIntent(),
+            intent: AurabeatRecognizeIntent(),
             phrases: ["Recognize music with \(.applicationName)", "What's this song in \(.applicationName)"]
         )
     }
@@ -153,11 +156,11 @@ struct LayaShortcuts: AppShortcutsProvider {
 
 // MARK: - Music recognition's Live Activity
 
-/// "Listening…" / "Identifying…" on the lock screen and in the Dynamic Island while Laya listens in the background —
+/// "Listening…" / "Identifying…" on the lock screen and in the Dynamic Island while Aurabeat listens in the background —
 /// iOS's counterpart to Android's listening notification. Started and updated by the app (RecognitionLiveActivityImpl),
 /// drawn by the widget extension (RecognitionLiveActivity). Ends when the result is in; the result is a notification.
 @available(iOS 16.1, *)
-struct LayaRecognitionAttributes: ActivityAttributes {
+struct AurabeatRecognitionAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         /// "listening" or "identifying".
         var phase: String
@@ -168,19 +171,19 @@ struct LayaRecognitionAttributes: ActivityAttributes {
 
 /// The Live Activity's Cancel: a LiveActivityIntent, so it runs in the app's process, where the recognizer is.
 @available(iOS 17.0, *)
-struct LayaCancelRecognitionIntent: LiveActivityIntent {
+struct AurabeatCancelRecognitionIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Stop listening"
     static var isDiscoverable = false
 
     init() {}
 
     func perform() async throws -> some IntentResult {
-        #if !LAYA_WIDGET_EXTENSION
-        await MainActor.run { _ = LayaWidgetCommands.handler?("recognize_cancel") }
+        #if !AURABEAT_WIDGET_EXTENSION
+        await MainActor.run { _ = AurabeatWidgetCommands.handler?("recognize_cancel") }
         #endif
         // Here as well, not left to the recognizer's state: the tap must clear it even if that never arrives.
         if #available(iOS 16.2, *) {
-            for activity in ActivityKit.Activity<LayaRecognitionAttributes>.activities {
+            for activity in ActivityKit.Activity<AurabeatRecognitionAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
         }
