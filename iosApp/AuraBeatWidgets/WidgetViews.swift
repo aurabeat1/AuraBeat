@@ -12,7 +12,7 @@ private let disabledAlpha = 90.0 / 255
 private let white70 = Color.white.opacity(0xB3 / 255.0)
 
 /// One transport button: [glyph] in a [size] circle, [inset] in from its edge, as the layouts' padding does.
-/// Runs [command] in the app (LayaWidgetIntent); a disabled one is only drawn, so a tap opens the app instead.
+/// Runs [command] in the app (AurabeatWidgetIntent); a disabled one is only drawn, so a tap opens the app instead.
 struct WidgetButton: View {
     let glyph: String
     let command: String
@@ -31,7 +31,7 @@ struct WidgetButton: View {
             .opacity(enabled ? 1 : disabledAlpha)
             .contentShape(Rectangle())
         if enabled {
-            Button(intent: LayaWidgetIntent(command)) { icon }.buttonStyle(.plain)
+            Button(intent: AurabeatWidgetIntent(command)) { icon }.buttonStyle(.plain)
         } else {
             icon
         }
@@ -39,7 +39,7 @@ struct WidgetButton: View {
 }
 
 /// Previous / play-pause / next for [s], dimmed at the ends of the queue like the media notification.
-private func transport(_ s: LayaWidgetSnapshot, size: CGFloat, insets: (CGFloat, CGFloat, CGFloat), spacing: CGFloat = 0, flexible: Bool = false) -> some View {
+private func transport(_ s: AurabeatWidgetSnapshot, size: CGFloat, insets: (CGFloat, CGFloat, CGFloat), spacing: CGFloat = 0, flexible: Bool = false) -> some View {
     HStack(spacing: spacing) {
         WidgetButton(glyph: "ic_widget_previous", command: "previous", size: size, inset: insets.0, enabled: s.hasTrack && s.hasPrevious)
             .frame(maxWidth: flexible ? .infinity : nil)
@@ -50,13 +50,13 @@ private func transport(_ s: LayaWidgetSnapshot, size: CGFloat, insets: (CGFloat,
     }
 }
 
-private func titleText(_ s: LayaWidgetSnapshot) -> String { s.hasTrack ? s.title : String(localized: "Nothing played yet") }
+private func titleText(_ s: AurabeatWidgetSnapshot) -> String { s.hasTrack ? s.title : String(localized: "Nothing played yet") }
 
 // MARK: - Now playing (2×2 and 4×2)
 
 /// widget_media_compact: the 2×2 one. Title over three centred buttons in a 66pt band at the foot of the cover.
 struct CompactMediaView: View {
-    let s: LayaWidgetSnapshot
+    let s: AurabeatWidgetSnapshot
     let art: UIImage?
 
     var body: some View {
@@ -76,7 +76,7 @@ struct CompactMediaView: View {
 
 /// widget_media_wide: the 4×2 one. Title and artist beside the buttons in a 60pt band.
 struct WideMediaView: View {
-    let s: LayaWidgetSnapshot
+    let s: AurabeatWidgetSnapshot
     let art: UIImage?
 
     var body: some View {
@@ -114,7 +114,7 @@ let placeholderGradient = LinearGradient(
 /// one-row widget, so the capsule's contents are drawn at their Android proportions, [scale]d to fill a medium tile
 /// whose whole face is the body.
 struct PillView: View {
-    let s: LayaWidgetSnapshot
+    let s: AurabeatWidgetSnapshot
     let disc: UIImage?
     let scale: CGFloat
 
@@ -162,7 +162,7 @@ struct PillView: View {
 /// widget_media_library(_tall): the track and transport over the first Liked Music covers. [tall] from 150pt, as on
 /// Android (TALL_MIN_DP); a medium widget is that tall on every iPhone but the smallest.
 struct LibraryView: View {
-    let s: LayaWidgetSnapshot
+    let s: AurabeatWidgetSnapshot
     let art: UIImage?
     let tiles: [UIImage?]
     let size: CGSize

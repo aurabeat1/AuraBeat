@@ -5,7 +5,7 @@ import WidgetKit
 /// The home-screen widgets, as Android's four: Now playing 2×2 and 4×2 (one widget, small and medium, as Android's
 /// two providers are one widget at two sizes), 4×1, and Now playing + Liked 4×2.
 @main
-struct LayaWidgetBundle: WidgetBundle {
+struct AurabeatWidgetBundle: WidgetBundle {
     var body: some Widget {
         NowPlayingWidget()
         PillWidget()
@@ -17,27 +17,27 @@ struct LayaWidgetBundle: WidgetBundle {
     }
 }
 
-/// Control Center's "Recognize Music" button: opens Laya listening (see LayaRecognizeIntent).
+/// Control Center's "Recognize Music" button: opens Aurabeat listening (see AurabeatRecognizeIntent).
 @available(iOS 18.0, *)
 struct RecognizeControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.music.aurabeat.recognize") {
-            ControlWidgetButton(action: LayaRecognizeIntent()) {
+            ControlWidgetButton(action: AurabeatRecognizeIntent()) {
                 Label("Recognize Music", image: "aurabeat_logo")
             }
         }
         .displayName("Recognize Music")
-        .description("Identify the song playing around you with Laya.")
+        .description("Identify the song playing around you with Aurabeat.")
     }
 }
 
-/// Music recognition while Laya listens in the background: the mark, "Listening…" / "Identifying…", and Cancel.
-/// Tapping it goes back to Laya's Recognize page. Started by the app; see LayaRecognitionAttributes.
+/// Music recognition while Aurabeat listens in the background: the mark, "Listening…" / "Identifying…", and Cancel.
+/// Tapping it goes back to Aurabeat's Recognize page. Started by the app; see AurabeatRecognitionAttributes.
 struct RecognitionLiveActivity: Widget {
     private static let open = URL(string: "aurabeat://widget/recognize_open")
 
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: LayaRecognitionAttributes.self) { context in
+        ActivityConfiguration(for: AurabeatRecognitionAttributes.self) { context in
             HStack(spacing: 14) {
                 Image("aurabeat_logo")
                     .font(.title)
@@ -51,7 +51,7 @@ struct RecognitionLiveActivity: Widget {
                     .font(.title3)
                     .foregroundStyle(.white)
                     .symbolEffect(.variableColor.iterative)
-                Button(intent: LayaCancelRecognitionIntent()) {
+                Button(intent: AurabeatCancelRecognitionIntent()) {
                     Image(systemName: "xmark")
                 }
                 .buttonStyle(.bordered)
@@ -74,7 +74,7 @@ struct RecognitionLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Button(intent: LayaCancelRecognitionIntent()) {
+                    Button(intent: AurabeatCancelRecognitionIntent()) {
                         Image(systemName: "xmark")
                     }
                     .buttonStyle(.bordered)
@@ -92,9 +92,9 @@ struct RecognitionLiveActivity: Widget {
     }
 }
 
-struct LayaEntry: TimelineEntry {
+struct AurabeatEntry: TimelineEntry {
     let date = Date()
-    let snapshot: LayaWidgetSnapshot
+    let snapshot: AurabeatWidgetSnapshot
     let size: CGSize
     /// The finished picture for the widget's face: the banded cover, or the blurred body.
     let face: UIImage?
@@ -105,25 +105,25 @@ struct LayaEntry: TimelineEntry {
 enum Face { case media(band: CGFloat), body }
 
 /// Reads the snapshot the app wrote and draws this widget's pictures at its size. One entry, never refreshed on a
-/// schedule: the app reloads the timelines whenever what they show changes (LayaWidgetStore.save).
-struct LayaProvider: TimelineProvider {
+/// schedule: the app reloads the timelines whenever what they show changes (AurabeatWidgetStore.save).
+struct AurabeatProvider: TimelineProvider {
     let face: (WidgetFamily) -> Face
     var wantsTiles = false
 
-    func placeholder(in context: Context) -> LayaEntry {
-        entry(LayaWidgetSnapshot(mediaId: "", title: String(localized: "Song title"), artist: String(localized: "Artist"), hasPrevious: true, hasNext: true), context, images: false)
+    func placeholder(in context: Context) -> AurabeatEntry {
+        entry(AurabeatWidgetSnapshot(mediaId: "", title: String(localized: "Song title"), artist: String(localized: "Artist"), hasPrevious: true, hasNext: true), context, images: false)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (LayaEntry) -> Void) {
-        let s = LayaWidgetStore.load()
+    func getSnapshot(in context: Context, completion: @escaping (AurabeatEntry) -> Void) {
+        let s = AurabeatWidgetStore.load()
         completion(s.hasTrack || !context.isPreview ? entry(s, context, images: true) : placeholder(in: context))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<LayaEntry>) -> Void) {
-        completion(Timeline(entries: [entry(LayaWidgetStore.load(), context, images: true)], policy: .never))
+    func getTimeline(in context: Context, completion: @escaping (Timeline<AurabeatEntry>) -> Void) {
+        completion(Timeline(entries: [entry(AurabeatWidgetStore.load(), context, images: true)], policy: .never))
     }
 
-    private func entry(_ s: LayaWidgetSnapshot, _ context: Context, images: Bool) -> LayaEntry {
+    private func entry(_ s: AurabeatWidgetSnapshot, _ context: Context, images: Bool) -> AurabeatEntry {
         let size = context.displaySize
         let art = images ? image(s.art, maxPx: 720) : nil
         // 2×, not the screen's 3×: WidgetKit silently drops an image it finds too large, and the extension has
@@ -135,12 +135,12 @@ struct LayaProvider: TimelineProvider {
         case .body: faceImage = WidgetArt.body(cover: art, size: size, scale: scale)
         }
         let tiles = wantsTiles && images ? s.liked.map { image($0.art, maxPx: 240) } : []
-        return LayaEntry(snapshot: s, size: size, face: faceImage, art: art, tiles: tiles)
+        return AurabeatEntry(snapshot: s, size: size, face: faceImage, art: art, tiles: tiles)
     }
 
     /// A picture the app saved, decoded no larger than [maxPx] (the extension has little memory to spare).
     private func image(_ name: String?, maxPx: CGFloat) -> UIImage? {
-        guard let url = LayaWidgetStore.fileURL(name), let img = UIImage(contentsOfFile: url.path) else { return nil }
+        guard let url = AurabeatWidgetStore.fileURL(name), let img = UIImage(contentsOfFile: url.path) else { return nil }
         let longest = max(img.size.width * img.scale, img.size.height * img.scale)
         guard longest > maxPx else { return img }
         let k = maxPx / longest
@@ -154,7 +154,7 @@ struct LayaProvider: TimelineProvider {
 
 struct NowPlayingWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LayaNowPlaying", provider: LayaProvider(face: { family in
+        StaticConfiguration(kind: "AurabeatNowPlaying", provider: AurabeatProvider(face: { family in
             .media(band: family == .systemSmall ? 66 : 60) // widget_band_compact / widget_band_wide
         })) { e in
             Group {
@@ -173,7 +173,7 @@ struct NowPlayingWidget: Widget {
 
 struct PillWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LayaNowPlayingPill", provider: LayaProvider(face: { _ in .body })) { e in
+        StaticConfiguration(kind: "AurabeatNowPlayingPill", provider: AurabeatProvider(face: { _ in .body })) { e in
             PillView(s: e.snapshot, disc: e.art, scale: PillView.scale(for: e.size))
                 .aurabeatWidgetBackground(faceView(e.face))
                 .widgetURL(openPlayerURL)
@@ -187,7 +187,7 @@ struct PillWidget: Widget {
 
 struct LibraryWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "LayaNowPlayingLibrary", provider: LayaProvider(face: { _ in .body }, wantsTiles: true)) { e in
+        StaticConfiguration(kind: "AurabeatNowPlayingLibrary", provider: AurabeatProvider(face: { _ in .body }, wantsTiles: true)) { e in
             LibraryView(s: e.snapshot, art: e.art, tiles: e.tiles, size: e.size)
                 .aurabeatWidgetBackground(faceView(e.face))
                 .widgetURL(openPlayerURL)
