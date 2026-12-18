@@ -74,8 +74,22 @@ jobs:
 
       - name: Link the Kotlin framework
         run: |
+          set +e
           ./gradlew :sharedUi:linkReleaseFrameworkIosArm64 \
-            -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true"
+            -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" \
+            --console=plain --stacktrace > gradle-ios.log 2>&1
+          RC=$?
+          cat gradle-ios.log
+          if [ $RC -ne 0 ]; then
+            (grep -E '^(e: |FAILURE:|Caused by:|> Task .* FAILED|error:|Exception)' gradle-ios.log || tail -n 25 gradle-ios.log) | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            echo "### Gradle failure summary" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 gradle-ios.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit $RC
+          fi
           ./gradlew --stop
 
       - name: Build app (unsigned)
