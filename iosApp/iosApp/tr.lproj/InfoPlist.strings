@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "Sesle arama yaptığında veya yakında çalan bir şarkıyı tanıdığında Aurabeat mikrofon üzerinden dinler.";
+"NSSpeechRecognitionUsageDescription" = "Aurabeat söylediklerini şarkı, sanatçı, albüm ve çalma listesi aramasına dönüştürür.";
+"NSPhotoLibraryAddUsageDescription" = "Kaydet’e dokunduğunda Aurabeat, Replay ve şarkı sözü kartlarını fotoğraf kitaplığına kaydeder.";
+"NSLocalNetworkUsageDescription" = "Aurabeat, müzik çalabilmen için Wi-Fi ağındaki Chromecast ve Google Cast hoparlörlerini bulur.";

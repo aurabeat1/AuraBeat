@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "Aurabeat hört über das Mikrofon zu, wenn du per Sprache suchst oder einen Song in der Nähe erkennen lässt.";
+"NSSpeechRecognitionUsageDescription" = "Aurabeat wandelt deine Sprache in eine Suche nach Songs, Künstlern, Alben und Playlists um.";
+"NSPhotoLibraryAddUsageDescription" = "Aurabeat speichert deine Replay- und Songtext-Karten in deiner Fotomediathek, wenn du auf „Sichern“ tippst.";
+"NSLocalNetworkUsageDescription" = "Aurabeat findet Chromecasts und Google-Cast-Lautsprecher in deinem WLAN, damit du darauf Musik abspielen kannst.";

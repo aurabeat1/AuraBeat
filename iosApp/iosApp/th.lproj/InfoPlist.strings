@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "Aurabeat ฟังผ่านไมโครโฟนเมื่อคุณค้นหาด้วยเสียงหรือระบุเพลงที่กำลังเล่นอยู่ใกล้ ๆ";
+"NSSpeechRecognitionUsageDescription" = "Aurabeat แปลงสิ่งที่คุณพูดเป็นการค้นหาเพลง ศิลปิน อัลบั้ม และเพลย์ลิสต์";
+"NSPhotoLibraryAddUsageDescription" = "Aurabeat บันทึกการ์ด Replay และเนื้อเพลงของคุณลงในคลังรูปภาพเมื่อคุณแตะบันทึก";
+"NSLocalNetworkUsageDescription" = "Aurabeat ค้นหา Chromecast และลำโพง Google Cast ใน Wi-Fi ของคุณ เพื่อให้คุณเล่นเพลงบนอุปกรณ์เหล่านั้นได้";

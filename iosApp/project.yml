@@ -1,0 +1,93 @@
+﻿# XcodeGen spec. CI runs `xcodegen generate`; no .pbxproj is committed.
+name: iosApp
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  # Google Cast has no Swift package: fetch the official, checksummed xcframework into Vendor/ (run from iosApp/).
+  preGenCommand: sh scripts/fetch-cast-sdk.sh
+settings:
+  base:
+    # A tag build overrides this with the tag's version (.github/workflows/release.yml).
+    MARKETING_VERSION: "1.9.9"
+    CURRENT_PROJECT_VERSION: "40"
+    # Your own stream backend. Set in local.properties or override in an xcconfig.
+    # GET {url}/stream/{songId} â†’ {"url":"..."}
+    NIGHTLY_URL: ""
+    NIGHTLY_TOKEN: ""
+    NIGHTLY_UA: ""
+packages:
+  # Vendored: Microsoft deleted microsoft/onnxruntime-swift-package-manager (and
+  # onnxruntime itself) in November 2026, so the remote package cannot resolve.
+  # Vendor/README.md records where this copy came from and how to verify it.
+  onnxruntime:
+    path: Vendor/onnxruntime-swift-package-manager
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources:
+      - iosApp
+      # The widgets' snapshot and button intents: compiled into the app too, where the intents run.
+      - Shared
+      # The C++ analyzer Android and the desktop compile behind JNI. Automix's and karaoke's
+      # models are downloaded on first use (ModelDownloads), not bundled.
+      - path: ../native/analyzer
+        includes: [audio_analysis.cpp, tempo_analysis.cpp, resampler.cpp, mel_spectrogram.cpp, vocal_spectrogram.cpp]
+    dependencies:
+      - package: onnxruntime
+        product: onnxruntime
+      - framework: Vendor/GoogleCast.xcframework
+        embed: true
+      - sdk: Photos.framework
+      - target: AurabeatWidgets
+        embed: true
+    settings:
+      base:
+        # Checked-in plist; XcodeGen's `info:` key would overwrite it.
+        INFOPLIST_FILE: iosApp/Info.plist
+        # The App Group the widgets read the snapshot from (AurabeatWidgetStore).
+        CODE_SIGN_ENTITLEMENTS: iosApp/iosApp.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_NAME: aurabeat
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Alternate icons for the App icon picker (IosAppIcon): Icon Composer documents, so iOS 26 renders them as Liquid Glass.
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "AppIcon-LiquidGlass AppIcon-LiquidGlassDark"
+        PRODUCT_BUNDLE_IDENTIFIER: com.music.aurabeat
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../sharedUi/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        SWIFT_OBJC_BRIDGING_HEADER: iosApp/iosApp-Bridging-Header.h
+        HEADER_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../native"
+        CLANG_CXX_LANGUAGE_STANDARD: gnu++17
+        # The analyzer's DSP is O(n) over a whole track; -O0 would make it crawl in Debug.
+        GCC_OPTIMIZATION_LEVEL: "3"
+        OTHER_LDFLAGS: "$(inherited) -framework AurabeatKit"
+    preBuildScripts:
+      - name: Compile Kotlin framework
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          # Xcode passes no JAVA_HOME; Gradle 8.11 can't run on the newest JDKs.
+          if [ -z "$JAVA_HOME" ]; then export JAVA_HOME="$(/usr/libexec/java_home -v 21)"; fi
+          ./gradlew :sharedUi:embedAndSignAppleFrameworkForXcode
+
+  # The home-screen widgets (Android's four), WidgetKit. iOS 17: interactive buttons start there.
+  AurabeatWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - AurabeatWidgets
+      - Shared
+    settings:
+      base:
+        INFOPLIST_FILE: AurabeatWidgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_NAME: AurabeatWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.music.aurabeat.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: AurabeatWidgets/AurabeatWidgets.entitlements
+        # Shared/AurabeatWidgetShared.swift leaves out what an extension may not use.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) AURABEAT_WIDGET_EXTENSION"
+        SKIP_INSTALL: YES
+

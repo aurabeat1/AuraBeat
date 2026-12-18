@@ -1,0 +1,122 @@
+name: iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App version (defaults to 1.9.9)"
+        required: false
+        default: "1.9.9"
+  push:
+    branches:
+      - main
+      - ios-ipa
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS · unsigned IPA
+    runs-on: xcode-27
+    timeout-minutes: 150
+    env:
+      # Runner has an Android SDK; point at nothing so settings.gradle.kts only configures KMP modules.
+      ANDROID_HOME: /nonexistent
+      ANDROID_SDK_ROOT: /nonexistent
+      SIGNATURE_API_URL: ${{ secrets.SIGNATURE_API_URL }}
+      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+      LOSSLESS_USER_AGENT: ${{ vars.LOSSLESS_USER_AGENT }}
+      NIGHTLY_URL: ${{ secrets.NIGHTLY_URL }}
+      NIGHTLY_TOKEN: ${{ secrets.NIGHTLY_TOKEN }}
+      NIGHTLY_UA: ${{ vars.NIGHTLY_UA }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: version
+        run: |
+          version="${{ inputs.version }}"
+          if [ -z "$version" ]; then
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              version="${GITHUB_REF_NAME#v}"
+            else
+              version="1.9.9"
+            fi
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+          echo "Building $version"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('build.gradle.kts') }}
+
+      - run: chmod +x gradlew
+
+      - name: Generate Xcode project
+        run: |
+          if [ -d /Applications/Xcode_27.2.app ]; then
+            sudo xcode-select -s /Applications/Xcode_27.2.app
+          fi
+          xcodebuild -version
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+
+      - name: Link the Kotlin framework
+        run: |
+          ./gradlew :sharedUi:linkReleaseFrameworkIosArm64 \
+            -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true"
+          ./gradlew --stop
+
+      - name: Build app (unsigned)
+        run: |
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd \
+            MARKETING_VERSION=${{ steps.version.outputs.value }} \
+            NIGHTLY_URL="$NIGHTLY_URL" \
+            NIGHTLY_TOKEN="$NIGHTLY_TOKEN" \
+            NIGHTLY_UA="$NIGHTLY_UA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Ad-hoc sign
+        run: |
+          APP=build/dd/Build/Products/Release-iphoneos/aurabeat.app
+          find "$APP" -type d -empty -delete
+          for f in "$APP"/Frameworks/*.framework; do [ -e "$f" ] && codesign --force --sign - --timestamp=none "$f"; done
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements iosApp/AurabeatWidgets/AurabeatWidgets.entitlements "$APP/PlugIns/AurabeatWidgets.appex"
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements iosApp/iosApp/iosApp.entitlements "$APP"
+          codesign --verify --strict --verbose=2 "$APP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundleAlternateIcons" "$APP/Info.plist" \
+            || { echo "::error::No alternate app icons in the build; the icon picker would do nothing"; exit 1; }
+
+      - name: Package .ipa
+        run: |
+          mkdir -p dist build/ipa/Payload
+          cp -R build/dd/Build/Products/Release-iphoneos/aurabeat.app build/ipa/Payload/
+          cd build/ipa && zip -qry "../../dist/aurabeat-${{ steps.version.outputs.value }}-ios.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-${{ steps.version.outputs.value }}
+          path: dist/*
+          if-no-files-found: error
