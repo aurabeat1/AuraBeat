@@ -124,7 +124,7 @@ internal fun IosNewPlaylistSheet(
     var toSpotify by remember { mutableStateOf(!signedIn && spotifyConnected) }
     // The cropped square, as previewed; [coverSource] and [coverSquare] are what's uploaded: UIKit cuts and encodes
     // the upright original, as it did before the cropper (Skia's encoder came out without a picture on iOS).
-    var cover by remember { mutableStateOf<ImageBitmap?>(null as ImageBitmap?) }
+    var cover by remember { mutableStateOf<ImageBitmap?>(null) }
     var coverSource by remember { mutableStateOf<UIImage?>(null) }
     var coverSquare by remember { mutableStateOf<IntRect?>(null) }
     // A picked photo waiting in the cropper.
