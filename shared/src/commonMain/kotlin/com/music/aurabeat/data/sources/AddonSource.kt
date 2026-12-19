@@ -14,6 +14,7 @@ import com.music.aurabeat.platform.ioDispatcher
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 
 /**
  * A [MusicSource] backed by one addon server the user pointed at.
