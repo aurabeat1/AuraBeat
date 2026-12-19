@@ -72,6 +72,23 @@ jobs:
           brew install xcodegen
           cd iosApp && xcodegen generate
 
+      - name: Resolve Swift packages
+        run: |
+          set +e
+          xcodebuild \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -derivedDataPath build/dd \
+            -resolvePackageDependencies > spm-resolve.log 2>&1
+          RC=$?
+          cat spm-resolve.log
+          if [ $RC -ne 0 ]; then
+            (grep -E '(error:|fatal error:|Could not resolve|checksum|404)' spm-resolve.log || tail -n 25 spm-resolve.log) | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            exit $RC
+          fi
+
       - name: Link the Kotlin framework
         run: |
           set +e
@@ -94,6 +111,7 @@ jobs:
 
       - name: Build app (unsigned)
         run: |
+          set +e
           xcodebuild \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
@@ -108,7 +126,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build > xcodebuild.log 2>&1
+          RC=$?
+          cat xcodebuild.log
+          if [ $RC -ne 0 ]; then
+            (grep -E '(error:|fatal error:|BUILD FAILED|xcodebuild: error:|Could not resolve)' xcodebuild.log || tail -n 25 xcodebuild.log) | head -n 10 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+            echo "### Xcode build failure summary" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 xcodebuild.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit $RC
+          fi
 
       - name: Ad-hoc sign
         run: |
