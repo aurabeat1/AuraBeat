@@ -722,7 +722,7 @@ var inviteTemplate = template.Must(template.New("invite").Parse(`<!DOCTYPE html>
             <a id="joinBtn" href="{{.IntentURI}}" class="btn">Join Party in Aurabeat</a>
             <p class="footer-note">
                 Didn’t open automatically? Tap the button above.<br>
-                Don't have Aurabeat yet? <a href="https://github.com/impin2rex/Aurabeat/releases" target="_blank" rel="noopener">Download it here</a>.
+                Don't have Aurabeat yet? <a href="https://github.com/devdeveloper/AuraBeat/releases" target="_blank" rel="noopener">Download it here</a>.
             </p>
             <script>
                 var intentUri = {{.IntentURI}};

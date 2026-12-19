@@ -4,6 +4,7 @@ import com.music.aurabeat.data.sources.JioSaavnSource
 import com.music.aurabeat.data.sources.MusicSource
 import com.music.aurabeat.data.sources.SourceConfig
 import com.music.aurabeat.data.sources.SourceKind
+import com.music.aurabeat.data.sources.SourceRegistry
 import com.music.aurabeat.data.sources.SourcesHost
 import platform.Foundation.NSBundle
 
@@ -34,6 +35,10 @@ internal object IosSourcesHost : SourcesHost {
             ?.takeIf { it.isNotBlank() && it != "\$(NIGHTLY_UA)" }
             ?: ""
 
+    // CONFIH Hi-Res addon preconfigured for iOS
+    override val defaultAddons: List<SourceConfig>
+        get() = listOf(SourceRegistry.confihDefaultConfig())
+
     // Tidal's lossless stream is a DASH manifest; LosslessStore.manifestFile (wired in
     // MainViewController) rewrites it into an HLS playlist of the same segments before it ever
     // reaches here, which is what makes it playable at all — see DashToHls.
@@ -58,7 +63,12 @@ internal object IosSourcesHost : SourcesHost {
 
     override var jioSaavnOptInDone = true
 
+    override var defaultAddonsSeeded: Boolean
+        get() = Keychain.get(SEED_KEY) != null
+        set(value) = if (value) Keychain.set(SEED_KEY, "1") else Keychain.remove(SEED_KEY)
+
     private const val KEY = "sources"
+    private const val SEED_KEY = "sources_seeded"
     private val PLAYABLE = setOf("flac", "alac", "wav", "aiff", "mp3", "aac", "he-aac", "m4a", "mp4")
 }
 

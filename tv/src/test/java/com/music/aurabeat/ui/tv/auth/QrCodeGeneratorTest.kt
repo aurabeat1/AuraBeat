@@ -14,7 +14,7 @@ class QrCodeGeneratorTest {
     fun longLinksScan() {
         listOf(
             "https://together.aurabeatlisten.dpdns.org/invite/9TFHXN",
-            "https://github.com/impin2rex/aurabeat/releases/tag/v1.9.8",
+            "https://github.com/devdeveloper/AuraBeat/releases/tag/v1.9.8",
             "http://192.168.0.203:8080/",
         ).forEach { assertEquals(it, scan(QrCodeGenerator.encode(it))) }
     }

@@ -1921,16 +1921,12 @@ fun SettingsScreen(
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/impin2rex/aurabeat", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/devdeveloper/AuraBeat", linkStyles)) {
                     append("GitHub")
                 }
                 append("  ")
                 withLink(LinkAnnotation.Url("https://github.com/impin2rex", linkStyles)) {
                     append("Developer")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://www.reddit.com/r/AurabeatMusic", linkStyles)) {
-                    append("Reddit")
                 }
                 append("\n~YouTube Music, Spotify & Listen Together Backend")
             },

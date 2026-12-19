@@ -257,7 +257,7 @@ class AurabeatApplication : Application(), SingletonImageLoader.Factory {
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "aurabeat/${BuildConfig.VERSION_NAME} (Android; +https://github.com/impin2rex/aurabeat)",
+                            "aurabeat/${BuildConfig.VERSION_NAME} (Android; +https://github.com/devdeveloper/AuraBeat)",
                         )
                         .build(),
                 )

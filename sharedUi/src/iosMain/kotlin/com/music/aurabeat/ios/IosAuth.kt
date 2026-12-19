@@ -115,6 +115,10 @@ internal object Keychain {
             CFRelease(bridged)
         }
     }
+
+    fun remove(key: String) {
+        withQuery(key, fill = {}, use = { dict -> SecItemDelete(dict) })
+    }
 }
 
 /** What the sign-in page reported about itself (Android's CapturedSession). */

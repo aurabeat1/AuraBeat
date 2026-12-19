@@ -3,9 +3,9 @@
   "identifier": "com.music.aurabeat.source",
   "subtitle": "aurabeat for iOS, straight from GitHub releases.",
   "description": "Official SideStore / AltStore source for aurabeat. New versions appear here as soon as a GitHub release is published.",
-  "iconURL": "https://raw.githubusercontent.com/impin2rex/aurabeat/main/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
-  "website": "https://github.com/impin2rex/aurabeat",
-  "sourceURL": "https://raw.githubusercontent.com/impin2rex/aurabeat/main/sidestore/source.json",
+  "iconURL": "https://raw.githubusercontent.com/devdeveloper/AuraBeat/main/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+  "website": "https://github.com/devdeveloper/AuraBeat",
+  "sourceURL": "https://raw.githubusercontent.com/devdeveloper/AuraBeat/main/sidestore/source.json",
   "tintColor": "#000000",
   "apps": [
     {
@@ -14,7 +14,7 @@
       "developerName": "impin2rex",
       "subtitle": "Music player with lyrics, karaoke and Listen Together.",
       "localizedDescription": "aurabeat is a music player with synced lyrics, on-device karaoke, Listen Together, Atmos-style reverb and home-screen widgets.",
-      "iconURL": "https://raw.githubusercontent.com/impin2rex/aurabeat/main/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "iconURL": "https://raw.githubusercontent.com/devdeveloper/AuraBeat/main/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
       "tintColor": "#000000",
       "category": "entertainment",
       "screenshots": [],
@@ -24,7 +24,7 @@
           "buildVersion": "39",
           "date": "2026-12-10T14:25:25Z",
           "localizedDescription": "- Added native iPad support with all orientations, Split View, and Stage Manager (#80).\n- Added **Download Manager**, including download indicators, session download history, and Download all for playlists and albums (#72).\n- Added new song and playlist menus with long-press actions and additional playlist management options.\n- Added playlist creation for YouTube Music and Spotify, including custom Spotify cover photos.\n- Added the ability to start radio directly from the song menu.\n- Added **Lyrics Sources** page with drag-and-drop provider ordering and Prioritize Syllable Lyrics (#12, #69).\n- Keyboard now closes when tapping outside text fields in search boxes and forms.\n- Sleep timer now displays a countdown.\n- Fixed downloaded songs displaying double their actual duration and playing silence after the music (#77).\n- Fixed incorrect downloaded song durations and total download duration calculations.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.8/aurabeat-1.9.8-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.8/aurabeat-1.9.8-ios.ipa",
           "size": 83643625,
           "minOSVersion": "16.0"
         },
@@ -33,7 +33,7 @@
           "buildVersion": "38",
           "date": "2026-11-28T17:01:25Z",
           "localizedDescription": "*   **Tidal now plays on iPhone**, lossless, alongside Qobuz. Songs start in a second or two, the equaliser and reverb join a moment later, and Automix and karaoke work with it.\n*   **Tidal downloads save as real .flac files.**\n*   **Direct Source Stream**: a song queued from YouTube plays from your best source (Tidal, Qobuz, JioSaavnâ€¦) from the first note. Falls back to YouTube after 15 seconds.\n*   **A new Home**: Speed Dial and Artists pages, a lucky dice tile, a History tile, pins, and mood chips that filter Home.\n*   **Splash screen and colour background**: an animated logo on launch and the playing song's colours behind every page. Both can be turned off.\n*   **Settings in categories**: Look, Listening, App, About.\n*   **Radio tab**: your stations, your mixes and mood shelves; mood stations when signed out.\n*   **Best Part**: a button that jumps to the most replayed part of a song. Off by default.\n*   **The cover changes with the music** during an Automix blend, in the player and mini player.\n*   **Lyrics video**: pick synced lines, tap Share, choose Video, and share an animated lyrics video with the song.\n*   **Automix mixes into a video's audio release** when Prefer music-only version is on.\n*   **Hide AI-generated songs**, on by default, with an AI badge on songs from those channels.\n*   **Queue**: swipe to remove, undo, swipe to queue, and add several songs to a playlist at once.\n*   **Remove from history** in the account history page's song menu.\n*   **YouTube Music's timed lyrics.**\n*   **Storage settings**: a song cache limit, Clear song cache, Clear image cache, and Clear all cache. Downloads are kept.\n*   **Lossless session reminders**: a notification 60 and 30 minutes before a Tidal or Qobuz session expires; tap it to renew.\n*   **Addons search** finds Tidal and Qobuz songs too.\n*   **Artist clips are cached**, so they play again without downloading.\n*   **Siri, Shortcuts and widgets** now speak your language, along with about 3,200 newly translated lines across the app.\n*   Fixed: artist photos no longer show a namesake's picture.\n*   Fixed: synced lyrics are no longer replaced by plain ones that happened to load first.\n*   Fixed: a lyrics provider you picked by hand stays picked when you come back to the song.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.7/aurabeat-1.9.7-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.7/aurabeat-1.9.7-ios.ipa",
           "size": 82507595,
           "minOSVersion": "16.0"
         },
@@ -42,7 +42,7 @@
           "buildVersion": "37",
           "date": "2026-11-21T12:17:46Z",
           "localizedDescription": "*   **Tidal and Qobuz are now sources of their own.** Turn one on in **Settings â†’ Sources**, verify once, and aurabeat streams FLAC straight from it. No addon, nothing to install.\n*   Verification lasts a while and says so: each source reads **Verified Â· until \\<time\\>**.\n*   aurabeat now checks that in the background, so an expired source switches itself off with a notice instead of failing silently the next time you press play.\n*   On iOS, **Qobuz only** â€” Tidal's streams are a format the iOS player can't play.\n\n*   **Last.fm and ListenBrainz scrobbling**, the same as Android, set up from the **Account** page. Track changes, pauses and resumes all count.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.6/aurabeat-1.9.6-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.6/aurabeat-1.9.6-ios.ipa",
           "size": 81003405,
           "minOSVersion": "16.0"
         },
@@ -51,7 +51,7 @@
           "buildVersion": "36",
           "date": "2026-11-17T15:13:42Z",
           "localizedDescription": "- **Control Center control** to recognize from anywhere (iOS 18 and later).\n- **Live Activity** on the lock screen and in the Dynamic Island while aurabeat listens, with a Cancel button.\n- The result arrives as a notification, with **Try again** when it couldn't recognize the song.\n- **Long-press the aurabeat icon** for new **Search** and **Recognize music** shortcuts.\n- Your music stays on the speaker or your AirPods while aurabeat listens.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.5/aurabeat-1.9.5-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.5/aurabeat-1.9.5-ios.ipa",
           "size": 80749709,
           "minOSVersion": "16.0"
         },
@@ -60,7 +60,7 @@
           "buildVersion": "35",
           "date": "2026-11-14T18:18:44Z",
           "localizedDescription": "- New setting in Settings â†’ Playback, **off by default**.\n- When on, aurabeat's volume bar sets only aurabeat's own level. Your phone's media volume and volume buttons stay as they are. aurabeat's level can't go above the phone's media volume.\n- Normalization, ReplayGain, crossfade, the equalizer and Dolby playback all keep working.\n\n- Picture in picture keeps playing into the next music video instead of closing.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.4/aurabeat-1.9.4-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.4/aurabeat-1.9.4-ios.ipa",
           "size": 80510045,
           "minOSVersion": "16.0"
         },
@@ -69,7 +69,7 @@
           "buildVersion": "34",
           "date": "2026-11-12T13:25:22Z",
           "localizedDescription": "- Voice search through Apple's speech recognition (what Siri uses). aurabeat asks for the microphone and speech recognition the first time.\n- On **Auto**, Hindi is written the way song titles are listed: \"à¤¤à¥‚ à¤®à¤¿à¤² à¤œà¤¾à¤\" goes in as \"tu mil jaye\". Choose à¤¹à¤¿à¤¨à¥à¤¦à¥€ from the long-press menu to keep it in Devanagari.\n- Bangla isn't offered, because Apple's speech recognition doesn't support it.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.3/aurabeat-1.9.3-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.3/aurabeat-1.9.3-ios.ipa",
           "size": 80438933,
           "minOSVersion": "16.0"
         },
@@ -78,7 +78,7 @@
           "buildVersion": "33",
           "date": "2026-11-05T03:20:27Z",
           "localizedDescription": "- Music videos with the audio/video switch; VP9 up to 4K on iOS 26.2 and later.\n- Video plays in the mini player too (Settings), and keeps playing while the player expands, collapses or rotates.\n- Picture-in-picture, which also starts by itself when you leave the app with a video playing.\n- With video in the mini player on, the lyrics and queue header plays the video instead of showing the album art.\n- Long videos no longer run the app out of memory.\n- The player menu no longer climbs to the top of the screen and jumps.\n- Swiping a song to the queue adds it once, not several times.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.2/aurabeat-1.9.2-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.2/aurabeat-1.9.2-ios.ipa",
           "size": 86724710,
           "minOSVersion": "16.0"
         },
@@ -87,7 +87,7 @@
           "buildVersion": "32",
           "date": "2026-10-30T16:47:24Z",
           "localizedDescription": "- **Landscape support.** Rotate your iPhone; pages, the tab bar and the mini player stay clear of the notch and Dynamic Island. No more white flash while rotating.\n- **Several Google accounts.** Add, switch between and remove accounts, including Brand profiles, from the Account page. Your existing sign-in carries over.\n- **App icon picker** in Settings: Default, Liquid Glass and Liquid Glass Dark (real glass on iOS 26).\n- **Artist header video**, as on Android, when animated canvas is on.\n- **Follow artists and save releases** from their pages; Library updates right away.\n- **Liked Music and long playlists** now load in full, not just the first 100 songs.\n- **Quality upgrades mid-song** swap in without stopping playback, and the player menu has Upgrade quality and Revert to original.\n- **Lock screen controls** (play, pause, seek, next, previous) now work with Listen Together, and the lock screen no longer stays on Pause after you stop.\n- **Listen Together** stays in sync after the phone has been locked, and track changes no longer jump to the previous song's position.\n- Song and player menus: no more bouncing while scrolling; album and artist links work for more songs, and the player closes before opening a page.\n- Spotify connects through the in-app sign-in page only.",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.1/aurabeat-1.9.1-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.1/aurabeat-1.9.1-ios.ipa",
           "size": 86541580,
           "minOSVersion": "16.0"
         },
@@ -96,7 +96,7 @@
           "buildVersion": "31",
           "date": "2026-10-23T05:31:26Z",
           "localizedDescription": "Bug Fixes",
-          "downloadURL": "https://github.com/impin2rex/aurabeat/releases/download/v1.9.0/aurabeat-1.9.0-ios.ipa",
+          "downloadURL": "https://github.com/devdeveloper/AuraBeat/releases/download/v1.9.0/aurabeat-1.9.0-ios.ipa",
           "size": 75207510,
           "minOSVersion": "16.0"
         }

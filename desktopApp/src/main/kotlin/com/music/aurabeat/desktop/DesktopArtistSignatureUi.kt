@@ -220,7 +220,7 @@ internal object DesktopSignatureImages {
     private const val MAX_IMAGE_BYTES = 16 * 1024 * 1024
 
     /** Android's Coil client names itself, since Wikimedia (which serves signature art) 403s generic ones. */
-    private const val USER_AGENT = "aurabeat/desktop (+https://github.com/impin2rex/aurabeat)"
+    private const val USER_AGENT = "aurabeat/desktop (+https://github.com/devdeveloper/AuraBeat)"
 
     private val directory: Path by lazy {
         DesktopMediaCache.directory.resolveSibling("images")
