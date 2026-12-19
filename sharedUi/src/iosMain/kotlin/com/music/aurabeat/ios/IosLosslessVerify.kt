@@ -87,7 +87,7 @@ private class GrantBridge(val onCallback: (String) -> Unit) : NSObject(), WKScri
     override fun userContentController(userContentController: WKUserContentController, didReceiveScriptMessage: WKScriptMessage) {
         // Only forward if body is a non-empty string (Cloudflare may send objects)
         val bodyText = didReceiveScriptMessage.body as? String
-        if (bodyText != null && !bodyText.isEmpty) {
+        if (bodyText != null && bodyText.isNotEmpty()) {
             onCallback(bodyText)
         }
     }
@@ -125,7 +125,7 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
         }
     }
     // Persistent data store so cookies/session state survive across verification redirects
-    val dataStore = remember { WKWebsiteDataStore.persistentDataStore() }
+    val dataStore: WKWebsiteDataStore = remember { WKWebsiteDataStore.persistentDataStore() }
     val delegate = remember { GrantDelegate { onCallback(it) } }
     val bridge = remember { GrantBridge { onCallback(it) } }
     val webView = remember {

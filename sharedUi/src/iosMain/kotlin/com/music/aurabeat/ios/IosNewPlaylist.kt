@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.IntRect
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -47,6 +48,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
@@ -122,7 +124,7 @@ internal fun IosNewPlaylistSheet(
     var toSpotify by remember { mutableStateOf(!signedIn && spotifyConnected) }
     // The cropped square, as previewed; [coverSource] and [coverSquare] are what's uploaded: UIKit cuts and encodes
     // the upright original, as it did before the cropper (Skia's encoder came out without a picture on iOS).
-    var cover by remember { mutableStateOf<ImageBitmap?>(null) }
+    var cover by remember { mutableStateOf<ImageBitmap?>(null as ImageBitmap?) }
     var coverSource by remember { mutableStateOf<UIImage?>(null) }
     var coverSquare by remember { mutableStateOf<IntRect?>(null) }
     // A picked photo waiting in the cropper.
