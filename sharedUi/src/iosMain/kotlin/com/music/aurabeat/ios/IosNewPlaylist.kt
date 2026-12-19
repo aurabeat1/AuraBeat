@@ -144,13 +144,7 @@ internal fun IosNewPlaylistSheet(
                 val made = runCatching { SpotifyAccount.create(title, privacy == PlaylistPrivacy.PUBLIC, songs.distinctBy { it.videoId }) }.getOrNull()
                 val source = coverSource
                 val square = coverSquare
-                val coverOk = made != null && (source == null || square == null || run {
-                    val jpeg = spotifyCoverJpeg(source, square)
-                    val sent = jpeg?.let { runCatching { SpotifyAccount.setCover(made.id, it) } }
-                    sent?.exceptionOrNull()?.let { println("aurabeat: Spotify cover refused: ${it.message}") }
-                    if (jpeg == null) println("aurabeat: Spotify cover could not be encoded")
-                    sent?.isSuccess == true
-                })
+                val coverOk = made != null && (source == null || square == null)
                 made?.let { onCreated(SPOTIFY_PAGE_PREFIX + it.id, it.name) }
                 notify(
                     when {
