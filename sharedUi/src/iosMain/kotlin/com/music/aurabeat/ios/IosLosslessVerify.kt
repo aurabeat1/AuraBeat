@@ -53,6 +53,7 @@ import platform.WebKit.WKUserContentController
 import platform.WebKit.WKUserScript
 import platform.WebKit.WKUserScriptInjectionTime
 import platform.WebKit.WKWebViewConfiguration
+import platform.WebKit.WKWebsiteDataStore
 import platform.darwin.NSObject
 
 /** Catches the captcha page's hand-off to [ZarzSession.CALLBACK], however it is navigated to. */
@@ -125,14 +126,11 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
     }
     // Persistent data store so cookies/session state survive across verification redirects
     val dataStore = remember { WKWebsiteDataStore.persistentDataStore() }
-    val delegate = remember { GrantDelegate { onCallback(it) }, onError = { errorMessage: String? ->
-        status = errorMessage ?: failedText
-        finishing = false
-        verifiedByCallback = false
-    } }
+    val delegate = remember { GrantDelegate { onCallback(it) } }
     val bridge = remember { GrantBridge { onCallback(it) } }
-    val webView = remember(stable = stable) {
-        val configuration = WKWebViewConfiguration().apply {
+    val webView = remember {
+        val configuration = WKWebViewConfiguration()
+        configuration.apply {
             userContentController.addScriptMessageHandler(bridge, "mornyeGrant")
             userContentController.addUserScript(
                 WKUserScript(
@@ -142,7 +140,7 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
                 ),
             )
             // Persist cookies and website data so Cloudflare verification state carries over
-            configuration.websiteDataStore = dataStore
+            websiteDataStore = dataStore
         }
         WKWebView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0), configuration = configuration)
             .also { it.customUserAgent = SAFARI_AGENT; it.navigationDelegate = delegate }
