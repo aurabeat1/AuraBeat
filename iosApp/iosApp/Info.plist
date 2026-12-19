@@ -78,6 +78,14 @@
 				<string>aurabeat</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.music.aurabeat.mornye-grant</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mornye</string>
+			</array>
+		</dict>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
