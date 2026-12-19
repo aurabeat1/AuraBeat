@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -35,6 +37,7 @@ import com.music.aurabeat.data.sources.lossless.ZarzSession
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSError
 import platform.Foundation.NSURL
@@ -128,7 +131,7 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
         verifiedByCallback = false
     } }
     val bridge = remember { GrantBridge { onCallback(it) } }
-    val webView = remember(stable) {
+    val webView = remember(stable = stable) {
         val configuration = WKWebViewConfiguration().apply {
             userContentController.addScriptMessageHandler(bridge, "mornyeGrant")
             userContentController.addUserScript(
