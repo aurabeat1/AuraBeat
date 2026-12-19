@@ -145,8 +145,9 @@ internal fun IosNewPlaylistSheet(
 
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    // Focus is requested explicitly when the user taps the field, not auto-focused on composition.
+    // This prevents the keyboard from appearing/disappearing repeatedly and causing text bar vibration.
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
 
     val submit: () -> Unit = submit@{
         if (name.isBlank() || busy) return@submit

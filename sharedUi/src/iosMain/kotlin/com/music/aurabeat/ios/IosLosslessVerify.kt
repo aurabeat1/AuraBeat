@@ -54,7 +54,7 @@ import platform.WebKit.WKWebViewConfiguration
 import platform.darwin.NSObject
 
 /** Catches the captcha page's hand-off to [ZarzSession.CALLBACK], however it is navigated to. */
-private class GrantDelegate(val onCallback: (String) -> Unit) : NSObject(), WKNavigationDelegateProtocol {
+private class GrantDelegate(val onCallback: (String) -> Unit, val onError: ((String?) -> Unit)? = null) : NSObject(), WKNavigationDelegateProtocol {
     @ObjCSignatureOverride
     override fun webView(
         webView: WKWebView,
@@ -62,6 +62,7 @@ private class GrantDelegate(val onCallback: (String) -> Unit) : NSObject(), WKNa
         decisionHandler: (WKNavigationActionPolicy) -> Unit,
     ) {
         val url = decidePolicyForNavigationAction.request.URL?.absoluteString.orEmpty()
+        // Allow all web URLs (Cloudflare may use https redirects) and capture non-web callbacks
         if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("about:")) {
             decisionHandler(WKNavigationActionPolicy.WKNavigationActionPolicyAllow)
         } else {
@@ -73,14 +74,26 @@ private class GrantDelegate(val onCallback: (String) -> Unit) : NSObject(), WKNa
     // A server redirect to an unknown scheme can surface only as a failed load.
     @ObjCSignatureOverride
     override fun webView(webView: WKWebView, didFailProvisionalNavigation: WKNavigation?, withError: NSError) {
+        // Report the error but also try to extract any callback URL from the error
         (withError.userInfo["NSErrorFailingURLStringKey"] as? String)?.let(onCallback)
+        onError?.invoke(withError.localizedDescription)
+    }
+
+    // Handle failed load with error object that may have a different key
+    @ObjCSignatureOverride
+    override fun webView(webView: WKWebView, didFail navigation: WKNavigation?, withError: NSError) {
+        (withError.userInfo["NSErrorFailingURLStringKey"] as? String)?.let(onCallback)
+        onError?.invoke(withError.localizedDescription)
     }
 }
 
 /** The page's preferred hand-off: it posts the grant to `window.MornyeGrant` when one exists. */
 private class GrantBridge(val onCallback: (String) -> Unit) : NSObject(), WKScriptMessageHandlerProtocol {
     override fun userContentController(userContentController: WKUserContentController, didReceiveScriptMessage: WKScriptMessage) {
-        (didReceiveScriptMessage.body as? String)?.let(onCallback)
+        // Only forward if body is a non-empty string (Cloudflare may send objects)
+        if let bodyText = didReceiveScriptMessage.body as? String, !bodyText.isEmpty {
+            onCallback(bodyText)
+        }
     }
 }
 
@@ -93,21 +106,37 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
     val unreachableText = stringResource(Res.string.lossless_verify_unreachable)
     var status by remember { mutableStateOf("") }
     var finishing by remember { mutableStateOf(false) }
+    var verifiedByCallback by remember { mutableStateOf(false) }
     val onCallback: (String) -> Unit = { url ->
         val grant = ZarzSession.grantFrom(url) ?: url.takeIf { it.startsWith("gr_") }
-        if (grant != null && !finishing) {
+        if (grant != null && !finishing && !verifiedByCallback) {
             finishing = true
-            status = "Finishing…"
+            verifiedByCallback = true
+            status = "Verifying…"
             scope.launch {
                 runCatching { provider.session.completeGrant(grant) }
-                    .onSuccess { onClose() }
-                    .onFailure { status = it.message ?: failedText; finishing = false }
+                    .onSuccess {
+                        status = "Verified!"
+                        // Small delay to let UI update, then close
+                        scope.launch { delay(800); onClose() }
+                    }
+                    .onFailure {
+                        status = it.message ?: failedText
+                        finishing = false
+                        verifiedByCallback = false
+                    }
             }
         }
     }
-    val delegate = remember { GrantDelegate { onCallback(it) } }
+    // Persistent data store so cookies/session state survive across verification redirects
+    val dataStore = remember { WKWebsiteDataStore.persistentDataStore() }
+    val delegate = remember { GrantDelegate { onCallback(it) }, onError = { errorMessage: String? ->
+        status = errorMessage ?: failedText
+        finishing = false
+        verifiedByCallback = false
+    } }
     val bridge = remember { GrantBridge { onCallback(it) } }
-    val webView = remember {
+    val webView = remember(stable) {
         val configuration = WKWebViewConfiguration().apply {
             userContentController.addScriptMessageHandler(bridge, "mornyeGrant")
             userContentController.addUserScript(
@@ -117,6 +146,8 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
                     forMainFrameOnly = true,
                 ),
             )
+            // Persist cookies and website data so Cloudflare verification state carries over
+            configuration.websiteDataStore = dataStore
         }
         WKWebView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0), configuration = configuration)
             .also { it.customUserAgent = SAFARI_AGENT; it.navigationDelegate = delegate }
@@ -125,7 +156,9 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
     LaunchedEffect(provider) {
         runCatching { provider.session.verificationUrl() }
             .onSuccess { url ->
-                if (url.isEmpty()) onClose() else {
+                if (url.isEmpty()) {
+                    onClose()
+                } else {
                     webView.loadRequest(NSURLRequest.requestWithURL(NSURL.URLWithString(url)!!))
                     ready = true
                 }
