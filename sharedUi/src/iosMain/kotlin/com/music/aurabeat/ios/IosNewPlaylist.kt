@@ -49,14 +49,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
-import androidx.compose.ui.graphics.ImageBitmap
-import com.music.aurabeat.ui.crop.CoverCropDialog
-import com.music.aurabeat.ui.crop.fitSpotifyCover
-import com.music.aurabeat.ui.keyboard.dismissKeyboardOnTouchOutside
-import com.music.aurabeat.ui.keyboard.keyboardField
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.music.aurabeat.data.YtMusicRepository
 import com.music.aurabeat.data.model.PlaylistPrivacy
@@ -134,16 +126,13 @@ internal fun IosNewPlaylistSheet(
     var coverSource by remember { mutableStateOf<UIImage?>(null) }
     var coverSquare by remember { mutableStateOf<IntRect?>(null) }
     // A picked photo waiting in the cropper.
-    var cropping by remember { mutableStateOf<UprightPhoto?>(null) }
-    val focusManager = LocalFocusManager.current
-
-    var busy by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     // Focus is requested explicitly when the user taps the field, not auto-focused on composition.
     // This prevents the keyboard from appearing/disappearing repeatedly and causing text bar vibration.
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val submit: () -> Unit = submit@{
         if (name.isBlank() || busy) return@submit
         busy = true
@@ -179,3 +168,4 @@ internal fun IosNewPlaylistSheet(
             onDismiss()
         }
     }
+}
