@@ -53,7 +53,7 @@ import platform.WebKit.WKWebViewConfiguration
 import platform.darwin.NSObject
 
 /** Catches the captcha page's hand-off to [ZarzSession.CALLBACK], however it is navigated to. */
-private class GrantDelegate(val onCallback: (String) -> Unit, val onError: ((String?) -> Unit)? = null) : NSObject(), WKNavigationDelegateProtocol {
+private class GrantDelegate(val onCallback: (String) -> Unit) : NSObject(), WKNavigationDelegateProtocol {
     @ObjCSignatureOverride
     override fun webView(
         webView: WKWebView,
@@ -75,14 +75,6 @@ private class GrantDelegate(val onCallback: (String) -> Unit, val onError: ((Str
     override fun webView(webView: WKWebView, didFailProvisionalNavigation: WKNavigation?, withError: NSError) {
         // Report the error but also try to extract any callback URL from the error
         (withError.userInfo["NSErrorFailingURLStringKey"] as? String)?.let(onCallback)
-        onError?.invoke(withError.localizedDescription)
-    }
-
-    // Handle failed load with error object that may have a different key
-    @ObjCSignatureOverride
-    override fun webView(webView: WKWebView, didFail navigation: WKNavigation?, withError: NSError) {
-        (withError.userInfo["NSErrorFailingURLStringKey"] as? String)?.let(onCallback)
-        onError?.invoke(withError.localizedDescription)
     }
 }
 
