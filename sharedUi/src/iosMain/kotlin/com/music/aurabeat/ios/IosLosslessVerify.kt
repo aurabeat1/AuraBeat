@@ -82,7 +82,8 @@ private class GrantDelegate(val onCallback: (String) -> Unit) : NSObject(), WKNa
 private class GrantBridge(val onCallback: (String) -> Unit) : NSObject(), WKScriptMessageHandlerProtocol {
     override fun userContentController(userContentController: WKUserContentController, didReceiveScriptMessage: WKScriptMessage) {
         // Only forward if body is a non-empty string (Cloudflare may send objects)
-        if let bodyText = didReceiveScriptMessage.body as? String, !bodyText.isEmpty {
+        val bodyText = didReceiveScriptMessage.body as? String
+        if (bodyText != null && !bodyText.isEmpty) {
             onCallback(bodyText)
         }
     }
