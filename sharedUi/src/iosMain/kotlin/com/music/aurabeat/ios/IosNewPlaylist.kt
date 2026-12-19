@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,11 +55,6 @@ import com.music.aurabeat.ui.crop.fitSpotifyCover
 import com.music.aurabeat.ui.keyboard.dismissKeyboardOnTouchOutside
 import com.music.aurabeat.ui.keyboard.keyboardField
 import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.platform.LocalFocusManager
-import com.music.aurabeat.sharedui.resources.cancel
-import com.music.aurabeat.sharedui.resources.crop_photo
-import com.music.aurabeat.sharedui.resources.done
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -148,6 +142,7 @@ internal fun IosNewPlaylistSheet(
     // Focus is requested explicitly when the user taps the field, not auto-focused on composition.
     // This prevents the keyboard from appearing/disappearing repeatedly and causing text bar vibration.
     val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 
     val submit: () -> Unit = submit@{
         if (name.isBlank() || busy) return@submit
@@ -184,225 +179,3 @@ internal fun IosNewPlaylistSheet(
             onDismiss()
         }
     }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            // A touch anywhere but the name box puts the keyboard away.
-            Modifier.fillMaxWidth().imePadding().dismissKeyboardOnTouchOutside(),
-        ) {
-            Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 8.dp)) {
-                Text(stringResource(Res.string.new_playlist), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
-                Text(
-                    stringResource(if (toSpotify) Res.string.saved_to_spotify_account else Res.string.saved_to_youtube_music_account),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
-
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 16.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(11.dp))
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.weight(1f)) {
-                    if (name.isEmpty()) {
-                        Text(stringResource(Res.string.playlist_name), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    BasicTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onBackground),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { submit() }),
-                        modifier = Modifier.keyboardField().fillMaxWidth().focusRequester(focus),
-                    )
-                }
-                if (name.isNotEmpty()) {
-                    Box(Modifier.size(28.dp).clip(CircleShape).clickable { name = "" }, contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Close, stringResource(Res.string.clear_name), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                    }
-                }
-            }
-
-            // Both only when both accounts are there to choose between.
-            if (signedIn && spotifyConnected) {
-                Heading(stringResource(Res.string.save_to))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Pill(painterResource(Res.drawable.ic_youtube_music), stringResource(Res.string.youtube_music), !toSpotify) { toSpotify = false }
-                    Pill(painterResource(Res.drawable.spotify_logo), stringResource(Res.string.spotify), toSpotify) {
-                        toSpotify = true
-                        if (privacy == PlaylistPrivacy.UNLISTED) privacy = PlaylistPrivacy.PRIVATE
-                    }
-                }
-            }
-
-            Heading(stringResource(Res.string.who_can_see_it))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Spotify has no Unlisted.
-                PlaylistPrivacy.entries.filter { !toSpotify || it != PlaylistPrivacy.UNLISTED }.forEach { option ->
-                    val icon = when (option) {
-                        PlaylistPrivacy.PRIVATE -> Icons.Rounded.Lock
-                        PlaylistPrivacy.UNLISTED -> Icons.Rounded.Link
-                        PlaylistPrivacy.PUBLIC -> Icons.Rounded.Public
-                    }
-                    Pill(rememberVectorPainter(icon), option.label, option == privacy) { privacy = option }
-                }
-            }
-
-            if (toSpotify) {
-                Heading(stringResource(Res.string.cover_photo))
-                Row(
-                    Modifier.fillMaxWidth().clickable { focusManager.clearFocus(); pickSpotifyCover { picked -> if (picked != null) cropping = picked } }
-                        .padding(horizontal = 22.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val bitmap = cover
-                        if (bitmap != null) {
-                            Image(bitmap, stringResource(Res.string.cover_photo), Modifier.size(64.dp), contentScale = ContentScale.Crop)
-                        } else {
-                            Icon(Icons.Rounded.AddPhotoAlternate, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Text(stringResource(Res.string.add_photo), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-                    if (cover != null) {
-                        IconButton(onClick = { cover = null; coverSource = null; coverSquare = null }) {
-                            Icon(Icons.Rounded.Close, stringResource(Res.string.clear), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(20.dp))
-            Button(onClick = submit, enabled = name.isNotBlank() && !busy, modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp)) {
-                if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Text(stringResource(Res.string.create_playlist))
-            }
-            Spacer(Modifier.height(28.dp))
-        }
-    }
-    cropping?.let { picked ->
-        CoverCropDialog(
-            image = picked.bitmap,
-            title = stringResource(Res.string.crop_photo),
-            cancelLabel = stringResource(Res.string.cancel),
-            doneLabel = stringResource(Res.string.done),
-            onCancel = { cropping = null },
-            onDone = { cropped, square ->
-                cover = cropped
-                coverSource = picked.image
-                coverSquare = square
-                cropping = null
-            },
-        )
-    }
-}
-
-@Composable
-private fun Heading(text: String) = Text(
-    text.uppercase(),
-    style = MaterialTheme.typography.labelMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(start = 22.dp, end = 22.dp, top = 16.dp, bottom = 8.dp),
-)
-
-/** Android's PrivacyPill. */
-@Composable
-private fun Pill(icon: Painter, label: String, selected: Boolean, onClick: () -> Unit) {
-    val content = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        Modifier.clip(RoundedCornerShape(percent = 50))
-            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick)
-            .padding(start = 11.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = content, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, style = MaterialTheme.typography.titleMedium, color = content)
-    }
-}
-
-// ── The photo picker ────────────────────────────────────────────────────────
-
-/** A picked photo drawn upright: [image] for UIKit to cut the cover from, [bitmap] the same pixels for the cropper. */
-internal class UprightPhoto(val image: UIImage, val bitmap: ImageBitmap)
-
-/** Held while the picker is up: it keeps only a weak reference to its delegate. */
-private var coverPicker: CoverPickerDelegate? = null
-
-private class CoverPickerDelegate(val onPicked: (UprightPhoto?) -> Unit) : NSObject(), PHPickerViewControllerDelegateProtocol {
-    override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
-        picker.dismissViewControllerAnimated(true, null)
-        coverPicker = null
-        val provider = (didFinishPicking.firstOrNull() as? PHPickerResult)?.itemProvider ?: return
-        provider.loadDataRepresentationForTypeIdentifier("public.image") { data, _ ->
-            val upright = data?.let(::uprightPhoto)
-            dispatch_async(dispatch_get_main_queue()) { onPicked(upright) }
-        }
-    }
-}
-
-/** The system photo picker, one image; [onPicked] gets it upright, for the cropper (see [uprightPhoto]). */
-private fun pickSpotifyCover(onPicked: (UprightPhoto?) -> Unit) {
-    var top = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return
-    while (true) top = top.presentedViewController ?: break
-    val config = PHPickerConfiguration().apply {
-        filter = PHPickerFilter.imagesFilter
-        selectionLimit = 1
-    }
-    val picker = PHPickerViewController(config)
-    val delegate = CoverPickerDelegate(onPicked)
-    coverPicker = delegate
-    picker.delegate = delegate
-    top.presentViewController(picker, true, null)
-}
-
-/**
- * [data] drawn upright (UIImage applies the photo's orientation, which Skia's decoder doesn't) at scale 1 with its
- * shorter side at most 1600px, so its points are its pixels and the cropper's square lines up with it.
- */
-@OptIn(ExperimentalForeignApi::class)
-private fun uprightPhoto(data: NSData): UprightPhoto? {
-    val image = UIImage.imageWithData(data) ?: return null
-    val (w, h) = image.size.useContents { width to height }
-    if (w <= 0.0 || h <= 0.0) return null
-    val scale = minOf(1.0, 1600.0 / minOf(w, h))
-    val format = UIGraphicsImageRendererFormat.defaultFormat().apply { this.scale = 1.0 }
-    val drawn = UIGraphicsImageRenderer(CGSizeMake(w * scale, h * scale), format).imageWithActions { _ ->
-        image.drawInRect(CGRectMake(0.0, 0.0, w * scale, h * scale))
-    }
-    val bytes = UIImageJPEGRepresentation(drawn, 0.95)?.toByteArray() ?: return null
-    val bitmap = runCatching { org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull() ?: return null
-    return UprightPhoto(drawn, bitmap)
-}
-
-/** [square] of the upright [source] (its pixels, from the cropper) as Spotify takes a cover; see [fitSpotifyCover]. */
-@OptIn(ExperimentalForeignApi::class)
-private fun spotifyCoverJpeg(source: UIImage, square: IntRect): ByteArray? {
-    val side = 640.0
-    val k = side / square.width
-    val (w, h) = source.size.useContents { width to height }
-    val format = UIGraphicsImageRendererFormat.defaultFormat().apply { scale = 1.0; opaque = true }
-    val cover = UIGraphicsImageRenderer(CGSizeMake(side, side), format).imageWithActions { _ ->
-        source.drawInRect(CGRectMake(-square.left * k, -square.top * k, w * k, h * k))
-    }
-    return fitSpotifyCover { quality -> UIImageJPEGRepresentation(cover, quality / 100.0)?.toByteArray() }
-}
-
-@OptIn(ExperimentalForeignApi::class)
-private fun NSData.toByteArray(): ByteArray =
-    ByteArray(length.toInt()).also { bytes -> if (bytes.isNotEmpty()) bytes.usePinned { memcpy(it.addressOf(0), this.bytes, length) } }
-
