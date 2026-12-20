@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.IntRect
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -122,11 +121,10 @@ internal fun IosNewPlaylistSheet(
     var privacy by remember { mutableStateOf(PlaylistPrivacy.PRIVATE) }
     // Spotify is the only choice with no YouTube Music account.
     var toSpotify by remember { mutableStateOf(!signedIn && spotifyConnected) }
-    // The cropped square, as previewed; [coverSource] and [coverSquare] are what's uploaded: UIKit cuts and encodes
+    // The cropped square, as previewed; [coverSource] is what's uploaded: UIKit cuts and encodes
     // the upright original, as it did before the cropper (Skia's encoder came out without a picture on iOS).
     var cover by remember { mutableStateOf<ImageBitmap?>(null) }
     var coverSource by remember { mutableStateOf<UIImage?>(null) }
-    var coverSquare by remember { mutableStateOf<IntRect?>(IntRect(0, 0, 0, 0)) }
     // A picked photo waiting in the cropper.
     // Focus is requested explicitly when the user taps the field, not auto-focused on composition.
     // This prevents the keyboard from appearing/disappearing repeatedly and causing text bar vibration.
@@ -143,8 +141,7 @@ internal fun IosNewPlaylistSheet(
             if (toSpotify) {
                 val made = runCatching { SpotifyAccount.create(title, privacy == PlaylistPrivacy.PUBLIC, songs.distinctBy { it.videoId }) }.getOrNull()
                 val source = coverSource
-                val square = coverSquare
-                val coverOk = made != null && (source == null || square == null)
+                val coverOk = made != null && source == null
                 made?.let { onCreated(SPOTIFY_PAGE_PREFIX + it.id, it.name) }
                 notify(
                     when {
