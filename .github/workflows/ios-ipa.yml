@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "App version (defaults to 1.9.9)"
+        description: "App version (defaults to 7.0.0)"
         required: false
-        default: "1.9.9"
+        default: "7.0.0"
   push:
     branches:
       - main
@@ -42,7 +42,7 @@ jobs:
             if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
               version="${GITHUB_REF_NAME#v}"
             else
-              version="1.9.9"
+              version="7.0.0"
             fi
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
