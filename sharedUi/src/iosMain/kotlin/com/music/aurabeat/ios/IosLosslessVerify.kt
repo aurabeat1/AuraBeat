@@ -124,7 +124,7 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
         }
     }
     // Persistent data store so cookies/session state survive across verification redirects
-    val dataStore: WKWebsiteDataStore = remember { WKWebsiteDataStore() }
+    val dataStore: WKWebsiteDataStore = remember { WKWebsiteDataStore.defaultDataStore() }
     val delegate = remember { GrantDelegate { onCallback(it) } }
     val bridge = remember { GrantBridge { onCallback(it) } }
     val webView = remember {
