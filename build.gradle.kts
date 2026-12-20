@@ -41,8 +41,8 @@ buildscript {
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["aurabeatVersionCode"] = 40
-extra["aurabeatVersionName"] = "1.9.9"
+extra["aurabeatVersionCode"] = 70
+extra["aurabeatVersionName"] = "7.0.0"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",
