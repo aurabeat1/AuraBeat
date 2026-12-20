@@ -258,10 +258,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      # JDK 17, not 21: JDK 21's keytool rejects the release keystore while
+      # packaging the wearos APK ("Tag number over 30 is not supported").
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '17'
           distribution: 'temurin'
 
       - uses: gradle/actions/setup-gradle@v4
