@@ -126,7 +126,7 @@ internal fun IosNewPlaylistSheet(
     // the upright original, as it did before the cropper (Skia's encoder came out without a picture on iOS).
     var cover by remember { mutableStateOf<ImageBitmap?>(null) }
     var coverSource by remember { mutableStateOf<UIImage?>(null) }
-    var coverSquare by remember { mutableStateOf<IntRect?>(null) }
+    var coverSquare by remember { mutableStateOf<IntRect?>(IntRect(0, 0, 0, 0)) }
     // A picked photo waiting in the cropper.
     // Focus is requested explicitly when the user taps the field, not auto-focused on composition.
     // This prevents the keyboard from appearing/disappearing repeatedly and causing text bar vibration.

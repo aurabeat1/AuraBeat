@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.stable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -125,7 +124,7 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
         }
     }
     // Persistent data store so cookies/session state survive across verification redirects
-    val dataStore: WKWebsiteDataStore = remember { WKWebsiteDataStore.persistentDataStore() }
+    val dataStore: WKWebsiteDataStore = remember { WKWebsiteDataStore() }
     val delegate = remember { GrantDelegate { onCallback(it) } }
     val bridge = remember { GrantBridge { onCallback(it) } }
     val webView = remember {
