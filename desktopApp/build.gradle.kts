@@ -243,21 +243,6 @@ fun findOnPath(tool: String): File? {
 
 fun cmakeBinary(): String = findOnPath("cmake")?.absolutePath ?: "cmake"
 
-/**
- * Runs a CMake command with its stdout/stderr streamed to the console (not captured), so a
- * failure shows the real CMake / compiler error instead of a bare "finished with non-zero exit
- * value 1". The assert still makes a non-zero exit fail the build.
- */
-fun cmakeExec(javaHome: String, commandLine: List<String>) {
-    val e = providers.exec {
-        this.commandLine(commandLine)
-        environment("JAVA_HOME", javaHome)
-    }
-    e.output = System.out
-    e.errorOutput = System.err
-    e.execute()
-}
-
 val buildAnalysisNative by tasks.registering {
     val cmakeSource = project.file("native")
     val outputDir = analysisNativeDir.get().asFile
@@ -300,28 +285,32 @@ val buildAnalysisNative by tasks.registering {
         } else {
             null
         }
-        cmakeExec(
-            javaHome,
-            buildList {
-                addAll(listOf(cmakeBinary(), "-S", cmakeSource.absolutePath, "-B", outputDir.absolutePath))
-                if (targetOs == "windows") {
-                    addAll(
-                        listOf(
-                            "--fresh",
-                            "-G", "Ninja",
-                            "-DCMAKE_MAKE_PROGRAM=${ninja!!.absolutePath}",
-                            "-DCMAKE_CXX_COMPILER=${compiler!!.absolutePath}",
-                        ),
-                    )
-                }
-                add("-DCMAKE_BUILD_TYPE=Release")
-                if (crossing) add("-DCMAKE_TOOLCHAIN_FILE=${toolchain.absolutePath}")
-            },
-        )
-        cmakeExec(
-            javaHome,
-            listOf(cmakeBinary(), "--build", outputDir.absolutePath, "--config", "Release", "-j", "4"),
-        )
+        providers.exec {
+            commandLine(
+                buildList {
+                    addAll(listOf(cmakeBinary(), "-S", cmakeSource.absolutePath, "-B", outputDir.absolutePath))
+                    if (targetOs == "windows") {
+                        // The host may not have Visual Studio/nmake. Select the MinGW toolchain we
+                        // checked above and discard any generator cached by an earlier configure.
+                        addAll(
+                            listOf(
+                                "--fresh",
+                                "-G", "Ninja",
+                                "-DCMAKE_MAKE_PROGRAM=${ninja!!.absolutePath}",
+                                "-DCMAKE_CXX_COMPILER=${compiler!!.absolutePath}",
+                            ),
+                        )
+                    }
+                    add("-DCMAKE_BUILD_TYPE=Release")
+                    if (crossing) add("-DCMAKE_TOOLCHAIN_FILE=${toolchain.absolutePath}")
+                },
+            )
+            environment("JAVA_HOME", javaHome)
+        }.result.get().assertNormalExitValue()
+        providers.exec {
+            commandLine(cmakeBinary(), "--build", outputDir.absolutePath, "--config", "Release", "-j", "4")
+            environment("JAVA_HOME", javaHome)
+        }.result.get().assertNormalExitValue()
     }
 }
 
