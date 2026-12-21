@@ -66,10 +66,13 @@ jobs:
 
       - name: The analyser and models are in the jar
         run: |
-          jar=$(ls desktopApp/build/compose/binaries/main/app/AuraBeat/lib/app/desktopApp*.jar)
-          jar tf "$jar" | grep -q 'native/libaurabeat_analysis.so'
-          jar tf "$jar" | grep -q 'models/.*\.onnx'
-
+          image=desktopApp/build/compose/binaries/main/app
+          found=""
+          for j in $(find "$image" -name "desktopApp*.jar" 2>/dev/null); do
+            if jar tf "$j" 2>/dev/null | grep -q "native/libaurabeat_analysis.so"; then found="$j"; break; fi
+          done
+          [ -n "$found" ] || { echo "no application jar carrying native/libaurabeat_analysis.so under $image"; exit 1; }
+          jar tf "$found" | grep -q "models/.*\.onnx"
       - name: Build the AppImage
         run: |
           desktopApp/packaging/appimage.sh \
@@ -267,6 +270,21 @@ jobs:
 
       # The phone, TV and watch apps all sign with the one release key: the watch
       # app only pairs with a phone app signed by the same key.
+      - name: Check signing secrets are set
+        run: |
+          missing=""
+          [ -n "${{ secrets.KEYSTORE_BASE64 }}" ] || missing="$missing KEYSTORE_BASE64"
+          [ -n "${{ secrets.KEYSTORE_PASSWORD }}" ] || missing="$missing KEYSTORE_PASSWORD"
+          [ -n "${{ secrets.KEY_ALIAS }}" ] || missing="$missing KEY_ALIAS"
+          [ -n "${{ secrets.KEY_PASSWORD }}" ] || missing="$missing KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::The Android job needs these signing secrets:$missing"
+            echo 'Set them under Settings > Secrets and variables > Actions, then re-run the release.'
+            echo 'With KEYSTORE_BASE64 unset the keystore file is empty and keytool rejects it'
+            echo '("Tag number over 30 is not supported"), so the APKs cannot be signed.'
+            exit 1
+          fi
+
       - name: Signing keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > aurabeat-release.jks
