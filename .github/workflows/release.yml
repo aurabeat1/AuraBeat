@@ -240,7 +240,29 @@ jobs:
           name: macos-${{ matrix.arch }}-artifacts
           path: dist/*
 
+  android-signing-secrets:
+    name: Android signing secrets
+    runs-on: ubuntu-latest
+    outputs:
+      signing-configured: ${{ steps.check.outputs.signing-configured }}
+    steps:
+      - id: check
+        env:
+          B64: ${{ secrets.KEYSTORE_BASE64 }}
+          PW: ${{ secrets.KEYSTORE_PASSWORD }}
+          AL: ${{ secrets.KEY_ALIAS }}
+          KP: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$B64" ] && [ -n "$PW" ] && [ -n "$AL" ] && [ -n "$KP" ]; then
+            echo "signing-configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signing-configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Android signing secrets are not (fully) set, so the Android job is skipped and the rest of the release builds. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD under Settings > Secrets and variables > Actions, then re-run."
+          fi
+
   android:
+    needs: [android-signing-secrets]
+    if: ${{ needs.android-signing-secrets.outputs.signing-configured == 'true' }}
     name: Android · phone, TV, Wear OS
     runs-on: ubuntu-latest
     env:
