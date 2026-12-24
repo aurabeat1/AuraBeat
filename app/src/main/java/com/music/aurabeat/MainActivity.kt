@@ -184,6 +184,7 @@ import com.music.aurabeat.ui.screens.libraryLinks
 import com.music.aurabeat.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.aurabeat.ui.screens.ListenTogetherScreen
 import com.music.aurabeat.ui.screens.PartyServerEditor
+import com.music.aurabeat.ui.screens.AmdlPlayerScreen
 import com.music.aurabeat.ui.screens.SignatureApiEditor
 import com.music.aurabeat.ui.screens.SettingsScreen
 import com.music.aurabeat.ui.screens.SourceEditorAlert
@@ -665,6 +666,7 @@ private fun AurabeatApp(
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
     var showSpotifyCanvasAuth by remember { mutableStateOf(false) }
+    var showAmdlPlayer by remember { mutableStateOf(false) }
 
     // Hosted here rather than inside SourcesScreen so its frosted card has
     // something to blur: that screen is drawn inside the `hazeSource` subtree,
@@ -3133,6 +3135,7 @@ private fun AurabeatApp(
                                     onEditWebDav = { showWebDavEditor = true },
                                     onEditSmb = { showSmbEditor = true },
                                     onConfirmJioSaavn = { confirmJioSaavn = true },
+                                    onOpenAmdlPlayer = { showAmdlPlayer = true },
                                 )
                             } else if (pageRoute == AppRoute.WearOs) {
                                 WearOsScreen(contentPadding = listPadding)
@@ -5656,6 +5659,13 @@ private fun AurabeatApp(
                     )
                 }
             }
+        }
+
+        if (showAmdlPlayer) {
+            BackHandler { showAmdlPlayer = false }
+            AmdlPlayerScreen(
+                onClose = { showAmdlPlayer = false },
+            )
         }
 
         // Before the sign-in overlay, so signing in from here draws over it and

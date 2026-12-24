@@ -124,6 +124,8 @@ fun SourcesScreen(
     onEditSmb: () -> Unit,
     /** Opens the full-window warning before JioSaavn is opted into. */
     onConfirmJioSaavn: () -> Unit,
+    /** Opens the full-screen in-app AMDL Demo WebAssembly player. */
+    onOpenAmdlPlayer: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -393,6 +395,18 @@ fun SourcesScreen(
             },
             onDisconnect = { AppSettings.clearSmb() },
         )
+
+        SettingsGroup(
+            header = "AMDL Web Player",
+            footer = "Runs the AMDL Demo Go WebAssembly playback engine (${AmdlDefaults.DEMO_URL}) directly inside the app with the remote decryption backend (${AmdlDefaults.WRAPPER_URL}).",
+        ) {
+            SettingsRow(
+                icon = Icons.Rounded.PlayCircle,
+                title = "Open AMDL Demo Player",
+                subtitle = "${AmdlDefaults.DEMO_URL} · Wrapper: /wrapper",
+                onClick = onOpenAmdlPlayer,
+            )
+        }
 
         SettingsGroup(
             header = stringResource(R.string.source_matching),
