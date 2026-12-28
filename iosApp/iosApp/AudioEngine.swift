@@ -83,7 +83,7 @@ final class AVAudioEngineImpl: NSObject, AudioEngine {
     }
 
     private func observeDeck(_ deck: AVQueuePlayer) {
-        deck.automaticallyWaitsToMinimizeStalling = true
+        deck.automaticallyWaitsToMinimizeStalling = false
         deck.actionAtItemEnd = .advance
 
         let observer = deck.addPeriodicTimeObserver(

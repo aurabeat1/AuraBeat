@@ -641,8 +641,9 @@ compose.desktop {
             it.metadata.installationPath.asFile.absolutePath
         }.get()
         mainClass = composeMainClass
-        jvmArgs("-Xmx512m")
-        jvmArgs("-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=20000", "-XX:G1PeriodicGCSystemLoadThreshold=0")
+        jvmArgs("-Xmx1024m")
+        jvmArgs("-XX:+UseG1GC", "-XX:MaxGCPauseMillis=10")
+        jvmArgs("-Dskiko.vsync.enabled=true")
         jvmArgs("-Daurabeat.version=$appVersion")
         if (desktopModuleIndexUrl.isNotBlank()) {
             jvmArgs("-Daurabeat.module.index=$desktopModuleIndexUrl")

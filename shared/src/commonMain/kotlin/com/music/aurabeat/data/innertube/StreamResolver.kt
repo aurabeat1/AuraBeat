@@ -679,7 +679,7 @@ object StreamResolver {
     private const val AUTH_BOUNDARY_BYTES = 1024L * 1024
 
     /** How much of the answer must actually arrive, to catch a stalled body. */
-    private const val PROBE_READ_BYTES = 16L * 1024
+    private const val PROBE_READ_BYTES = 4L * 1024
 
     /**
      * A URL that [probe] cleared has been refused while actually playing.
@@ -817,7 +817,7 @@ object StreamResolver {
     private const val EXTRACTION_ATTEMPTS = 3
 
     /** Multiplied by the attempt number, so the wait grows if the first retry doesn't take. */
-    private const val EXTRACTION_RETRY_MS = 1000L
+    private const val EXTRACTION_RETRY_MS = 250L
 
     // ---- Cache --------------------------------------------------------------
 
@@ -848,10 +848,10 @@ object StreamResolver {
      */
     private val recent = ConcurrentMap<String, Resolved>()
 
-    private const val URL_TTL_MS = 20 * 60 * 1000L
+    private const val URL_TTL_MS = 60 * 60 * 1000L
 
-    /** Enough for the queue in hand; this is a latency cache, not a store. */
-    private const val MAX_REMEMBERED = 32
+    /** Enough for the queue in hand and fast back/forward skipping; this is a latency cache. */
+    private const val MAX_REMEMBERED = 128
 
     private fun remember(videoId: String, url: String) {
         if (recent.size >= MAX_REMEMBERED) {

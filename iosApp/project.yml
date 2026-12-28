@@ -2,7 +2,7 @@
 name: iosApp
 options:
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "17.4"
   # Google Cast has no Swift package: fetch the official, checksummed xcframework into Vendor/ (run from iosApp/).
   preGenCommand: sh scripts/fetch-cast-sdk.sh
 settings:
@@ -21,6 +21,9 @@ packages:
   # Vendor/README.md records where this copy came from and how to verify it.
   onnxruntime:
     path: Vendor/onnxruntime-swift-package-manager
+  AetherEngine:
+    url: https://github.com/superuser404notfound/AetherEngine
+    from: "7.87.0"
 targets:
   iosApp:
     type: application
@@ -36,6 +39,8 @@ targets:
     dependencies:
       - package: onnxruntime
         product: onnxruntime
+      - package: AetherEngine
+        product: AetherEngine
       - framework: Vendor/GoogleCast.xcframework
         embed: true
       - sdk: Photos.framework

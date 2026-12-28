@@ -813,12 +813,12 @@ internal object DesktopSourceRegistry {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** How long the live path waits on the sources before starting on whatever YouTube has. */
-    private const val SUBSTITUTE_TIMEOUT_MS = 20_000L
+    private const val SUBSTITUTE_TIMEOUT_MS = 8_000L
     /** How long a Direct Source Stream start waits for the sources before falling back to YouTube. */
-    private const val DIRECT_LOOKUP_TIMEOUT_MS = 15_000L
+    private const val DIRECT_LOOKUP_TIMEOUT_MS = 4_000L
     private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
     private const val DIRECT_MISSES_KEPT = 256
-    private const val ADDON_SEARCH_TIMEOUT_MS = 12_000L
+    private const val ADDON_SEARCH_TIMEOUT_MS = 5_000L
     private const val ADDON_SEARCH_LIMIT = 20
 
     /**

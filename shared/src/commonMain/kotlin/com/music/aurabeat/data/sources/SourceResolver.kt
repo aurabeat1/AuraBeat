@@ -1427,8 +1427,8 @@ object SourceResolver {
     /** A keyed addon's copy of a video may run this far from it and still be the same cut. */
     private const val KEYED_DRIFT_SEC = 5
 
-    /** How long a direct lookup waits on higher-ranked sources; inside the phone's 15s wait. */
-    private const val DIRECT_BUDGET_MS = 12_000L
+    /** How long a direct lookup waits on higher-ranked sources before falling back immediately. */
+    private const val DIRECT_BUDGET_MS = 4_000L
 
     /**
      * How close two runtimes have to be to be the same cut of a song.

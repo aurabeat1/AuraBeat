@@ -2463,7 +2463,7 @@ fun NowPlayingScreen(
                                             // Canvas stays sharp above the deck; the
                                             // lower glass needs stronger separation
                                             // from a moving video than static artwork.
-                                            blurRadius = 48.dp,
+                                            blurRadius = 28.dp,
                                             noiseFactor = 0f,
                                             fallbackTint = HazeTint(Color.Transparent),
                                         ),

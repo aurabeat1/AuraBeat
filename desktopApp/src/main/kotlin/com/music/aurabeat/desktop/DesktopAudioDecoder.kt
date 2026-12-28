@@ -153,7 +153,11 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
         av_dict_set(options, "reconnect_streamed", "1", 0)
         av_dict_set(options, "reconnect_on_network_error", "1", 0)
         av_dict_set(options, "reconnect_delay_max", "5", 0)
-        av_dict_set(options, "rw_timeout", "15000000", 0)
+        av_dict_set(options, "rw_timeout", "8000000", 0)
+        // Fast stream open: cut FFmpeg's default 5 MB / 5s probe so audio starts on the first chunks.
+        av_dict_set(options, "probesize", "262144", 0)
+        av_dict_set(options, "analyzeduration", "500000", 0)
+        av_dict_set(options, "fpsprobesize", "0", 0)
         // A manifest saved to disk (Tidal's DASH) may only fetch file/crypto/data by default; its
         // segments are https. `startsWith("/")` told a saved manifest's local path from an addon's
         // own network HLS/DASH url (which needs no widening) — true for every macOS/Linux path, but

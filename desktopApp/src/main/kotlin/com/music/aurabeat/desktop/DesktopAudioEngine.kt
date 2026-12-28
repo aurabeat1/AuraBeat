@@ -124,7 +124,7 @@ class DesktopPlaybackEngine(
     @Volatile private var paused = true
     // Volatile, every one of them: these are set from the UI thread when a setting changes and read
     // from the audio thread on the next block.
-    @Volatile private var audioQuality = "HIGH"
+    @Volatile private var audioQuality = "LOSSLESS"
     @Volatile private var crossfadeSeconds = 0
     @Volatile private var automixEnabled = false
     /**
@@ -139,6 +139,9 @@ class DesktopPlaybackEngine(
      */
     @Volatile private var automixPhraseBars = 0
     @Volatile private var nextSong: Song? = null
+
+    /** Pre-resolved next stream URL when crossfade/automix/skip-mix are off, for instant switching. */
+    @Volatile private var warmedStream: Pair<String, DesktopStream>? = null
 
     /** [nextSong]'s downloaded file, when it has one, for its analysis. */
     @Volatile private var nextLocalStream: DesktopStream? = null
@@ -283,7 +286,14 @@ class DesktopPlaybackEngine(
             // literally named "Justin%20Bieber%20-%20…" and it answered ENOENT for a file that was
             // sitting right there.
             val localUrl = DesktopDownloadManager.savedFile(song)?.toAbsolutePath()?.toString()
+            val warmed = if (localUrl == null && excludedSourceId == null) {
+                warmedStream?.takeIf { it.first == song.videoId }?.second
+                    ?.also { warmedStream = null }
+            } else {
+                null
+            }
             val resolved = localUrl?.let { Result.success(DesktopLiveResolution(DesktopStream(it))) }
+                ?: warmed?.let { Result.success(DesktopLiveResolution(it)) }
                 ?: DesktopMusicSources.resolveLive(song, audioQuality, excludedSourceId)
             resolved.fold(
                 onSuccess = { live ->
@@ -646,7 +656,23 @@ class DesktopPlaybackEngine(
         }
         nextResolveJob?.cancel()
         clearUpcoming()
-        if (song == null || transitionSecondsFor(song) == 0) return
+        if (song == null) return
+        if (transitionSecondsFor(song) == 0) {
+            // Even without crossfade/automix, pre-resolve the next track's stream URL in the
+            // background so clicking Next or advancing at track end starts without waiting.
+            if (warmedStream?.first == song.videoId) return
+            if (DesktopDownloadManager.savedFile(song) != null) return
+            nextSong = song
+            nextResolveJob = scope.launch {
+                DesktopMusicSources.resolveLive(song, audioQuality).getOrNull()?.let { live ->
+                    if (nextSong?.videoId == song.videoId) {
+                        warmedStream = song.videoId to live.stream
+                        live.pendingSubstitute?.cancel()
+                    }
+                }
+            }
+            return
+        }
         nextSong = song
         // A download plays from its file, here as in [loadInternal] — never from whichever source
         // would have answered for it.

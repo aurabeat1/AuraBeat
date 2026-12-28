@@ -9673,11 +9673,11 @@ class PlaybackService : MediaLibraryService() {
          */
         const val BACK_BUFFER_MS = 30 * 1000
 
-        /** Enough to cover the decoder's own latency, not seconds of dead air. */
-        const val START_PLAYBACK_MS = 500
+        /** Start audio immediately once a small slice is decoded instead of waiting on dead air. */
+        const val START_PLAYBACK_MS = 100
 
-        /** More room after a stall than at the start — see the load control. */
-        const val RESUME_PLAYBACK_MS = 2_000
+        /** Faster recovery after a stall or seek while keeping enough headroom to avoid loops. */
+        const val RESUME_PLAYBACK_MS = 750
 
         /**
          * Outer cap on stream resolution. Individual client calls and probes
@@ -9693,7 +9693,7 @@ class PlaybackService : MediaLibraryService() {
          * follows restarts the same slow walk from zero, so the listener
          * waits *longer* under a tighter cap than a looser one.
          */
-        const val RESOLVE_TIMEOUT_MS = 120_000L
+        const val RESOLVE_TIMEOUT_MS = 30_000L
 
         /**
          * Cap on offering a YouTube track to a higher-ranked source.

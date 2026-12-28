@@ -27,7 +27,8 @@ fun Modifier.optimizedHazeEffect(
     style: HazeStyle = HazeStyle.Unspecified,
     block: (HazeEffectScope.() -> Unit)? = null,
 ): Modifier = hazeEffect(state, style) {
-    inputScale = HazeInputScale.Fixed(0.33f)
+    inputScale = HazeInputScale.Fixed(0.25f)
+    noiseFactor = 0f
     block?.invoke(this)
 }
 

@@ -850,7 +850,7 @@ fun SignInBanner(onSignIn: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.matchParentSize(),
             continuous = true,
             driftMillis = 6_000,
-            blurRadius = 36.dp,
+            blurRadius = 20.dp,
             colorFadeMillis = MESH_CYCLE_MILLIS,
         )
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 18.dp)) {

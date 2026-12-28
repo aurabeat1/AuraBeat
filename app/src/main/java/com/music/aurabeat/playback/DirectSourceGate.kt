@@ -60,7 +60,7 @@ object DirectSourceGate {
      * Shorter than [WINDOW_MS] so a window-opened lookup leaves time for the
      * fallback to buffer before the blend. A limit on the wait, not the lookup.
      */
-    const val LOOKUP_TIMEOUT_MS = 15_000L
+    const val LOOKUP_TIMEOUT_MS = 4_000L
 
     /**
      * Whether Direct Source Stream is on *and* has a source to stream from.
@@ -218,6 +218,6 @@ object DirectSourceGate {
 
     private const val KEPT = 256
     private const val MISS_KEPT_MS = 30 * 60_000L
-    private const val LENGTH_TIMEOUT_MS = 5_000L
+    private const val LENGTH_TIMEOUT_MS = 2_000L
 }
 
