@@ -3,8 +3,6 @@ package com.music.aurabeat.ios
 import com.music.aurabeat.playback.AudioEffectsProcessor
 import com.music.aurabeat.playback.AudioEffectsSettings
 import com.music.aurabeat.playback.Karaoke
-import com.music.aurabeat.playback.AudioEffectsProcessor
-import com.music.aurabeat.playback.AudioEffectsSettings
 import com.music.aurabeat.playback.KaraokeProcessor
 import com.music.aurabeat.playback.ReverbProcessor
 import com.music.aurabeat.playback.VocalStems

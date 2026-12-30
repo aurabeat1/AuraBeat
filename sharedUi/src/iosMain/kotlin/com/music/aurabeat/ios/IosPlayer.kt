@@ -267,12 +267,12 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                     AppSettings.skipSilence,
                     inParty,
                 ),
-            ) {
+            ) { values ->
                 val dsp = AppSettings.reverbEnabled.value ||
                     AppSettings.audioEffects.value.isAnyEnabled ||
                     Karaoke.enabled.value ||
                     AppSettings.spatialAudio.value
-                val silence = AppSettings.skipSilence.value && !inParty.value
+                val silence = AppSettings.skipSilence.value && !(values[5] as Boolean)
                 dsp to silence
             }
                 .distinctUntilChanged().collect { (dsp, silence) -> engine.setEffects(dsp, silence) }
