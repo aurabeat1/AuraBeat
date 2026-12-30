@@ -675,6 +675,10 @@ class PlaybackService : MediaLibraryService() {
     private val reverbA = ReverbProcessor()
     private val reverbB = ReverbProcessor()
 
+    /** All 10 cross-platform audio effects (8D, Binaural, Dolby-style, Stereo, Bass, Exciter, Shimmer, Hall, Dynamic Surround, Doppler). */
+    private val audioEffectsA = AudioEffectsProcessor()
+    private val audioEffectsB = AudioEffectsProcessor()
+
     /** Karaoke, one per player: its transform is ~40 ms of per-sink history. */
     private val karaokeA = KaraokeProcessor(Karaoke::reportUnavailable, Karaoke::reportNeural)
     private val karaokeB = KaraokeProcessor(Karaoke::reportUnavailable, Karaoke::reportNeural)
@@ -1903,6 +1907,7 @@ class PlaybackService : MediaLibraryService() {
             loudnessA,
             reverbA,
             karaokeA,
+            audioEffectsA,
             ownsSession = true,
         )
         val sparePlayer = buildPlayer(
@@ -1912,6 +1917,7 @@ class PlaybackService : MediaLibraryService() {
             loudnessB,
             reverbB,
             karaokeB,
+            audioEffectsB,
             ownsSession = false,
         )
         player = exoPlayer
@@ -3459,9 +3465,10 @@ class PlaybackService : MediaLibraryService() {
         loudness: LoudnessProcessor,
         reverb: ReverbProcessor,
         karaoke: KaraokeProcessor,
+        audioEffects: AudioEffectsProcessor,
         ownsSession: Boolean,
     ): ExoPlayer = ExoPlayer.Builder(this)
-        .setRenderersFactory(silenceSkippingRenderers(spatial, equalizer, filter, loudness, reverb, karaoke))
+        .setRenderersFactory(silenceSkippingRenderers(spatial, equalizer, filter, loudness, reverb, karaoke, audioEffects))
         .setMediaSourceFactory(requireNotNull(mediaSourceFactory))
         .setLoadControl(farBufferingLoadControl())
         .setAudioAttributes(AUDIO_ATTRIBUTES, /* handleAudioFocus = */ ownsSession)
@@ -6805,6 +6812,7 @@ class PlaybackService : MediaLibraryService() {
         loudness: LoudnessProcessor,
         reverb: ReverbProcessor,
         karaoke: KaraokeProcessor,
+        audioEffects: AudioEffectsProcessor,
     ) = object : DefaultRenderersFactory(this) {
         init {
             // Do not force PCM_FLOAT onto an OEM speaker mixer merely because
@@ -6930,7 +6938,15 @@ class PlaybackService : MediaLibraryService() {
             // them for the same reason: it belongs to the listener and
             // the whole session, while the transition filter belongs to
             // one handoff and has to have the last word on it.
-            val dspChain = DspChain(spatial, equalizer, transition, loudness, reverb, karaoke)
+            val dspChain = DspChain(
+                spatial = spatial,
+                equalizer = equalizer,
+                audioEffects = audioEffects,
+                transition = transition,
+                loudness = loudness,
+                reverb = reverb,
+                karaoke = karaoke,
+            )
             val precision = PrecisionAudioSink(
                 delegate = defaultSink,
                 dspChain = dspChain,
@@ -7186,6 +7202,7 @@ class PlaybackService : MediaLibraryService() {
             loudnessA,
             reverbA,
             karaokeA,
+            audioEffectsA,
             ownsSession = true,
         )
         val newSpare = buildPlayer(
@@ -7195,6 +7212,7 @@ class PlaybackService : MediaLibraryService() {
             loudnessB,
             reverbB,
             karaokeB,
+            audioEffectsB,
             ownsSession = false,
         )
         player = newActive
@@ -7207,6 +7225,7 @@ class PlaybackService : MediaLibraryService() {
         newActive.shuffleModeEnabled = shuffleMode
         applyEqualizer()
         applyReverb()
+        applyAudioEffects()
         applySpatialAudioEnabled()
         if (items.isNotEmpty()) {
             newActive.setMediaItems(items, index.coerceIn(items.indices), position)
@@ -7396,13 +7415,19 @@ class PlaybackService : MediaLibraryService() {
                 .collect { applyReverb() }
         }
         scope.launch {
+            AppSettings.audioEffects.collect { applyAudioEffects() }
+        }
+        scope.launch {
             combine(
-                AppSettings.reverbEnabled,
-                AppSettings.equalizerEnabled,
-                Karaoke.enabled,
-                AppSettings.independentVolume,
-                AppSettings.appVolume,
-            ) { _, _, _, _, _ -> effectsNeedPcm() }
+                listOf(
+                    AppSettings.reverbEnabled,
+                    AppSettings.audioEffects,
+                    AppSettings.equalizerEnabled,
+                    Karaoke.enabled,
+                    AppSettings.independentVolume,
+                    AppSettings.appVolume,
+                ),
+            ) { effectsNeedPcm() }
                 .distinctUntilChanged()
                 .collect { decodeIfBitstream() }
         }
@@ -7497,9 +7522,16 @@ class PlaybackService : MediaLibraryService() {
         reverbB.setTarget(enabled, settings)
     }
 
+    private fun applyAudioEffects() {
+        val settings = AppSettings.audioEffects.value
+        audioEffectsA.setTarget(settings)
+        audioEffectsB.setTarget(settings)
+    }
+
     /** Read on the playback thread by [PrecisionAudioSink]: StateFlow values only. */
     private fun effectsNeedPcm(): Boolean =
-        AppSettings.reverbEnabled.value || AppSettings.equalizerEnabled.value || Karaoke.enabled.value ||
+        AppSettings.reverbEnabled.value || AppSettings.audioEffects.value.isAnyEnabled ||
+            AppSettings.equalizerEnabled.value || Karaoke.enabled.value ||
             // "In-app volume" below full: a bitstream's level can't be turned down, its decoded PCM can.
             AppSettings.appGain() < 1f
 
@@ -7529,6 +7561,8 @@ class PlaybackService : MediaLibraryService() {
         val enabled = AppSettings.spatialAudio.value && !activeTrackIsDolbyAtmos
         spatialAudioProcessorA.enabled = enabled
         spatialAudioProcessorB.enabled = enabled
+        audioEffectsA.setDolbyAtmosActive(activeTrackIsDolbyAtmos)
+        audioEffectsB.setDolbyAtmosActive(activeTrackIsDolbyAtmos)
     }
 
     /**

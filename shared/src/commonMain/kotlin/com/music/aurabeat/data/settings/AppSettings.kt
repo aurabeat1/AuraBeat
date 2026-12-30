@@ -1,6 +1,9 @@
 package com.music.aurabeat.data.settings
 
 import com.music.aurabeat.data.lyrics.LyricsSource
+import com.music.aurabeat.playback.AudioEffectId
+import com.music.aurabeat.playback.AudioEffectParams
+import com.music.aurabeat.playback.AudioEffectsSettings
 import com.music.aurabeat.playback.AutoMixArtworkPreferences
 import com.music.aurabeat.playback.EqLayout
 import com.music.aurabeat.playback.EqualizerPreset
@@ -402,6 +405,9 @@ object AppSettings {
 
     /** The reverb's room and level. */
     val reverb = MutableStateFlow(ReverbSettings.DEFAULT)
+
+    /** The 10 cross-platform audio effects (8D, Binaural, Dolby-style, Stereo, Bass, Exciter, Shimmer, Hall, Dynamic Surround, Doppler). */
+    val audioEffects = MutableStateFlow(AudioEffectsSettings.DEFAULT)
 
     val playbackSpeed = MutableStateFlow(1.0f)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
@@ -1027,6 +1033,7 @@ object AppSettings {
         equalizerPreset.value = EqualizerPreset.matching(equalizerBands.value)
         reverbEnabled.value = prefs.getBoolean(KEY_REVERB_ENABLED, false)
         reverb.value = ReverbSettings.decode(prefs.getString(KEY_REVERB, null))
+        audioEffects.value = AudioEffectsSettings.decode(prefs.getString(KEY_AUDIO_EFFECTS, null))
         playbackSpeed.value = prefs.getFloat(KEY_SPEED, 1.0f)
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
@@ -1343,6 +1350,16 @@ object AppSettings {
         val clamped = value.clamped()
         reverb.value = clamped
         prefs.edit().putString(KEY_REVERB, clamped.encode()).apply()
+    }
+
+    fun setAudioEffects(value: AudioEffectsSettings) {
+        val clamped = value.clamped()
+        audioEffects.value = clamped
+        prefs.edit().putString(KEY_AUDIO_EFFECTS, clamped.encode()).apply()
+    }
+
+    fun setAudioEffect(id: AudioEffectId, value: AudioEffectParams) {
+        setAudioEffects(audioEffects.value.withEffect(id, value))
     }
 
     fun setEqualizerMode(value: EqualizerMode) {
@@ -2346,6 +2363,7 @@ object AppSettings {
     private const val KEY_EQ_BANDS = "equalizer_bands"
     private const val KEY_REVERB_ENABLED = "reverb_enabled"
     private const val KEY_REVERB = "reverb"
+    private const val KEY_AUDIO_EFFECTS = "audio_effects"
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
     private const val KEY_AUTOPLAY = "autoplay"

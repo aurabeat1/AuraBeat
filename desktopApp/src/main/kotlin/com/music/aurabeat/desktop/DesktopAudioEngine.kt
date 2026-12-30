@@ -6,6 +6,8 @@ import com.music.aurabeat.data.settings.MixBlend
 import com.music.aurabeat.data.settings.SmartAnalysis
 import com.music.aurabeat.data.settings.TrackAnalysisState
 import com.music.aurabeat.data.settings.TransitionWindow
+import com.music.aurabeat.playback.AudioEffectsProcessor
+import com.music.aurabeat.playback.AudioEffectsSettings
 import com.music.aurabeat.playback.AutoMixVisualFeed
 import com.music.aurabeat.playback.EqCurve
 import com.music.aurabeat.playback.Karaoke
@@ -884,6 +886,7 @@ class DesktopPlaybackEngine(
      * changed speed doesn't stretch the room with it.
      */
     private val reverb = ReverbProcessor()
+    private val audioEffects = AudioEffectsProcessor()
 
     @Volatile
     private var karaokeEnabled = false
@@ -1037,6 +1040,8 @@ class DesktopPlaybackEngine(
                 skippedUs = skippedFrames.coerceAtLeast(0L) * 1_000_000.0 / rate * deck,
             )
         }
+        audioEffects.setDolbyAtmosActive(track.stream.isDolbyAtmos)
+        audioEffects.process(samples, count)
         reverb.process(samples, count)
         sink.write(samples, count)
         framesWritten += count / sink.format.channels.coerceAtLeast(1)
@@ -1607,6 +1612,7 @@ class DesktopPlaybackEngine(
         equalizer.configure(sink.format.channels, sink.format.sampleRate)
         equalizerIncoming.configure(sink.format.channels, sink.format.sampleRate)
         reverb.configure(sink.format.sampleRate, sink.format.channels)
+        audioEffects.configure(sink.format.sampleRate, sink.format.channels)
         silence = DesktopSilenceSkipper(sink.format.channels, sink.format.sampleRate)
             .apply { enabled = skipSilenceEnabled }
         outgoingFilter.configure(sink.format.channels, sink.format.sampleRate)
@@ -1644,6 +1650,7 @@ class DesktopPlaybackEngine(
         equalizer.configure(sink.format.channels, sink.format.sampleRate)
         equalizerIncoming.configure(sink.format.channels, sink.format.sampleRate)
         reverb.configure(sink.format.sampleRate, sink.format.channels)
+        audioEffects.configure(sink.format.sampleRate, sink.format.channels)
         silence = DesktopSilenceSkipper(sink.format.channels, sink.format.sampleRate)
             .apply { enabled = skipSilenceEnabled }
         outgoingFilter.configure(sink.format.channels, sink.format.sampleRate)
@@ -1697,6 +1704,7 @@ class DesktopPlaybackEngine(
         equalizer.reset()
         equalizerIncoming.reset()
         reverb.reset()
+        audioEffects.reset()
         silence?.reset()
         resetPlayhead(track, millis * 1_000)
         // Cleared by [play] once the first of the new position's audio is on its way out.
@@ -2084,6 +2092,11 @@ class DesktopPlaybackEngine(
         reverb.setTarget(enabled, settings)
     }
 
+    /** Aims all 10 cross-platform audio effects safely from any thread. */
+    fun setAudioEffects(settings: AudioEffectsSettings) {
+        audioEffects.setTarget(settings)
+    }
+
     /**
      * Karaoke on or off; glides like [setReverb], so it is safe mid-song from any thread. Also
      * called when the vocal model arrives, which is when the decks get their neural stems.
@@ -2167,7 +2180,8 @@ class DesktopPlaybackEngine(
             outputApi = sink.outputApi.takeIf { sink.isOpen },
             // Exclusive alone is not enough: anything that touches the samples on the way breaks it.
             bitPerfect = sink.isExclusive && volume == 1f && playbackSpeed == 1f && !equalizerEnabled &&
-                !reverb.isEnabled && !karaokeEnabled && !spatialEnabled && decoded?.sampleRate == out.sampleRate,
+                !reverb.isEnabled && !audioEffects.isEnabled && !karaokeEnabled && !spatialEnabled &&
+                decoded?.sampleRate == out.sampleRate,
             bufferBytes = sink.bufferBytes,
             equalizerEnabled = equalizerEnabled,
             reverbEnabled = reverb.isEnabled,

@@ -61,6 +61,7 @@ internal enum class DesktopSettingsPage {
     MAIN,
     EQUALIZER,
     REVERB,
+    AUDIO_EFFECTS,
     AUDIO_OUTPUT,
     LISTEN_TOGETHER,
     LYRICS_SOURCES,

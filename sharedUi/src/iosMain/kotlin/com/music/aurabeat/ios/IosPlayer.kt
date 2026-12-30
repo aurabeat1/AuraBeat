@@ -254,11 +254,26 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                 .collect { syncTransition() }
         }
         scope.launch { combine(AppSettings.reverbEnabled, AppSettings.reverb) { on, r -> on to r }.collect { (on, r) -> IosDsp.setReverb(on, r) } }
+        scope.launch { AppSettings.audioEffects.collect { IosDsp.setAudioEffects(it) } }
         scope.launch { combine(Karaoke.enabled, Karaoke.level) { on, l -> on to l }.collect { (on, l) -> IosDsp.setKaraoke(on, l) } }
         scope.launch { combine(Karaoke.enabled, Karaoke.warm) { on, warm -> on || warm }.distinctUntilChanged().collect { bindKaraoke() } }
         scope.launch {
-            combine(AppSettings.reverbEnabled, Karaoke.enabled, AppSettings.spatialAudio, AppSettings.skipSilence, inParty) { r, k, sp, s, party ->
-                (r || k || sp) to (s && !party)
+            combine(
+                listOf(
+                    AppSettings.reverbEnabled,
+                    AppSettings.audioEffects,
+                    Karaoke.enabled,
+                    AppSettings.spatialAudio,
+                    AppSettings.skipSilence,
+                    inParty,
+                ),
+            ) {
+                val dsp = AppSettings.reverbEnabled.value ||
+                    AppSettings.audioEffects.value.isAnyEnabled ||
+                    Karaoke.enabled.value ||
+                    AppSettings.spatialAudio.value
+                val silence = AppSettings.skipSilence.value && !inParty.value
+                dsp to silence
             }
                 .distinctUntilChanged().collect { (dsp, silence) -> engine.setEffects(dsp, silence) }
         }

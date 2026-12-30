@@ -1,4 +1,4 @@
-﻿# Baseline profile for the app's own code: ahead-of-time compilation for
+# Baseline profile for the app's own code: ahead-of-time compilation for
 # everything under our packages, the way the Compose and Media3 libraries
 # already ship theirs. Without it our code starts every install interpreted
 # and JIT-compiled piece by piece, which is the first-launch and first-scroll

@@ -1,6 +1,10 @@
 package com.music.aurabeat.ios
 
+import com.music.aurabeat.playback.AudioEffectsProcessor
+import com.music.aurabeat.playback.AudioEffectsSettings
 import com.music.aurabeat.playback.Karaoke
+import com.music.aurabeat.playback.AudioEffectsProcessor
+import com.music.aurabeat.playback.AudioEffectsSettings
 import com.music.aurabeat.playback.KaraokeProcessor
 import com.music.aurabeat.playback.ReverbProcessor
 import com.music.aurabeat.playback.VocalStems
@@ -81,6 +85,7 @@ class IosDeck internal constructor() {
         internal set
 
     internal val reverb = ReverbProcessor()
+    internal val effects = AudioEffectsProcessor()
     private val widener = StereoWidener()
     internal val karaoke = KaraokeProcessor(
         Karaoke::reportUnavailable,
@@ -118,7 +123,8 @@ class IosDeck internal constructor() {
 
     /** Whether the tap needs to call [processPost]: reverb (or its tail), or this deck is in a blend. */
     fun wantsPost(): Boolean =
-        reverb.isEnabled || reverb.isActive || IosTransition.live != null || side != IosTransition.NONE ||
+        reverb.isEnabled || reverb.isActive || effects.isEnabled || effects.isActive ||
+            IosTransition.live != null || side != IosTransition.NONE ||
             filter.isFiltering || filter.isEchoing
 
     /** Not realtime. A tap prepares when its pipeline is built; only a format change reconfigures. */
@@ -127,6 +133,7 @@ class IosDeck internal constructor() {
             rate = sampleRate; channels = channelCount
             karaoke.configure(sampleRate, channelCount)
             widener.configure(sampleRate, channelCount)
+            effects.configure(sampleRate, channelCount)
             reverb.configure(sampleRate, channelCount)
             // The echo's ring is sized here so setting an echo on the audio thread allocates nothing.
             filter.configure(sampleRate, channelCount, preallocateEcho = true)
@@ -140,7 +147,7 @@ class IosDeck internal constructor() {
     private fun applyReset() {
         if (!resetPending) return
         resetPending = false
-        karaoke.reset(); widener.reset(); reverb.reset(); filter.flush()
+        karaoke.reset(); widener.reset(); effects.reset(); reverb.reset(); filter.flush()
         frameAt = Long.MIN_VALUE
         lastEnd = Double.NaN
     }
@@ -178,6 +185,7 @@ class IosDeck internal constructor() {
         if (n == 0 || n > s.size) return
         applyReset()
         for (i in 0 until n) s[i] = data[i]
+        if (effects.isEnabled || effects.isActive) effects.process(s, n)
         if (reverb.isEnabled || reverb.isActive) reverb.process(s, n)
         transition(s, frames, mediaSec, hostSec)
         for (i in 0 until n) data[i] = s[i]
@@ -271,6 +279,7 @@ object IosDsp {
         private set
     private var reverbEnabled = false
     private var reverbSettings = ReverbSettings.DEFAULT
+    private var audioEffectsSettings = AudioEffectsSettings.DEFAULT
     private var karaokeEnabled = false
     private var karaokeLevel = 0f
 
@@ -282,6 +291,11 @@ object IosDsp {
     internal fun setReverb(enabled: Boolean, settings: ReverbSettings) {
         reverbEnabled = enabled; reverbSettings = settings
         decks.forEach { it.reverb.setTarget(enabled, settings) }
+    }
+
+    internal fun setAudioEffects(settings: AudioEffectsSettings) {
+        audioEffectsSettings = settings
+        decks.forEach { it.effects.setTarget(settings) }
     }
 
     internal fun setSpatial(enabled: Boolean) { spatial = enabled }
@@ -312,6 +326,7 @@ object IosDsp {
         deck.key = key
         deck.reset()
         deck.reverb.setTarget(reverbEnabled, reverbSettings)
+        deck.effects.setTarget(audioEffectsSettings)
         deck.karaoke.setEnabled(karaokeEnabled)
         deck.karaoke.setLevel(karaokeLevel)
         deck.karaoke.bind(if (key == currentKey) stems else null)

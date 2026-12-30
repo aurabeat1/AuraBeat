@@ -2071,6 +2071,10 @@ fun AurabeatDesktopApp() {
     LaunchedEffect(reverbEnabled, reverbSettings) {
         playbackEngine.setReverb(reverbEnabled, reverbSettings)
     }
+    val audioEffectsSettings by DesktopAudioEffectsSettings.settings.collectAsState()
+    LaunchedEffect(audioEffectsSettings) {
+        playbackEngine.setAudioEffects(audioEffectsSettings)
+    }
     val karaokeEnabled by com.music.aurabeat.playback.Karaoke.enabled.collectAsState()
     val karaokeWarm by com.music.aurabeat.playback.Karaoke.warm.collectAsState()
     LaunchedEffect(karaokeEnabled, karaokeWarm) { playbackEngine.setKaraoke(karaokeEnabled) }
@@ -4728,6 +4732,7 @@ fun AurabeatDesktopApp() {
                                     onOpenTranslationLanguage = { overlays.settingsPage = DesktopSettingsPage.TRANSLATION_LANGUAGE },
                                     onOpenEqualizer = { overlays.settingsPage = DesktopSettingsPage.EQUALIZER },
                                     onOpenReverb = { overlays.settingsPage = DesktopSettingsPage.REVERB },
+                                    onOpenAudioEffects = { overlays.settingsPage = DesktopSettingsPage.AUDIO_EFFECTS },
                                     onOpenAudioOutput = { overlays.settingsPage = DesktopSettingsPage.AUDIO_OUTPUT },
                                     onOpenListenTogether = { overlays.settingsPage = DesktopSettingsPage.LISTEN_TOGETHER },
                                     onShowNerdStatsChange = {
@@ -4862,6 +4867,7 @@ fun AurabeatDesktopApp() {
                                 )
                                 DesktopSettingsPage.EQUALIZER -> DesktopEqualizerDialog(onDismiss = ::goBack)
                                 DesktopSettingsPage.REVERB -> DesktopReverbDialog(onDismiss = ::goBack)
+                                DesktopSettingsPage.AUDIO_EFFECTS -> DesktopAudioEffectsDialog(onDismiss = ::goBack)
                                 DesktopSettingsPage.AUDIO_OUTPUT -> DesktopAudioOutputDialog(onDismiss = ::goBack)
                                 DesktopSettingsPage.LISTEN_TOGETHER -> DesktopListenTogetherDialog(
                                     autoplayEnabled = autoplay,
@@ -7053,6 +7059,7 @@ private fun DesktopSettingsScreen(
     onOpenTranslationLanguage: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenReverb: () -> Unit,
+    onOpenAudioEffects: () -> Unit,
     /** Opens the output-device picker. */
     onOpenAudioOutput: () -> Unit,
     /** Opens the listening-together party. */
@@ -7367,6 +7374,16 @@ private fun DesktopSettingsScreen(
                             DesktopStrings["d_off", "Off"]
                         },
                         onClick = onOpenReverb,
+                    )
+                    val fxSettings by DesktopAudioEffectsSettings.settings.collectAsState()
+                    SettingsNavigationRow(
+                        title = DesktopStrings["audio_effects", "Audio effects"],
+                        subtitle = if (fxSettings.isAnyEnabled) {
+                            "${fxSettings.activeCount} of 10 active"
+                        } else {
+                            DesktopStrings["d_off", "Off"]
+                        },
+                        onClick = onOpenAudioEffects,
                     )
                 }
             }

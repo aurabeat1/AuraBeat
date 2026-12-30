@@ -2,6 +2,7 @@ package com.music.aurabeat.playback.audio
 
 import android.util.Log
 import com.music.aurabeat.BuildConfig
+import com.music.aurabeat.playback.AudioEffectsProcessor
 import com.music.aurabeat.playback.EqualizerProcessor
 import com.music.aurabeat.playback.KaraokeProcessor
 import com.music.aurabeat.playback.LoudnessProcessor
@@ -49,6 +50,7 @@ class DspChain(
     val loudness: LoudnessProcessor = LoudnessProcessor(),
     val reverb: ReverbProcessor = ReverbProcessor(),
     val karaoke: KaraokeProcessor = KaraokeProcessor(),
+    val audioEffects: AudioEffectsProcessor = AudioEffectsProcessor(),
 ) : FloatAudioProcessor {
 
     /**
@@ -65,6 +67,7 @@ class DspChain(
         karaoke.configure(sampleRate, channelCount)
         spatial.configure(sampleRate, channelCount)
         equalizer.configure(sampleRate, channelCount)
+        audioEffects.configure(sampleRate, channelCount)
         reverb.configure(sampleRate, channelCount)
         transition.configure(sampleRate, channelCount)
         loudness.configure(sampleRate, channelCount)
@@ -104,6 +107,7 @@ class DspChain(
         karaoke.process(block.samples, block.sampleCount, blockMediaTimeUs)
         spatial.process(block)
         equalizer.process(block)
+        audioEffects.process(block.samples, block.sampleCount)
         reverb.process(block.samples, block.sampleCount)
         transition.process(block)
         // The equaliser leaves its overs in place for the stages after it to
@@ -117,6 +121,7 @@ class DspChain(
         karaoke.reset()
         spatial.flush()
         equalizer.flush()
+        audioEffects.reset()
         reverb.reset()
         transition.flush()
         loudness.flush()
@@ -127,6 +132,7 @@ class DspChain(
         karaoke.reset()
         spatial.reset()
         equalizer.reset()
+        audioEffects.reset()
         reverb.reset()
         transition.reset()
         loudness.reset()

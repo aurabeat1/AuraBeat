@@ -139,6 +139,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.music.aurabeat.ui.components.AudioEffectsControls
 import com.music.aurabeat.ui.components.isGlassSupported
 import com.music.aurabeat.ui.components.MessageState
 import com.music.aurabeat.ui.components.ReverbControls
@@ -213,6 +214,7 @@ fun SettingsScreen(
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
     val reverbEnabled by AppSettings.reverbEnabled.collectAsStateWithLifecycle()
     val reverb by AppSettings.reverb.collectAsStateWithLifecycle()
+    val audioEffects by AppSettings.audioEffects.collectAsStateWithLifecycle()
     val nerdStats by AppSettings.showNerdStats.collectAsStateWithLifecycle()
     val bestPart by AppSettings.showBestPart.collectAsStateWithLifecycle()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -895,6 +897,41 @@ fun SettingsScreen(
                         ReverbControls(
                             settings = reverb,
                             onChange = AppSettings::setReverb,
+                            modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                        )
+                    }
+                }
+            }
+            var effectsExpanded by remember { mutableStateOf(false) }
+            row(
+                "Audio effects",
+                "8d",
+                "binaural",
+                "dolby",
+                "stereo",
+                "bass",
+                "exciter",
+                "shimmer",
+                "hall",
+                "surround",
+                "doppler",
+            ) {
+                BypassedByBitPerfect(bitPerfectReady) {
+                    SettingsRow(
+                        icon = Icons.Rounded.SurroundSound,
+                        title = "Audio effects",
+                        subtitle = if (audioEffects.isAnyEnabled) {
+                            "${audioEffects.activeCount} of 10 active"
+                        } else {
+                            "8D, 3D Binaural, Dolby-style, Bass, Shimmer, Doppler"
+                        },
+                        onClick = { effectsExpanded = !effectsExpanded },
+                    )
+                    AnimatedVisibility(visible = effectsExpanded) {
+                        AudioEffectsControls(
+                            settings = audioEffects,
+                            onChange = AppSettings::setAudioEffects,
+                            dolbyAtmosActive = playingDolbyAtmos,
                             modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                         )
                     }
