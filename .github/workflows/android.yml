@@ -30,13 +30,31 @@ jobs:
         echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
         echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
         echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > aurabeat-release.jks
-        {
-          echo "storeFile=aurabeat-release.jks"
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}"
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
-        } > keystore.properties
+        if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > aurabeat-release.jks
+          {
+            echo "storeFile=aurabeat-release.jks"
+            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+          } > keystore.properties
+        else
+          echo "No KEYSTORE_BASE64 secret set — generating a fresh CI signing keystore for installable APKs."
+          keytool -genkeypair -v \
+            -keystore aurabeat-release.jks \
+            -storetype PKCS12 \
+            -alias aurabeat-ci \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass aurabeat-ci-pass \
+            -keypass aurabeat-ci-pass \
+            -dname "CN=AuraBeat CI, OU=App, O=AuraBeat, L=NA, ST=NA, C=US"
+          {
+            echo "storeFile=aurabeat-release.jks"
+            echo "storePassword=aurabeat-ci-pass"
+            echo "keyAlias=aurabeat-ci"
+            echo "keyPassword=aurabeat-ci-pass"
+          } > keystore.properties
+        fi
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
