@@ -735,9 +735,14 @@ internal object DesktopSourceRegistry {
             }
             return null
         }
-        val wantsLossless = ceiling(quality).allowsLossless
+        val activeCeiling = ceiling(quality)
+        val wantsLossless = activeCeiling.allowsLossless
+        val wantsAtmos = DesktopCodecs.supportsDolbyAtmos && (
+            activeCeiling == DesktopAudioQuality.DOLBY_ATMOS ||
+                (activeCeiling != DesktopAudioQuality.HI_RES_LOSSLESS && DesktopAddonSettings.dolbyAtmosEnabled)
+            )
         var settleFor: DesktopStream? = null
-        for (match in preferred(matches, song, wantsLossless).take(STREAM_ATTEMPTS)) {
+        for (match in preferred(matches, song, wantsLossless, wantsAtmos).take(STREAM_ATTEMPTS)) {
             val stream = source.resolve(match, quality)
                 .onFailure { if (it !is kotlinx.coroutines.CancellationException) noteSourceFailure() }
                 .getOrNull() ?: continue
@@ -764,12 +769,27 @@ internal object DesktopSourceRegistry {
     }
 
     /** The matching rows in the order they are worth opening. */
-    internal fun preferred(matches: List<Song>, target: Song, wantsLossless: Boolean): List<Song> {
+    internal fun preferred(
+        matches: List<Song>,
+        target: Song,
+        wantsLossless: Boolean,
+        wantsAtmos: Boolean = false,
+    ): List<Song> {
         val sameLength = matches.filter { DesktopTrackMatcher.withinSeconds(it, target, SAME_RECORDING_SEC) }
         val eligible = sameLength.ifEmpty { matches }
+        if (wantsAtmos) {
+            val immersiveFirst = eligible.sortedByDescending { it.sourceQuality == DesktopModuleSource.DOLBY }
+            if (immersiveFirst.firstOrNull()?.sourceQuality == DesktopModuleSource.DOLBY) return immersiveFirst
+        }
         if (!wantsLossless) return eligible
         // Stable, so the confidence order the matcher produced survives inside each tier.
-        return eligible.sortedByDescending { it.sourceQuality == DesktopModuleSource.LOSSLESS }
+        return eligible.sortedByDescending {
+            when {
+                it.sourceQuality == DesktopModuleSource.LOSSLESS && it.sourceHiRes -> 2
+                it.sourceQuality == DesktopModuleSource.LOSSLESS -> 1
+                else -> 0
+            }
+        }
     }
 
     /** Which of two renditions of the same recording is the better one. */
@@ -777,8 +797,9 @@ internal object DesktopSourceRegistry {
         val held = current ?: return candidate
         val a = candidate.format
         val b = held.format
-        if (a.isLossless != b.isLossless) return if (a.isLossless) candidate else held
+        // Prefer Dolby Atmos ahead of stereo FLAC when an Atmos stream survived [playableHere].
         if (a.isDolbyAtmos != b.isDolbyAtmos) return if (a.isDolbyAtmos) candidate else held
+        if (a.isLossless != b.isLossless) return if (a.isLossless) candidate else held
         return if ((a.kbps ?: 0) > (b.kbps ?: 0)) candidate else held
     }
 

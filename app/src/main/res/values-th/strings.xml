@@ -262,6 +262,7 @@
     <string name="high">สูง</string>
     <string name="standard">มาตรฐาน</string>
     <string name="lossless">ไม่สูญเสียคุณภาพ</string>
+    <string name="hi_res_lossless">Hi-Res ไม่สูญเสียคุณภาพ</string>
     <string name="system">ระบบ</string>
     <string name="light">สว่าง</string>
     <string name="dark">มืด</string>

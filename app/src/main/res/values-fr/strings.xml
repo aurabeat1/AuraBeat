@@ -244,6 +244,7 @@
     <string name="high">Élevée</string>
     <string name="standard">Standard</string>
     <string name="lossless">Sans perte</string>
+    <string name="hi_res_lossless">Sans perte haute résolution</string>
     <string name="system">Système</string>
     <string name="light">Clair</string>
     <string name="dark">Sombre</string>

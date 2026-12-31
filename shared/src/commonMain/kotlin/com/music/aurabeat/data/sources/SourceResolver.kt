@@ -1257,8 +1257,14 @@ object SourceResolver {
         }
         if (!wantsLossless) return eligible
         // Stable, so the confidence order [TrackMatcher.ranked] produced
-        // survives inside each tier.
-        return eligible.sortedByDescending { it.sourceQuality == SourceTiers.LOSSLESS }
+        // survives inside each tier. Prefer 24-bit/Hi-Res ahead of 16-bit lossless when available.
+        return eligible.sortedByDescending {
+            when {
+                it.sourceQuality == SourceTiers.LOSSLESS && it.sourceHiRes -> 2
+                it.sourceQuality == SourceTiers.LOSSLESS -> 1
+                else -> 0
+            }
+        }
     }
 
     /**
@@ -1267,8 +1273,14 @@ object SourceResolver {
      * addon path sends its `?atmos=` hint on, asked in the one place that
      * chooses between rows.
      */
-    private fun atmosWanted(): Boolean =
-        SourceRegistry.host.playsDolbyAtmos && AppSettings.dolbyAtmos.value
+    private fun atmosWanted(): Boolean {
+        if (!SourceRegistry.host.playsDolbyAtmos) return false
+        return when (AppSettings.effectiveAudioQuality) {
+            AudioQuality.DOLBY_ATMOS -> true
+            AudioQuality.HI_RES_LOSSLESS -> false
+            else -> AppSettings.dolbyAtmos.value
+        }
+    }
 
     private suspend fun streamBest(
         source: MusicSource,

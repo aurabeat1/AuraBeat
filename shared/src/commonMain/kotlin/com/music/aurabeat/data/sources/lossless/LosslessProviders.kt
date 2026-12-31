@@ -143,7 +143,10 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                     .getOrNull()
                 if (atmos != null && atmos.format.isDolbyAtmos) return atmos
                 if (atmos != null) {
-                    TrackLog.d(TAG, "Tidal: DOLBY_ATMOS returned ${atmos.format.summary} for $trackId; falling back to HI_RES")
+                    TrackLog.w(
+                        TAG,
+                        "Tidal: DOLBY_ATMOS for $trackId returned ${atmos.format.summary} (not Atmos — broker may not serve Atmos for this track ID); falling back to HI_RES",
+                    )
                 }
             }
             val quality = when (request) {
@@ -175,6 +178,13 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             val manifest = Base64.decode(data.str("manifest").ifBlank { return null }).decodeToString()
             val audioMode = data.str("audioMode").uppercase()
             val isAtmosHint = audioMode == "DOLBY_ATMOS"
+            if (quality == "DOLBY_ATMOS") {
+                TrackLog.d(
+                    TAG,
+                    "Tidal: /dl/tid DOLBY_ATMOS track=$trackId audioMode='${audioMode.ifBlank { "?" }}' " +
+                        "mime='${data.str("manifestMimeType")}'",
+                )
+            }
             val baseFormat = StreamFormat(
                 codec = if (isAtmosHint) "eac3-joc" else "flac",
                 sampleRateHz = data["sampleRate"]?.jsonPrimitive?.intOrNull,
@@ -332,7 +342,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
         private const val SLOW_BROKER_MS = 3_000L
         private val DOLBY_CODECS = setOf("eac3-joc", "ec3-joc", "dolby-atmos", "ac4")
         private val AC4_PATTERN = Regex("""\bac[-_]?4\b""", RegexOption.IGNORE_CASE)
-        private val EAC3_PATTERN = Regex("""\be[-_]?ac[-_]?3\b|\bec[-_]?3\b|eac3[_-]?joc""", RegexOption.IGNORE_CASE)
+        private val EAC3_PATTERN = Regex("""\be[-_]?ac[-_]?3\b|\bec[-_+]?3\b|eac3[_-]?joc""", RegexOption.IGNORE_CASE)
 
         internal fun detectDolbyCodec(text: String): String? = when {
             AC4_PATTERN.containsMatchIn(text) -> "ac4"

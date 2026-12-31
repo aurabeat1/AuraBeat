@@ -101,7 +101,7 @@ internal enum class DesktopAudioQuality(
     HIGH(Int.MAX_VALUE, "High", "JioSaavn up to 320kbps, YouTube fallback"),
     LOSSLESS(Int.MAX_VALUE, "Lossless", "Your addons + JioSaavn, bit-exact where available"),
     HI_RES_LOSSLESS(Int.MAX_VALUE, "Hi-Res Lossless", "Up to 24-bit / 192 kHz FLAC from Tidal, Qobuz & addons"),
-    DOLBY_ATMOS(Int.MAX_VALUE, "Dolby Atmos", "Prefer Dolby Atmos (E-AC-3) from Tidal & addons, 24-bit/192 kHz fallback"),
+    DOLBY_ATMOS(Int.MAX_VALUE, "Dolby Atmos", "Prefer Dolby Atmos (E-AC-3) from Tidal & addons; Qobuz has no Atmos (24-bit/192 kHz fallback)"),
     ;
 
     val label: String

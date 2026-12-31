@@ -238,6 +238,7 @@
     <string name="high">Tinggi</string>
     <string name="standard">Standar</string>
     <string name="lossless">Lossless</string>
+    <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="system">Sistem</string>
     <string name="light">Terang</string>
     <string name="dark">Gelap</string>

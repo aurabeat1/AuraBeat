@@ -238,6 +238,7 @@
     <string name="high">高</string>
     <string name="standard">標準</string>
     <string name="lossless">ロスレス</string>
+    <string name="hi_res_lossless">ハイレゾロスレス</string>
     <string name="system">システム</string>
     <string name="light">ライト</string>
     <string name="dark">ダーク</string>
