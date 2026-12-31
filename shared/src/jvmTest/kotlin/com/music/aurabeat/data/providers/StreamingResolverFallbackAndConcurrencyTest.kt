@@ -100,32 +100,34 @@ class StreamingResolverFallbackAndConcurrencyTest {
     }
 
     @Test
-    fun fallbackSkipsUnauthorizedPrimaryAndRefusesWrongRecording() = runBlocking {
-        val mgr = ProviderManager()
-        val wrongRemix = targetTrack.copy(
-            internalId = "p2:bad",
-            providerId = "p2",
-            providerTrackId = "bad",
-            title = "Evergreen (Remix)",
-            isrc = null,
-        )
-        mgr.registerProvider(
-            FakeProvider("p1", requiresAuth = true, authed = false, tracks = listOf(targetTrack)) { _, _ ->
-                ProviderResult.Failure(ProviderError.Unauthorized("p1", "Not logged in"))
-            },
-            priority = 1,
-        )
-        mgr.registerProvider(
-            FakeProvider("p2", tracks = listOf(wrongRemix)) { id, _ ->
-                ProviderResult.Success(PlaybackSource("p2", id, "https://cdn/remix.flac", codec = "flac"))
-            },
-            priority = 2,
-        )
-        mgr.initializeAllProviders()
-        val resolver = StreamingResolver(mgr)
-        val res = resolver.resolve(targetTrack)
-        assertTrue(res.isFailure, "Must refuse wrong recording during fallback")
-        assertIs<ProviderError.IdentityMismatch>(res.errorOrNull())
+    fun fallbackSkipsUnauthorizedPrimaryAndRefusesWrongRecording() {
+        runBlocking {
+            val mgr = ProviderManager()
+            val wrongRemix = targetTrack.copy(
+                internalId = "p2:bad",
+                providerId = "p2",
+                providerTrackId = "bad",
+                title = "Evergreen (Remix)",
+                isrc = null,
+            )
+            mgr.registerProvider(
+                FakeProvider("p1", requiresAuth = true, authed = false, tracks = listOf(targetTrack)) { _, _ ->
+                    ProviderResult.Failure(ProviderError.Unauthorized("p1", "Not logged in"))
+                },
+                priority = 1,
+            )
+            mgr.registerProvider(
+                FakeProvider("p2", tracks = listOf(wrongRemix)) { id, _ ->
+                    ProviderResult.Success(PlaybackSource("p2", id, "https://cdn/remix.flac", codec = "flac"))
+                },
+                priority = 2,
+            )
+            mgr.initializeAllProviders()
+            val resolver = StreamingResolver(mgr)
+            val res = resolver.resolve(targetTrack)
+            assertTrue(res.isFailure, "Must refuse wrong recording during fallback")
+            assertIs<ProviderError.IdentityMismatch>(res.errorOrNull())
+        }
     }
 
     @Test

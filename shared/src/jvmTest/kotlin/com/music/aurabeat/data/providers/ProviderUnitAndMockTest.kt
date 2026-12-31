@@ -335,7 +335,7 @@ class ProviderUnitAndMockTest {
         assertIs<ProviderError.NotSupported>(spotify.getStream("abc").errorOrNull())
 
         // Korean HTML parsers
-        val bugsHtml = """<table class="trackList"><tbody><tr trackid="555"><p class="title"><a href="/track/555">Dynamite</a></p><p class="artist"><a href="/artist/1">BTS</a></p><a class="album">BE</a><a class="thumbnail"><img src="https://image.bugsm.co.kr/album/images/50/1.jpg"></a></tr></tbody></table>"""
+        val bugsHtml = """<table class="trackList"><tbody><tr trackid="555"><td><p class="title"><a href="/track/555">Dynamite</a></p></td><td><p class="artist"><a href="/artist/1">BTS</a></p></td><td><a class="album">BE</a></td><td><a class="thumbnail"><img src="https://image.bugsm.co.kr/album/images/50/1.jpg"></a></td></tr></tbody></table>"""
         val bugsTracks = BugsMusicProviderAdapter.parseSearchHtml(bugsHtml, 10)
         assertEquals(1, bugsTracks.size)
         assertEquals("Dynamite", bugsTracks.first().title)
@@ -348,7 +348,7 @@ class ProviderUnitAndMockTest {
         assertEquals("Butter", melonTracks.first().title)
         assertIs<ProviderError.NotSupported>(MelonMusicProviderAdapter().getStream("777").errorOrNull())
 
-        val genieHtml = """<table class="list-wrap"><tbody><tr class="list" songid="888"><a class="title">Spring Day</a><a class="artist">BTS</a><a class="albumtitle">YNWA</a><a class="cover"><img src="//image.genie.co.kr/cover.jpg"></a></tr></tbody></table>"""
+        val genieHtml = """<table class="list-wrap"><tbody><tr class="list" songid="888"><td><a class="title">Spring Day</a></td><td><a class="artist">BTS</a></td><td><a class="albumtitle">YNWA</a></td><td><a class="cover"><img src="//image.genie.co.kr/cover.jpg"></a></td></tr></tbody></table>"""
         val genieTracks = GenieMusicProviderAdapter.parseSearchHtml(genieHtml, 10)
         assertEquals(1, genieTracks.size)
         assertEquals("Spring Day", genieTracks.first().title)
