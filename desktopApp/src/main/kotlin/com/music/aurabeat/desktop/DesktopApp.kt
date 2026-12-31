@@ -4848,10 +4848,12 @@ fun AurabeatDesktopApp() {
                                     onTestSource = { candidate ->
                                         sourceStatus = sourceStatus + (candidate.id to "Checking source…")
                                         scope.launch {
-                                            val health = if (candidate.kind == DesktopSourceKind.ADDON) {
-                                                DesktopAddonSource.health(candidate)
-                                            } else {
-                                                DesktopModuleSource.health(candidate)
+                                            val health = when {
+                                                DesktopUnifiedProviders.isUnifiedConfig(candidate) ->
+                                                    DesktopUnifiedProviders.health(candidate)
+                                                candidate.kind == DesktopSourceKind.ADDON ->
+                                                    DesktopAddonSource.health(candidate)
+                                                else -> DesktopModuleSource.health(candidate)
                                             }
                                             health.fold(
                                                 onSuccess = { sourceStatus = sourceStatus + (candidate.id to it) },
@@ -7971,8 +7973,10 @@ private fun DesktopSettingsScreen(
                             } else {
                                 sourceStatus[config.id]
                             },
-                            skippedByQuality = config.enabled && !audioQuality.permits(config.kind),
+                            skippedByQuality = config.enabled && !DesktopSourceRegistry.permits(audioQuality, config),
                             onEdit = when {
+                                DesktopUnifiedProviders.needsUserServerConfig(config) -> ({ editingSource = config })
+                                DesktopUnifiedProviders.isUnifiedConfig(config) -> ({ onTestSource(config) })
                                 config.kind.needsServer && config.id != NIGHTLY_SOURCE_ID -> ({ editingSource = config })
                                 else -> null
                             },
@@ -8212,6 +8216,7 @@ private fun DesktopSourceSettingsRow(
                     // worth saying, or the row reads as enabled and silently unused.
                     skippedByQuality -> "Skipped at this audio quality"
                     status != null -> status
+                    DesktopUnifiedProviders.isUnifiedConfig(config) -> DesktopUnifiedProviders.subtitleFor(config)
                     !config.isComplete -> "Setup required"
                     config.kind.needsServer -> "Checking…"
                     else -> config.kind.detail

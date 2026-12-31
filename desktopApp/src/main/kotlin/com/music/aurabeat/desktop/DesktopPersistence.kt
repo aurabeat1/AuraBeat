@@ -145,6 +145,10 @@ class DesktopPersistence {
             // Off until the listener turns them on and passes the broker's check.
             if (none { it.kind == DesktopSourceKind.QOBUZ }) add(DesktopSourceConfig("qobuz", DesktopSourceKind.QOBUZ, enabled = false))
             if (none { it.kind == DesktopSourceKind.TIDAL }) add(DesktopSourceConfig("tidal", DesktopSourceKind.TIDAL, enabled = false))
+            // Seed unified Mornye-bundle provider adapters once (SoundCloud on by default).
+            DesktopUnifiedProviders.defaultConfigs().forEach { seed ->
+                if (none { it.id == seed.id }) add(seed)
+            }
         }
 
         val defaultAddonCanonical = DesktopAddonClient.normalizeBase(DEFAULT_ADDON_URL)
