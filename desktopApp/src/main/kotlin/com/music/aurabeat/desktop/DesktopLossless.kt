@@ -1,6 +1,8 @@
 package com.music.aurabeat.desktop
 
 import com.music.aurabeat.data.model.Song
+import com.music.aurabeat.data.sources.SourceTiers
+import com.music.aurabeat.data.sources.StreamRequest
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
 import com.music.aurabeat.data.sources.lossless.LosslessStore
 import com.music.aurabeat.data.sources.lossless.ZarzSession
@@ -82,7 +84,8 @@ internal object DesktopLossless {
                 albumName = track.album,
                 thumbnailUrl = track.coverUrl,
                 durationText = track.durationSec?.let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" },
-                sourceQuality = "LOSSLESS",
+                sourceQuality = if (track.isDolbyAtmos) SourceTiers.DOLBY else SourceTiers.LOSSLESS,
+                sourceHiRes = !track.isDolbyAtmos && track.isHiRes,
                 isExplicit = track.explicit,
             )
         }
@@ -92,11 +95,27 @@ internal object DesktopLossless {
     fun owns(kind: DesktopSourceKind, song: Song): Boolean =
         song.videoId.startsWith("$PREFIX${provider(kind).id}:")
 
-    suspend fun stream(config: DesktopSourceConfig, song: Song): Result<DesktopStream?> = runCatching {
+    suspend fun stream(config: DesktopSourceConfig, song: Song, quality: String? = null): Result<DesktopStream?> = runCatching {
         val provider = provider(config.kind)
         val id = song.videoId.removePrefix("$PREFIX${provider.id}:").takeIf { it != song.videoId } ?: return@runCatching null
-        val stream = provider.stream(id) ?: run {
+        val ceiling = DesktopMusicSources.ceiling(quality)
+        val request = when (ceiling) {
+            DesktopAudioQuality.DOLBY_ATMOS -> StreamRequest.DolbyAtmos
+            DesktopAudioQuality.HI_RES_LOSSLESS -> StreamRequest.HiRes
+            DesktopAudioQuality.LOSSLESS -> StreamRequest.Lossless
+            DesktopAudioQuality.HIGH -> StreamRequest.Best
+            DesktopAudioQuality.MEDIUM, DesktopAudioQuality.LOW -> StreamRequest.Capped(ceiling.maxKbps)
+        }
+        val stream = provider.stream(id, request) ?: run {
             DesktopTrackLog.log("${provider.label}: no lossless stream for track $id")
+            return@runCatching null
+        }
+        val atmosAllowed = DesktopCodecs.supportsDolbyAtmos && (
+            ceiling == DesktopAudioQuality.DOLBY_ATMOS ||
+                (ceiling == DesktopAudioQuality.LOSSLESS && DesktopAddonSettings.dolbyAtmosEnabled)
+            )
+        if (SourceTiers.unplayable(stream.format, atmosAllowed = atmosAllowed)) {
+            DesktopTrackLog.log("${provider.label}: returned ${stream.format.summary} which is not allowed for ${ceiling.name}")
             return@runCatching null
         }
         DesktopTrackLog.log("${provider.label}: streaming ${stream.format.summary} for '${song.title}'")
@@ -108,6 +127,7 @@ internal object DesktopLossless {
                 bitDepth = stream.format.bitDepth,
             ),
             sourceId = config.id,
+            isDolbyAtmos = stream.format.isDolbyAtmos,
             transport = stream.transport,
         )
     }.onFailure {

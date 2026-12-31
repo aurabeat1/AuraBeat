@@ -126,7 +126,7 @@ internal object DesktopSourceRegistry {
         override fun owns(song: Song): Boolean = DesktopLossless.owns(config.kind, song)
 
         override suspend fun resolve(song: Song, quality: String?): Result<DesktopStream?> =
-            DesktopLossless.stream(config, song)
+            DesktopLossless.stream(config, song, quality)
 
         override suspend fun matches(song: Song): List<Song> = DesktopLossless.matches(config.kind, song)
     }
@@ -735,13 +735,13 @@ internal object DesktopSourceRegistry {
             }
             return null
         }
-        val wantsLossless = ceiling(quality) == DesktopAudioQuality.LOSSLESS
+        val wantsLossless = ceiling(quality).allowsLossless
         var settleFor: DesktopStream? = null
         for (match in preferred(matches, song, wantsLossless).take(STREAM_ATTEMPTS)) {
             val stream = source.resolve(match, quality)
                 .onFailure { if (it !is kotlinx.coroutines.CancellationException) noteSourceFailure() }
                 .getOrNull() ?: continue
-            if (!playableHere(source, stream)) continue
+            if (!playableHere(source, stream, quality)) continue
             val served = stream.format
             if (!wantsLossless || served.isLossless || served.isDolbyAtmos) {
                 DesktopTrackLog.log(
@@ -782,7 +782,11 @@ internal object DesktopSourceRegistry {
         return if ((a.kbps ?: 0) > (b.kbps ?: 0)) candidate else held
     }
 
-    private fun playableHere(source: SourceAdapter, stream: DesktopStream): Boolean {
+    private fun playableHere(source: SourceAdapter, stream: DesktopStream, quality: String? = null): Boolean {
+        val activeCeiling = ceiling(quality)
+        val atmosRequested = activeCeiling == DesktopAudioQuality.DOLBY_ATMOS
+        val atmosAllowed = atmosRequested ||
+            (activeCeiling != DesktopAudioQuality.HI_RES_LOSSLESS && DesktopAddonSettings.dolbyAtmosEnabled)
         if (stream.isDolbyAtmos && !DesktopCodecs.supportsDolbyAtmos) {
             DesktopTrackLog.log(
                 "${source.descriptor.name} offered a Dolby Atmos rendition, " +
@@ -790,7 +794,7 @@ internal object DesktopSourceRegistry {
             )
             return false
         }
-        if (stream.isDolbyAtmos && !DesktopAddonSettings.dolbyAtmosEnabled) {
+        if (stream.isDolbyAtmos && !atmosAllowed) {
             DesktopTrackLog.log(
                 "${source.descriptor.name} offered a Dolby Atmos rendition, which is switched off",
             )

@@ -2223,6 +2223,8 @@ private fun AudioQuality.localizedLabel(): String = stringResource(
         AudioQuality.MEDIUM -> Res.string.medium
         AudioQuality.HIGH -> Res.string.high
         AudioQuality.LOSSLESS -> Res.string.lossless
+        AudioQuality.HI_RES_LOSSLESS -> Res.string.hi_res_lossless
+        AudioQuality.DOLBY_ATMOS -> Res.string.dolby_atmos
     },
 )
 

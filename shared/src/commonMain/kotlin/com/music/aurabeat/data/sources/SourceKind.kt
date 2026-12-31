@@ -133,8 +133,8 @@ enum class SourceKind(
      */
     TIDAL(
         label = "Tidal",
-        detail = "Lossless FLAC from Tidal. Verifies each time it is turned on.",
-        labels = listOf("FLAC", "Lossless"),
+        detail = "Lossless, Hi-Res (24-bit/192 kHz) FLAC and Dolby Atmos from Tidal. Verifies each time it is turned on.",
+        labels = listOf("FLAC", "Hi-Res", "Dolby Atmos"),
         needsServer = false,
         canServeLossless = true,
         rank = 1,

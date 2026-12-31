@@ -1,6 +1,7 @@
 package com.music.aurabeat.data.sources.lossless
 
 import com.music.aurabeat.data.TrackLog
+import com.music.aurabeat.data.sources.SourceRegistry
 import com.music.aurabeat.data.sources.StreamFormat
 import com.music.aurabeat.data.sources.StreamRequest
 import com.music.aurabeat.platform.HttpRequest
@@ -34,6 +35,8 @@ data class LosslessTrack(
     val durationSec: Int?,
     val coverUrl: String?,
     val explicit: Boolean,
+    val isHiRes: Boolean = false,
+    val isDolbyAtmos: Boolean = false,
 )
 
 /** [transport] is `dash` when [url] is a manifest rather than the file itself. */
@@ -101,6 +104,16 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 val track = element.jsonObject
                 if (track["streamReady"]?.jsonPrimitive?.contentOrNull == "false") return@mapNotNull null
                 val version = track.str("version")
+                val audioModes = track["audioModes"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull?.uppercase() }.orEmpty()
+                val tags = (track["mediaMetadata"] as? JsonObject)?.get("tags")?.jsonArray
+                    ?.mapNotNull { it.jsonPrimitive.contentOrNull?.uppercase() }.orEmpty()
+                val qualityText = track.str("audioQuality").uppercase()
+                val isDolbyAtmos = "DOLBY_ATMOS" in audioModes || "DOLBY_ATMOS" in tags
+                val isHiRes = !isDolbyAtmos && (
+                    "HIRES_LOSSLESS" in tags ||
+                        "HI_RES_LOSSLESS" in qualityText ||
+                        "HI_RES" in qualityText
+                    )
                 LosslessTrack(
                     id = track.str("id").ifBlank { return@mapNotNull null },
                     title = track.str("title") + if (version.isNotBlank()) " ($version)" else "",
@@ -111,18 +124,40 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                     coverUrl = track["album"]?.jsonObject?.str("cover")?.takeIf { it.isNotBlank() }
                         ?.let { "https://resources.tidal.com/images/${it.replace('-', '/')}/640x640.jpg" },
                     explicit = track["explicit"]?.jsonPrimitive?.contentOrNull == "true",
+                    isHiRes = isHiRes,
+                    isDolbyAtmos = isDolbyAtmos,
                 )
             }
         }
 
-        // LOSSLESS (16/44.1) or HI_RES (up to 24/192). The broker answers with a plain FLAC URL or, more often now, a DASH
-        // manifest of FLAC segments, which is saved where the player can open it.
+        // LOSSLESS (16/44.1), HI_RES (up to 24/192), or DOLBY_ATMOS (E-AC-3 JOC / AC-4, falling back to HI_RES).
+        // The broker answers with a plain FLAC/E-AC-3 URL or, more often now, a DASH manifest of segments,
+        // which is saved where the player can open it.
         override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+            if (request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos) {
+                val atmos = runCatching { fetchStream(trackId, "DOLBY_ATMOS") }
+                    .onFailure {
+                        if (it is VerificationRequired) throw it
+                        TrackLog.w(TAG, "Tidal: DOLBY_ATMOS request failed for $trackId (${it.message}); falling back to HI_RES")
+                    }
+                    .getOrNull()
+                if (atmos != null && atmos.format.isDolbyAtmos) return atmos
+                if (atmos != null) {
+                    TrackLog.d(TAG, "Tidal: DOLBY_ATMOS returned ${atmos.format.summary} for $trackId; falling back to HI_RES")
+                }
+            }
             val quality = when (request) {
-                is StreamRequest.Lossless -> "HI_RES"
-                is StreamRequest.Best -> "HI_RES"
+                is StreamRequest.DolbyAtmos,
+                is StreamRequest.HiRes,
+                is StreamRequest.Lossless,
+                is StreamRequest.Best,
+                -> "HI_RES"
                 is StreamRequest.Capped -> if (request.maxKbps >= 1411) "LOSSLESS" else "HIGH"
             }
+            return fetchStream(trackId, quality)
+        }
+
+        private suspend fun fetchStream(trackId: String, quality: String): LosslessStream? {
             val startedAt = Clock.System.now()
             val ticket = ticket("tid", trackId)
             val ticketAt = Clock.System.now()
@@ -138,12 +173,19 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             val data = payload["data"] as? JsonObject ?: return null
             if (data.str("assetPresentation").equals("PREVIEW", ignoreCase = true)) return null
             val manifest = Base64.decode(data.str("manifest").ifBlank { return null }).decodeToString()
-            val format = StreamFormat(
-                codec = "flac",
+            val audioMode = data.str("audioMode").uppercase()
+            val isAtmosHint = audioMode == "DOLBY_ATMOS"
+            val baseFormat = StreamFormat(
+                codec = if (isAtmosHint) "eac3-joc" else "flac",
                 sampleRateHz = data["sampleRate"]?.jsonPrimitive?.intOrNull,
-                bitDepth = data["bitDepth"]?.jsonPrimitive?.intOrNull,
+                bitDepth = if (isAtmosHint) null else data["bitDepth"]?.jsonPrimitive?.intOrNull,
             )
             if (!manifest.trimStart().startsWith("{")) {
+                val manifestCodec = detectDolbyCodec(manifest) ?: if (isAtmosHint) "eac3-joc" else "flac"
+                val format = baseFormat.copy(
+                    codec = manifestCodec,
+                    bitDepth = if (manifestCodec in DOLBY_CODECS) null else baseFormat.bitDepth,
+                )
                 val file = LosslessStore.manifestFile("tidal-$trackId.mpd", manifest) ?: run {
                     TrackLog.w(TAG, "Tidal: $trackId is a DASH manifest, which this player can't open; skipping")
                     return null
@@ -158,9 +200,19 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             val bts = json.parseToJsonElement(manifest).jsonObject
             val url = bts["urls"]?.jsonArray?.firstOrNull()?.jsonPrimitive?.contentOrNull ?: return null
             val mime = bts.str("mimeType").lowercase()
+            val codecs = bts.str("codecs").lowercase()
+            val detectedDolby = detectDolbyCodec("$codecs $mime") ?: if (isAtmosHint) "eac3-joc" else null
+            val codec = when {
+                detectedDolby != null -> detectedDolby
+                "flac" in mime || mime.isBlank() -> "flac"
+                else -> mime.substringAfter('/')
+            }
             return LosslessStream(
                 url = url,
-                format = if ("flac" in mime || mime.isBlank()) format else format.copy(codec = mime.substringAfter('/')),
+                format = baseFormat.copy(
+                    codec = codec,
+                    bitDepth = if (detectedDolby != null) null else baseFormat.bitDepth,
+                ),
             )
         }
     }
@@ -186,6 +238,10 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 if (track["streamable"]?.jsonPrimitive?.contentOrNull == "false") return@mapNotNull null
                 val version = track.str("version")
                 val album = track["album"] as? JsonObject
+                val maxBitDepth = track["maximum_bit_depth"]?.jsonPrimitive?.intOrNull
+                val isHiRes = track["hires_streamable"]?.jsonPrimitive?.contentOrNull == "true" ||
+                    track["hires"]?.jsonPrimitive?.contentOrNull == "true" ||
+                    (maxBitDepth != null && maxBitDepth >= 24)
                 LosslessTrack(
                     id = track.str("id").ifBlank { return@mapNotNull null },
                     title = track.str("title") + if (version.isNotBlank()) " ($version)" else "",
@@ -195,6 +251,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                     durationSec = track["duration"]?.jsonPrimitive?.intOrNull,
                     coverUrl = (album?.get("image") as? JsonObject)?.str("large")?.ifBlank { null },
                     explicit = track["parental_warning"]?.jsonPrimitive?.contentOrNull == "true",
+                    isHiRes = isHiRes,
                 )
             }
         }
@@ -205,9 +262,13 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             // The broker hashes the ticket on `url`, not the id — see qobuz-web's fetchProviderDownloadInfo.
             val ticket = ticket("qbz", trackUrl)
             val ticketAt = Clock.System.now()
+            // Qobuz serves stereo FLAC up to 24-bit/192 kHz (no Dolby Atmos), so Dolby requests get hi-res-max too.
             val quality = when (request) {
-                is StreamRequest.Lossless -> "hi-res-max"
-                is StreamRequest.Best -> "hi-res-max"
+                is StreamRequest.DolbyAtmos,
+                is StreamRequest.HiRes,
+                is StreamRequest.Lossless,
+                is StreamRequest.Best,
+                -> "hi-res-max"
                 is StreamRequest.Capped -> if (request.maxKbps >= 1411) "hi-res-max" else "lossless"
             }
             val payload = session.post(
@@ -269,6 +330,15 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
         }
 
         private const val SLOW_BROKER_MS = 3_000L
+        private val DOLBY_CODECS = setOf("eac3-joc", "ec3-joc", "dolby-atmos", "ac4")
+        private val AC4_PATTERN = Regex("""\bac[-_]?4\b""", RegexOption.IGNORE_CASE)
+        private val EAC3_PATTERN = Regex("""\be[-_]?ac[-_]?3\b|\bec[-_]?3\b|eac3[_-]?joc""", RegexOption.IGNORE_CASE)
+
+        internal fun detectDolbyCodec(text: String): String? = when {
+            AC4_PATTERN.containsMatchIn(text) -> "ac4"
+            EAC3_PATTERN.containsMatchIn(text) -> "eac3-joc"
+            else -> null
+        }
 
         private suspend fun http(
             url: String,

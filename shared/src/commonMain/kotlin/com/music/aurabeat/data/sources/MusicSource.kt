@@ -68,11 +68,21 @@ sealed interface StreamRequest {
     /** Bit-exact, whatever it costs. Sources that can't do it should say so rather than substitute. */
     data object Lossless : StreamRequest
 
+    /** Hi-Res stereo FLAC up to 24-bit / 192 kHz, avoiding lossy Dolby Atmos mixes. */
+    data object HiRes : StreamRequest
+
+    /** Prefer Dolby Atmos (E-AC-3 JOC / AC-4) when the device supports it, with 24-bit/192 kHz fallback. */
+    data object DolbyAtmos : StreamRequest
+
     /** A transcode at or below [maxKbps]. What a metered connection asks for. */
     data class Capped(val maxKbps: Int) : StreamRequest
 
     /** Whatever the source considers its best lossy rendition. */
     data object Best : StreamRequest
+
+    /** True for [Lossless], [HiRes], and [DolbyAtmos]. */
+    val wantsLossless: Boolean
+        get() = this is Lossless || this is HiRes || this is DolbyAtmos
 }
 
 /**

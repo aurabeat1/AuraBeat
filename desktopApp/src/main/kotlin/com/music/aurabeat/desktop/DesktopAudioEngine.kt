@@ -393,7 +393,7 @@ class DesktopPlaybackEngine(
                     if (current.song?.videoId != song.videoId) return@launch
                     if (current.streamFormat?.isLossless == true) return@launch
                     if (current.streamFormat?.isDolbyAtmos == true) return@launch
-                    if (DesktopMusicSources.ceiling(null) != DesktopAudioQuality.LOSSLESS) return@launch
+                    if (!DesktopMusicSources.ceiling(null).allowsLossless) return@launch
                     val playing = DesktopStream(url = "", format = current.streamFormat ?: DesktopStreamFormat(), sourceId = current.streamSourceId)
                     if (take(song, DesktopMusicSources.upgradeFor(song, playing))) return@launch
                 }

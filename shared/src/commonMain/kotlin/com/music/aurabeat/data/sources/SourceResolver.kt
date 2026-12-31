@@ -72,6 +72,8 @@ object SourceResolver {
         // sources. It was a switch whose only real effect was to downgrade the
         // one source that could do better.
         return when {
+            ceiling == AudioQuality.DOLBY_ATMOS -> StreamRequest.DolbyAtmos
+            ceiling == AudioQuality.HI_RES_LOSSLESS -> StreamRequest.HiRes
             ceiling == AudioQuality.LOSSLESS -> StreamRequest.Lossless
             ceiling.maxKbps == Int.MAX_VALUE -> StreamRequest.Best
             else -> StreamRequest.Capped(ceiling.maxKbps)
@@ -167,7 +169,7 @@ object SourceResolver {
         // lossless (or Atmos) answer counts.
         // A row picked by hand is not up for substitution — see [MIX_PARAM].
         val picked = pickedMix != null && pinned is AddonSource
-        val upgrades = if (!picked && request is StreamRequest.Lossless && pinned?.kind?.canServeLossless != true) {
+        val upgrades = if (!picked && request.wantsLossless && pinned?.kind?.canServeLossless != true) {
             rankedAbove(configId, active).filter { it.kind.canServeLossless }
         } else {
             emptyList()
@@ -707,7 +709,10 @@ object SourceResolver {
     ): SourceStream? = coroutineScope {
         if (target.title.isBlank()) return@coroutineScope null
         val wantsLossless = when (request) {
-            is StreamRequest.Lossless -> true
+            is StreamRequest.Lossless,
+            is StreamRequest.HiRes,
+            is StreamRequest.DolbyAtmos,
+            -> true
             is StreamRequest.Best -> false
             // Standard, and the one rung the sources are no use for: it is a
             // ceiling of 128kbps chosen to fit more on the device, and a source
@@ -1271,7 +1276,7 @@ object SourceResolver {
         target: TrackMatcher.Target,
         request: StreamRequest,
     ): SourceStream? {
-        val wantsLossless = request is StreamRequest.Lossless
+        val wantsLossless = request.wantsLossless
         val ordered = preferred(matches, target, wantsLossless)
         var settleFor: SourceStream? = null
         for (match in ordered.take(STREAM_ATTEMPTS)) {

@@ -330,7 +330,9 @@ class AddonSource(
         withContext(ioDispatcher) {
             if (!admitted("a stream")) return@withContext null
             val tier = request.tier
-            val result = client.stream(trackId, tier, stereoOnly)
+            val requestStereoOnly = stereoOnly || request is StreamRequest.HiRes
+            val forceAtmos = !requestStereoOnly && request is StreamRequest.DolbyAtmos
+            val result = client.stream(trackId, tier, requestStereoOnly, forceAtmos)
             val answer = result.getOrNull()
 
             if (answer == null) {
@@ -342,7 +344,7 @@ class AddonSource(
                 if (failure !is AddonNotFound) {
                     TrackLog.w(TAG, "${config.displayName}: stream failed for $trackId — ${failure?.message}")
                 }
-                return@withContext fromRow(trackId, tier)
+                return@withContext fromRow(trackId, tier, requestStereoOnly, forceAtmos)
             }
 
             val url = answer.url.ifBlank { null } ?: run {
@@ -356,11 +358,11 @@ class AddonSource(
                     "${config.displayName}: no stream for $trackId" +
                         (answer.error?.ifBlank { null }?.let { " — $it" } ?: ""),
                 )
-                return@withContext fromRow(trackId, tier)
+                return@withContext fromRow(trackId, tier, requestStereoOnly, forceAtmos)
             }
 
-            openable(url, answer, trackId, tier).also { stream ->
-                if (stereoOnly && stream?.format?.isDolbyAtmos == true) {
+            openable(url, answer, trackId, tier, requestStereoOnly, forceAtmos).also { stream ->
+                if (requestStereoOnly && stream?.format?.isDolbyAtmos == true) {
                     TrackLog.w(
                         TAG,
                         "${config.displayName}: asked for the stereo mix of $trackId with no Atmos hint " +
@@ -404,11 +406,16 @@ class AddonSource(
      * addon that serves permanent direct links and treats `/stream` as optional
      * is otherwise unplayable here for no good reason.
      */
-    private fun fromRow(trackId: String, tier: String): SourceStream? {
+    private fun fromRow(
+        trackId: String,
+        tier: String,
+        stereoOnly: Boolean = false,
+        forceAtmos: Boolean = false,
+    ): SourceStream? {
         val row = row(trackId) ?: return null
         val url = row.streamURL?.ifBlank { null } ?: return null
         TrackLog.d(TAG, "${config.displayName}: using the search row's own URL for $trackId")
-        return openable(url, AddonStream(url = url, format = row.format), trackId, tier)
+        return openable(url, AddonStream(url = url, format = row.format), trackId, tier, stereoOnly, forceAtmos)
     }
 
     /**
@@ -426,7 +433,14 @@ class AddonSource(
      *    the *only* one offered for a track, so there is no lower sibling to
      *    fall back to and refusing is what lets another source be heard.
      */
-    private fun openable(url: String, answer: AddonStream, trackId: String, tier: String): SourceStream? {
+    private fun openable(
+        url: String,
+        answer: AddonStream,
+        trackId: String,
+        tier: String,
+        stereoOnly: Boolean = false,
+        forceAtmos: Boolean = false,
+    ): SourceStream? {
         if (SourceTiers.malformed(url)) {
             TrackLog.w(
                 TAG,
@@ -444,9 +458,10 @@ class AddonSource(
 
         val format = formatOf(answer, url, tier)
         val playsAtmos = SourceRegistry.host.playsDolbyAtmos
-        if (SourceTiers.unplayable(format, atmosAllowed = playsAtmos && AppSettings.dolbyAtmos.value)) {
+        val atmosAllowed = playsAtmos && !stereoOnly && (forceAtmos || AppSettings.dolbyAtmos.value)
+        if (SourceTiers.unplayable(format, atmosAllowed = atmosAllowed)) {
             val why = if (playsAtmos) {
-                "which is switched off in Settings"
+                if (stereoOnly) "when stereo Hi-Res was requested" else "which is switched off in Settings"
             } else {
                 "which this device has no decoder for"
             }
@@ -535,7 +550,10 @@ class AddonSource(
     /** What this app asks an addon for, in the vocabulary the reference host uses. */
     private val StreamRequest.tier: String
         get() = when (this) {
-            is StreamRequest.Lossless -> AddonClient.TIER_LOSSLESS
+            is StreamRequest.Lossless,
+            is StreamRequest.HiRes,
+            is StreamRequest.DolbyAtmos,
+            -> AddonClient.TIER_LOSSLESS
             is StreamRequest.Best -> AddonClient.TIER_HIGH
             is StreamRequest.Capped ->
                 if (maxKbps <= SourceTiers.LOW_CEILING_KBPS) AddonClient.TIER_LOW else AddonClient.TIER_HIGH

@@ -98,7 +98,7 @@ fun SourcesPage(
     }
 
     val ceiling = if (metered == true) cellularQuality else wifiQuality
-    val cappedByQuality = ceiling != AudioQuality.LOSSLESS
+    val cappedByQuality = !ceiling.allowsLossless
     val anyLosslessSource = configs.any { it.enabled && it.isComplete && it.kind.canServeLossless }
     val addons = configs.filter { it.isReorderable }
     val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
@@ -227,6 +227,8 @@ private fun AudioQuality.localizedLabel(): String = stringResource(
         AudioQuality.MEDIUM -> Res.string.medium
         AudioQuality.HIGH -> Res.string.high
         AudioQuality.LOSSLESS -> Res.string.lossless
+        AudioQuality.HI_RES_LOSSLESS -> Res.string.hi_res_lossless
+        AudioQuality.DOLBY_ATMOS -> Res.string.dolby_atmos
     },
 )
 

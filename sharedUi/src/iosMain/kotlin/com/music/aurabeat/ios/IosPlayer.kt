@@ -922,7 +922,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
     private fun wantsSecondLook(song: Song, playing: Opened): Boolean {
         if (playing.direct || playing.sourceName == "Downloaded" || IosOriginalVersion.isPinned(song.videoId)) return false
         if (SourceRegistry.parseTrackKey(song.videoId) != null || !SourceResolver.canSubstituteForYouTube()) return false
-        if (SourceResolver.requestForNow() !is StreamRequest.Lossless) return false
+        if (!SourceResolver.requestForNow().wantsLossless) return false
         val f = playing.format
         return f?.isLossless != true && f?.isDolbyAtmos != true
     }
@@ -1087,7 +1087,7 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
                 }
                 // Short of lossless (or nothing): the patient search, every module waited for, as Android's by-hand upgrade.
                 val current = playingOpened?.takeIf { it.first == s.videoId }?.second
-                val patient = if (quick == null || (SourceResolver.requestForNow() is StreamRequest.Lossless &&
+                val patient = if (quick == null || (SourceResolver.requestForNow().wantsLossless &&
                         quick.format.isLossless != true && !quick.format.isDolbyAtmos)) {
                     current?.let { lookAgain(s, it, byHand = true) }
                 } else null
