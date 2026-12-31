@@ -30,16 +30,25 @@ class DesktopUnifiedProvidersTest {
         assertFalse(DesktopUnifiedProviders.isPlayable(dz))
         assertFalse(DesktopSourceRegistry.permits(DesktopAudioQuality.LOSSLESS, dz))
 
-        // Beatport & Amazon use the same ZarzSession browser verification as Tidal & Qobuz.
+        // Beatport, Amazon, Apple Music & Deezer use the same ZarzSession browser verification as Tidal & Qobuz.
         val bp = defaults.first { it.id == DesktopUnifiedProviders.BEATPORT_ID }
         val amz = defaults.first { it.id == DesktopUnifiedProviders.AMAZON_ID }
+        val am = defaults.first { it.id == DesktopUnifiedProviders.APPLE_MUSIC_ID }
+        val sp = defaults.first { it.id == DesktopUnifiedProviders.SPOTIFY_ID }
         assertTrue(DesktopUnifiedProviders.isZarzBacked(bp))
         assertTrue(DesktopUnifiedProviders.isZarzBacked(amz))
+        assertTrue(DesktopUnifiedProviders.isZarzBacked(am))
+        assertTrue(DesktopUnifiedProviders.isZarzBacked(dz))
+        assertFalse(DesktopUnifiedProviders.isZarzBacked(sp))
         assertFalse(DesktopUnifiedProviders.isZarzBacked(sc))
         assertFalse(DesktopUnifiedProviders.isZarzBacked(jf))
         assertNotNull(DesktopUnifiedProviders.sessionFor(DesktopUnifiedProviders.BEATPORT_ID))
         assertNotNull(DesktopUnifiedProviders.sessionFor(DesktopUnifiedProviders.AMAZON_ID))
+        assertNotNull(DesktopUnifiedProviders.sessionFor(DesktopUnifiedProviders.APPLE_MUSIC_ID))
+        assertNotNull(DesktopUnifiedProviders.sessionFor(DesktopUnifiedProviders.DEEZER_ID))
+        assertNull(DesktopUnifiedProviders.sessionFor(DesktopUnifiedProviders.SPOTIFY_ID))
         assertFalse(DesktopUnifiedProviders.isPlayable(bp))
+        assertFalse(DesktopUnifiedProviders.isPlayable(am))
 
         // Verify inSourceOrder keeps all 10 unified providers alongside YouTube & JioSaavn.
         val all = defaults + listOf(

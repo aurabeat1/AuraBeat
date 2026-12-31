@@ -7119,21 +7119,33 @@ private fun DesktopSettingsScreen(
     val losslessUntil = mapOf(DesktopSourceKind.TIDAL to tidalUntil, DesktopSourceKind.QOBUZ to qobuzUntil)
     val beatportVerified by DesktopUnifiedProviders.beatportSession.verified.collectAsState()
     val amazonVerified by DesktopUnifiedProviders.amazonSession.verified.collectAsState()
+    val appleMusicVerified by DesktopUnifiedProviders.appleMusicSession.verified.collectAsState()
+    val deezerVerified by DesktopUnifiedProviders.deezerSession.verified.collectAsState()
     val unifiedVerified = mapOf(
         DesktopUnifiedProviders.BEATPORT_ID to beatportVerified,
         DesktopUnifiedProviders.AMAZON_ID to amazonVerified,
+        DesktopUnifiedProviders.APPLE_MUSIC_ID to appleMusicVerified,
+        DesktopUnifiedProviders.DEEZER_ID to deezerVerified,
     )
     val beatportExpired by DesktopUnifiedProviders.beatportSession.expired.collectAsState()
     val amazonExpired by DesktopUnifiedProviders.amazonSession.expired.collectAsState()
+    val appleMusicExpired by DesktopUnifiedProviders.appleMusicSession.expired.collectAsState()
+    val deezerExpired by DesktopUnifiedProviders.deezerSession.expired.collectAsState()
     val unifiedExpired = mapOf(
         DesktopUnifiedProviders.BEATPORT_ID to beatportExpired,
         DesktopUnifiedProviders.AMAZON_ID to amazonExpired,
+        DesktopUnifiedProviders.APPLE_MUSIC_ID to appleMusicExpired,
+        DesktopUnifiedProviders.DEEZER_ID to deezerExpired,
     )
     val beatportUntil by DesktopUnifiedProviders.beatportSession.expiresAtMs.collectAsState()
     val amazonUntil by DesktopUnifiedProviders.amazonSession.expiresAtMs.collectAsState()
+    val appleMusicUntil by DesktopUnifiedProviders.appleMusicSession.expiresAtMs.collectAsState()
+    val deezerUntil by DesktopUnifiedProviders.deezerSession.expiresAtMs.collectAsState()
     val unifiedUntil = mapOf(
         DesktopUnifiedProviders.BEATPORT_ID to beatportUntil,
         DesktopUnifiedProviders.AMAZON_ID to amazonUntil,
+        DesktopUnifiedProviders.APPLE_MUSIC_ID to appleMusicUntil,
+        DesktopUnifiedProviders.DEEZER_ID to deezerUntil,
     )
     val verifyScope = rememberCoroutineScope()
     // The row being verified: cancelled without a session, its switch goes back off. The switch is the only

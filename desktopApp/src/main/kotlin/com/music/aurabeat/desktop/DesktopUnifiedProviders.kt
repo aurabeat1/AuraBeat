@@ -52,6 +52,8 @@ internal object DesktopUnifiedProviders {
     private val instances = LinkedHashMap<String, Pair<DesktopSourceConfig, MusicProvider>>()
     val beatportSession: ZarzSession by lazy { ZarzSession("beatport@1.0.0") { LosslessProvider.userAgent } }
     val amazonSession: ZarzSession by lazy { ZarzSession("amzn@2.3.12") { LosslessProvider.userAgent } }
+    val appleMusicSession: ZarzSession by lazy { ZarzSession("apple-music@1.5.2") { LosslessProvider.userAgent } }
+    val deezerSession: ZarzSession by lazy { ZarzSession("deezer@1.3.5") { LosslessProvider.userAgent } }
     private val desktopAuthStore: ProviderAuthStore by lazy {
         val persistence = DesktopPersistence()
         ProviderAuthStore(
@@ -80,11 +82,16 @@ internal object DesktopUnifiedProviders {
 
     /** Whether this unified provider uses the same ZarzSession browser check as Tidal and Qobuz. */
     fun isZarzBacked(config: DesktopSourceConfig): Boolean =
-        config.id == BEATPORT_ID || config.id == AMAZON_ID
+        config.id == BEATPORT_ID ||
+            config.id == AMAZON_ID ||
+            config.id == APPLE_MUSIC_ID ||
+            config.id == DEEZER_ID
 
     fun sessionFor(configId: String): ZarzSession? = when (configId) {
         BEATPORT_ID -> beatportSession
         AMAZON_ID -> amazonSession
+        APPLE_MUSIC_ID -> appleMusicSession
+        DEEZER_ID -> deezerSession
         else -> null
     }
 
@@ -96,6 +103,8 @@ internal object DesktopUnifiedProviders {
     fun reloadSessions() {
         beatportSession.reload()
         amazonSession.reload()
+        appleMusicSession.reload()
+        deezerSession.reload()
     }
 
     /** Whether this unified provider can return playable full-length audio streams. */
@@ -103,6 +112,7 @@ internal object DesktopUnifiedProviders {
         SOUNDCLOUD_ID -> true
         JELLYFIN_ID -> config.baseUrl.isNotBlank() && config.apiKey.isNotBlank()
         BEATPORT_ID -> beatportSession.verified.value
+        APPLE_MUSIC_ID -> appleMusicSession.verified.value
         else -> false
     }
 
@@ -116,9 +126,9 @@ internal object DesktopUnifiedProviders {
     fun subtitleFor(config: DesktopSourceConfig): String = when (config.id) {
         SOUNDCLOUD_ID -> "Direct streams (AAC/Opus/MP3) · click to test playback"
         JELLYFIN_ID -> if (config.baseUrl.isBlank()) "Setup required · click to configure server" else "Self-hosted server · Original/FLAC/MP3"
-        APPLE_MUSIC_ID -> "Catalog metadata · 30s preview only without server"
-        DEEZER_ID -> "Metadata & ISRC only · full FLAC requires auth runtime"
-        SPOTIFY_ID -> "Metadata only · Bearer token required"
+        APPLE_MUSIC_ID -> if (appleMusicSession.verified.value) "Verified · ALAC Lossless, Dolby Atmos & AAC" else "Verifies when turned on · ALAC, Dolby Atmos & AAC"
+        DEEZER_ID -> if (deezerSession.verified.value) "Verified · metadata/ISRC (encrypted CDN transform not bypassed)" else "Verifies when turned on · metadata & ISRC"
+        SPOTIFY_ID -> "Metadata only · requires Spotify Bearer token (no Zarz stream API)"
         AMAZON_ID -> if (amazonSession.verified.value) "Verified · catalog runtime not yet available on Desktop" else "Verifies when turned on · lossless & Dolby Atmos"
         BEATPORT_ID -> if (beatportSession.verified.value) "Verified · FLAC & AAC 256 kbps" else "Verifies when turned on · lossless FLAC & AAC"
         BUGS_ID -> "Metadata only · Korean catalogue"
@@ -235,8 +245,8 @@ internal object DesktopUnifiedProviders {
             val created: MusicProvider = when (config.id) {
                 SOUNDCLOUD_ID -> SoundCloudProviderAdapter(authStore = desktopAuthStore)
                 JELLYFIN_ID -> JellyfinProviderAdapter(authStore = desktopAuthStore)
-                APPLE_MUSIC_ID -> AppleMusicProviderAdapter()
-                DEEZER_ID -> DeezerProviderAdapter()
+                APPLE_MUSIC_ID -> AppleMusicProviderAdapter(session = appleMusicSession)
+                DEEZER_ID -> DeezerProviderAdapter(session = deezerSession)
                 SPOTIFY_ID -> SpotifyWebProviderAdapter()
                 AMAZON_ID -> AmazonMusicProviderAdapter(session = amazonSession)
                 BEATPORT_ID -> BeatportProviderAdapter(session = beatportSession)

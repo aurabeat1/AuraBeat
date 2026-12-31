@@ -10,9 +10,11 @@ import com.music.aurabeat.data.providers.core.PlaybackCapabilities
 import com.music.aurabeat.data.providers.core.PlaybackSource
 import com.music.aurabeat.data.providers.core.ProviderAlbum
 import com.music.aurabeat.data.providers.core.ProviderArtist
+import com.music.aurabeat.data.providers.core.ProviderAuthState
 import com.music.aurabeat.data.providers.core.ProviderCapability
 import com.music.aurabeat.data.providers.core.ProviderConfig
 import com.music.aurabeat.data.providers.core.ProviderConnectionResult
+import com.music.aurabeat.data.providers.core.ProviderCredentials
 import com.music.aurabeat.data.providers.core.ProviderDescriptor
 import com.music.aurabeat.data.providers.core.ProviderError
 import com.music.aurabeat.data.providers.core.ProviderHttpClient
@@ -21,8 +23,14 @@ import com.music.aurabeat.data.providers.core.ProviderSourceRef
 import com.music.aurabeat.data.providers.core.ProviderTestStatus
 import com.music.aurabeat.data.providers.core.ProviderTrack
 import com.music.aurabeat.data.providers.core.QualityOption
+import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.VerificationRequired
+import com.music.aurabeat.data.sources.lossless.ZarzSession
 import io.ktor.http.encodeURLParameter
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlin.time.Clock
 
 /**
@@ -35,6 +43,7 @@ import kotlin.time.Clock
  */
 class AppleMusicProviderAdapter(
     private val http: ProviderHttpClient = ProviderHttpClient(),
+    private val session: ZarzSession = ZarzSession("apple-music@1.5.2") { LosslessProvider.userAgent },
 ) : MusicProvider {
 
     override val descriptor = ProviderDescriptor(
@@ -47,23 +56,61 @@ class AppleMusicProviderAdapter(
             ProviderCapability.TRACK_DETAILS,
             ProviderCapability.ALBUM_DETAILS,
             ProviderCapability.ARTIST_DETAILS,
-            ProviderCapability.PREVIEW_ONLY,
+            ProviderCapability.STREAM_AUDIO,
+            ProviderCapability.LOSSLESS_AUDIO,
+            ProviderCapability.DOLBY_ATMOS,
             ProviderCapability.LYRICS,
             ProviderCapability.REQUIRES_SIGNED_SESSION,
         ),
-        supportedFormats = setOf("aac", "alac", "eac3-joc"),
+        supportedFormats = setOf("alac", "aac", "eac3-joc"),
         supportedPlatforms = setOf("android", "ios", "desktop"),
         requiresAuth = false,
-        licensingNotes = "Public iTunes Search/Lookup API for catalog & previews. Full ALAC/Atmos requires an authorized AMDL endpoint or signed Mornye session.",
-        limitations = "Without a configured authorized server, only 30s AAC previews are returned (never labelled full-track).",
+        licensingNotes = "Public iTunes Search/Lookup API for catalog. Full ALAC/AAC/Atmos streams use verified ZarzSession (apple-music@1.5.2).",
+        limitations = "Without active signed-session verification, only 30s AAC previews are available (never labelled full-track).",
     )
 
     private var config = ProviderConfig(providerId = PROVIDER_ID)
 
     override suspend fun initialize(config: ProviderConfig): ProviderResult<Unit> {
         this.config = config
+        session.reload()
         return ProviderResult.Success(Unit)
     }
+
+    override suspend fun authenticate(credentials: ProviderCredentials): ProviderResult<ProviderAuthState> {
+        return when (credentials) {
+            is ProviderCredentials.SessionGrant -> runCatching { session.completeGrant(credentials.grant) }.fold(
+                onSuccess = { ProviderResult.Success(authState()) },
+                onFailure = { ProviderResult.Failure(ProviderError.fromThrowable(PROVIDER_ID, it)) },
+            )
+            ProviderCredentials.None -> {
+                session.forget()
+                ProviderResult.Success(authState())
+            }
+            else -> ProviderResult.Failure(
+                ProviderError.NotSupported(PROVIDER_ID, "Apple Music requires a signed session grant"),
+            )
+        }
+    }
+
+    override suspend fun refreshAuthentication(): ProviderResult<ProviderAuthState> {
+        val renewed = runCatching { session.renewNow() }.getOrNull()
+        return if (renewed != null) {
+            ProviderResult.Success(authState())
+        } else {
+            ProviderResult.Failure(ProviderError.VerificationRequired(PROVIDER_ID, "Apple Music session requires verification"))
+        }
+    }
+
+    override fun isAuthenticated(): Boolean = session.verified.value
+
+    override fun authState(): ProviderAuthState = ProviderAuthState(
+        isAuthenticated = session.verified.value,
+        method = "zarz_signed_session",
+        expiresAtEpochMs = session.expiresAtMs.value,
+        requiresUserAction = !session.verified.value,
+        message = if (session.verified.value) "Verified (apple-music@1.5.2)" else "Signed session verification required",
+    )
 
     override suspend fun dispose() {
         http.cancelAllRequests()
@@ -212,12 +259,16 @@ class AppleMusicProviderAdapter(
         requestedQuality: AudioQualityTier,
         requestId: String?,
     ): ProviderResult<PlaybackSource> {
-        // Only return preview when explicitly asked for preview; full ALAC/AAC requires an authorized server.
+        // Verified ZarzSession -> authorized /dl/app/download stream (ALAC direct or AAC/Atmos job).
+        if (requestedQuality != AudioQualityTier.PREVIEW && session.verified.value) {
+            return resolveZarzStream(trackId, requestedQuality)
+        }
+        // Only return preview when explicitly asked for preview; full ALAC/AAC requires verification.
         if (requestedQuality != AudioQualityTier.PREVIEW && config.baseUrl.isBlank()) {
             return ProviderResult.Failure(
                 ProviderError.VerificationRequired(
                     PROVIDER_ID,
-                    "Full Apple Music playback requires an authorized AMDL server or verified signed session",
+                    "Full Apple Music playback requires signed session verification (apple-music@1.5.2)",
                 ),
             )
         }
@@ -247,14 +298,98 @@ class AppleMusicProviderAdapter(
         )
     }
 
+    private suspend fun resolveZarzStream(
+        trackId: String,
+        requestedQuality: AudioQualityTier,
+    ): ProviderResult<PlaybackSource> = try {
+        val storefront = config.countryCode.ifBlank { "us" }.lowercase()
+        val trackUrl = lookupTrackViewUrl(trackId) ?: "https://music.apple.com/$storefront/song/$trackId"
+        val codec = when (requestedQuality) {
+            AudioQualityTier.DOLBY_ATMOS, AudioQualityTier.SPATIAL_AUDIO -> "atmos"
+            AudioQualityTier.HI_RES_LOSSLESS, AudioQualityTier.LOSSLESS -> "alac"
+            else -> "aac"
+        }
+        val ticket = session.post(
+            "/tickets",
+            buildJsonObject {
+                put("capability", "download_ticket")
+                put("provider", "app")
+                put("resource_hash", ZarzSession.sha256Hex("apple:track:${trackUrl.lowercase()}"))
+            },
+        ).str("ticket_id").orEmpty()
+        if (ticket.isBlank()) {
+            return ProviderResult.Failure(ProviderError.Unauthorized(PROVIDER_ID, "Apple Music ticket missing"))
+        }
+        val result = session.post(
+            "/dl/app/download",
+            buildJsonObject {
+                put("url", trackUrl)
+                put("codec", codec)
+            },
+            mapOf("X-Zarz-Ticket" to ticket),
+        )
+        val directUrl = result.str("download_url")
+        val finalUrl = if (!directUrl.isNullOrBlank()) {
+            directUrl
+        } else {
+            val jobId = result.str("job_id")
+                ?: return ProviderResult.Failure(ProviderError.NotFound(PROVIDER_ID, "Apple Music returned neither stream nor job_id"))
+            pollAppleJob(jobId)
+                ?: return ProviderResult.Failure(ProviderError.Timeout(PROVIDER_ID, "Apple Music stream job timed out"))
+        }
+        val actualCodec = if (codec == "atmos") "eac3-joc" else codec
+        val tier = when (actualCodec) {
+            "alac" -> AudioQualityTier.LOSSLESS
+            "eac3-joc" -> AudioQualityTier.DOLBY_ATMOS
+            else -> AudioQualityTier.HIGH
+        }
+        ProviderResult.Success(
+            PlaybackSource(
+                providerId = PROVIDER_ID,
+                providerTrackId = trackId,
+                streamUrl = finalUrl,
+                codec = actualCodec,
+                container = "m4a",
+                mimeType = if (actualCodec == "eac3-joc") "audio/eac3-joc" else "audio/mp4",
+                qualityTier = tier,
+                requiredHeaders = mapOf("User-Agent" to LosslessProvider.userAgent),
+            ),
+        )
+    } catch (e: VerificationRequired) {
+        ProviderResult.Failure(ProviderError.VerificationRequired(PROVIDER_ID, "Apple Music verification required", e.url))
+    } catch (t: Throwable) {
+        ProviderResult.Failure(ProviderError.fromThrowable(PROVIDER_ID, t))
+    }
+
+    private suspend fun lookupTrackViewUrl(trackId: String): String? {
+        val body = http.getText(PROVIDER_ID, "$ITUNES_LOOKUP?id=${trackId.encodeURLParameter()}&entity=song", headers = defaultHeaders())
+            .getOrNull() ?: return null
+        val obj = AdapterJson.parseObject(body)?.arr("results")?.firstOrNull() as? JsonObject ?: return null
+        return obj.str("trackViewUrl")?.takeIf { it.startsWith("https://music.apple.com/") }
+    }
+
+    private suspend fun pollAppleJob(jobId: String): String? {
+        repeat(30) {
+            val status = session.get("/dl/app/status/${jobId.encodeURLParameter()}")
+            when (status.str("status")) {
+                "completed" -> return status.str("download_url")
+                "failed" -> return null
+            }
+            val waitMs = (status.long("poll_after_ms") ?: 1_500L).coerceIn(1_000L, 5_000L)
+            delay(waitMs)
+        }
+        return null
+    }
+
     override fun getPlaybackCapabilities(): PlaybackCapabilities = PlaybackCapabilities(
-        canStream = config.baseUrl.isNotBlank(),
+        canStream = true,
         canDownload = false,
-        previewOnly = config.baseUrl.isBlank(),
-        supportedCodecs = setOf("aac", "alac", "eac3-joc"),
+        previewOnly = !session.verified.value && config.baseUrl.isBlank(),
+        supportedCodecs = setOf("alac", "aac", "eac3-joc"),
         supportedContainers = setOf("m4a"),
+        supportsDolbyAtmos = true,
         requiresActiveAuth = true,
-        notes = "Public iTunes catalog provides metadata and 30s AAC previews. Full playback requires an authorized server or signed session.",
+        notes = "Public iTunes catalog provides metadata. Full ALAC/AAC/Atmos playback uses verified ZarzSession (apple-music@1.5.2).",
     )
 
     override fun getAvailableQualities(): List<QualityOption> = listOf(

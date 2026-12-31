@@ -12,9 +12,11 @@ import com.music.aurabeat.data.providers.core.PlaybackCapabilities
 import com.music.aurabeat.data.providers.core.PlaybackSource
 import com.music.aurabeat.data.providers.core.ProviderAlbum
 import com.music.aurabeat.data.providers.core.ProviderArtist
+import com.music.aurabeat.data.providers.core.ProviderAuthState
 import com.music.aurabeat.data.providers.core.ProviderCapability
 import com.music.aurabeat.data.providers.core.ProviderConfig
 import com.music.aurabeat.data.providers.core.ProviderConnectionResult
+import com.music.aurabeat.data.providers.core.ProviderCredentials
 import com.music.aurabeat.data.providers.core.ProviderDescriptor
 import com.music.aurabeat.data.providers.core.ProviderError
 import com.music.aurabeat.data.providers.core.ProviderHttpClient
@@ -24,6 +26,8 @@ import com.music.aurabeat.data.providers.core.ProviderSourceRef
 import com.music.aurabeat.data.providers.core.ProviderTestStatus
 import com.music.aurabeat.data.providers.core.ProviderTrack
 import com.music.aurabeat.data.providers.core.QualityOption
+import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.ZarzSession
 import io.ktor.http.encodeURLParameter
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Clock
@@ -42,6 +46,7 @@ import kotlin.time.Clock
  */
 class DeezerProviderAdapter(
     private val http: ProviderHttpClient = ProviderHttpClient(),
+    private val session: ZarzSession = ZarzSession("deezer@1.3.5") { LosslessProvider.userAgent },
 ) : MusicProvider {
 
     override val descriptor = ProviderDescriptor(
@@ -68,8 +73,42 @@ class DeezerProviderAdapter(
 
     override suspend fun initialize(config: ProviderConfig): ProviderResult<Unit> {
         this.config = config
+        session.reload()
         return ProviderResult.Success(Unit)
     }
+
+    override suspend fun authenticate(credentials: ProviderCredentials): ProviderResult<ProviderAuthState> {
+        return when (credentials) {
+            is ProviderCredentials.SessionGrant -> runCatching { session.completeGrant(credentials.grant) }.fold(
+                onSuccess = { ProviderResult.Success(authState()) },
+                onFailure = { ProviderResult.Failure(ProviderError.fromThrowable(PROVIDER_ID, it)) },
+            )
+            ProviderCredentials.None -> {
+                session.forget()
+                ProviderResult.Success(authState())
+            }
+            else -> ProviderResult.Failure(ProviderError.NotSupported(PROVIDER_ID, "Deezer requires a signed session grant"))
+        }
+    }
+
+    override suspend fun refreshAuthentication(): ProviderResult<ProviderAuthState> {
+        val renewed = runCatching { session.renewNow() }.getOrNull()
+        return if (renewed != null) {
+            ProviderResult.Success(authState())
+        } else {
+            ProviderResult.Failure(ProviderError.VerificationRequired(PROVIDER_ID, "Deezer session requires verification"))
+        }
+    }
+
+    override fun isAuthenticated(): Boolean = session.verified.value
+
+    override fun authState(): ProviderAuthState = ProviderAuthState(
+        isAuthenticated = session.verified.value,
+        method = "zarz_signed_session",
+        expiresAtEpochMs = session.expiresAtMs.value,
+        requiresUserAction = !session.verified.value,
+        message = if (session.verified.value) "Verified (deezer@1.3.5)" else "Signed session verification required",
+    )
 
     override suspend fun dispose() {
         http.cancelAllRequests()
