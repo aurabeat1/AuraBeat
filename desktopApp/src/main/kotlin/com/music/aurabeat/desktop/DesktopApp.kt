@@ -4848,12 +4848,10 @@ fun AurabeatDesktopApp() {
                                     onTestSource = { candidate ->
                                         sourceStatus = sourceStatus + (candidate.id to "Checking source…")
                                         scope.launch {
-                                            val health = when {
-                                                DesktopUnifiedProviders.isUnifiedConfig(candidate) ->
-                                                    DesktopUnifiedProviders.health(candidate)
-                                                candidate.kind == DesktopSourceKind.ADDON ->
-                                                    DesktopAddonSource.health(candidate)
-                                                else -> DesktopModuleSource.health(candidate)
+                                            val health = if (candidate.kind == DesktopSourceKind.ADDON) {
+                                                DesktopAddonSource.health(candidate)
+                                            } else {
+                                                DesktopModuleSource.health(candidate)
                                             }
                                             health.fold(
                                                 onSuccess = { sourceStatus = sourceStatus + (candidate.id to it) },
@@ -7117,36 +7115,6 @@ private fun DesktopSettingsScreen(
     val tidalUntil by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.expiresAtMs.collectAsState()
     val qobuzUntil by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.expiresAtMs.collectAsState()
     val losslessUntil = mapOf(DesktopSourceKind.TIDAL to tidalUntil, DesktopSourceKind.QOBUZ to qobuzUntil)
-    val beatportVerified by DesktopUnifiedProviders.beatportSession.verified.collectAsState()
-    val amazonVerified by DesktopUnifiedProviders.amazonSession.verified.collectAsState()
-    val appleMusicVerified by DesktopUnifiedProviders.appleMusicSession.verified.collectAsState()
-    val deezerVerified by DesktopUnifiedProviders.deezerSession.verified.collectAsState()
-    val unifiedVerified = mapOf(
-        DesktopUnifiedProviders.BEATPORT_ID to beatportVerified,
-        DesktopUnifiedProviders.AMAZON_ID to amazonVerified,
-        DesktopUnifiedProviders.APPLE_MUSIC_ID to appleMusicVerified,
-        DesktopUnifiedProviders.DEEZER_ID to deezerVerified,
-    )
-    val beatportExpired by DesktopUnifiedProviders.beatportSession.expired.collectAsState()
-    val amazonExpired by DesktopUnifiedProviders.amazonSession.expired.collectAsState()
-    val appleMusicExpired by DesktopUnifiedProviders.appleMusicSession.expired.collectAsState()
-    val deezerExpired by DesktopUnifiedProviders.deezerSession.expired.collectAsState()
-    val unifiedExpired = mapOf(
-        DesktopUnifiedProviders.BEATPORT_ID to beatportExpired,
-        DesktopUnifiedProviders.AMAZON_ID to amazonExpired,
-        DesktopUnifiedProviders.APPLE_MUSIC_ID to appleMusicExpired,
-        DesktopUnifiedProviders.DEEZER_ID to deezerExpired,
-    )
-    val beatportUntil by DesktopUnifiedProviders.beatportSession.expiresAtMs.collectAsState()
-    val amazonUntil by DesktopUnifiedProviders.amazonSession.expiresAtMs.collectAsState()
-    val appleMusicUntil by DesktopUnifiedProviders.appleMusicSession.expiresAtMs.collectAsState()
-    val deezerUntil by DesktopUnifiedProviders.deezerSession.expiresAtMs.collectAsState()
-    val unifiedUntil = mapOf(
-        DesktopUnifiedProviders.BEATPORT_ID to beatportUntil,
-        DesktopUnifiedProviders.AMAZON_ID to amazonUntil,
-        DesktopUnifiedProviders.APPLE_MUSIC_ID to appleMusicUntil,
-        DesktopUnifiedProviders.DEEZER_ID to deezerUntil,
-    )
     val verifyScope = rememberCoroutineScope()
     // The row being verified: cancelled without a session, its switch goes back off. The switch is the only
     // control, as on the phones: on always verifies afresh, off drops the session.
@@ -7167,22 +7135,15 @@ private fun DesktopSettingsScreen(
     }
     fun verifyLossless(config: DesktopSourceConfig) {
         val kind = config.kind
-        val zarzUnified = DesktopUnifiedProviders.isZarzBacked(config)
         verifying?.second?.cancel()
         verifyError = null
-        if (zarzUnified) {
-            DesktopUnifiedProviders.sessionFor(config.id)?.forget()
-        } else {
-            DesktopLossless.provider(kind).session.forget()
-        }
+        DesktopLossless.provider(kind).session.forget()
         val job = verifyScope.launch {
-            runCatching {
-                if (zarzUnified) DesktopUnifiedProviders.verify(config) else DesktopLossless.verify(kind)
-            }
+            runCatching { DesktopLossless.verify(kind) }
                 .onSuccess { verifying = null }
                 .onFailure {
                     if (it !is kotlinx.coroutines.CancellationException) {
-                        DesktopTrackLog.log("${config.displayName}: verification failed: ${it.message}")
+                        DesktopTrackLog.log("${kind.label}: verification failed: ${it.message}")
                         verifyError = it.userFailureMessage()
                     }
                 }
@@ -7190,9 +7151,10 @@ private fun DesktopSettingsScreen(
         verifying = config to job
     }
     verifying?.let { (config, job) ->
+        val kind = config.kind
         AlertDialog(
             onDismissRequest = {},
-            title = { Text(DesktopStrings.format("lossless_verify_title", config.displayName, fallback = "Verify ${config.displayName}")) },
+            title = { Text(DesktopStrings.format("lossless_verify_title", kind.label, fallback = "Verify ${kind.label}")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -7217,11 +7179,11 @@ private fun DesktopSettingsScreen(
         )
     }
     val sourceProbeKey = sourceConfigs
-        .filter { it.enabled && it.kind.needsServer && it.isComplete }
+        .filter { it.kind.needsServer && it.isComplete }
         .joinToString { "${it.id}@${it.baseUrl}" }
     LaunchedEffect(sourceProbeKey) {
         sourceConfigs
-            .filter { it.enabled && it.kind.needsServer && it.isComplete }
+            .filter { it.kind.needsServer && it.isComplete }
             .forEach(onTestSource)
     }
     // Wider by the category list down its side.
@@ -8006,23 +7968,11 @@ private fun DesktopSettingsScreen(
                                     losslessExpired[config.kind] == true -> DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
                                     else -> DesktopStrings["lossless_verify_on_enable", "Verifies when turned on"]
                                 }
-                            } else if (DesktopUnifiedProviders.isZarzBacked(config)) {
-                                when {
-                                    config.enabled && unifiedVerified[config.id] == true ->
-                                        (unifiedUntil[config.id]?.let { until ->
-                                            val at = com.music.aurabeat.platform.localDateTime(until)
-                                            DesktopStrings.format("lossless_verified_until", at, fallback = "Verified · until $at")
-                                        } ?: DesktopStrings["lossless_verified", "Verified"]) + " · ${DesktopUnifiedProviders.subtitleFor(config)}"
-                                    unifiedExpired[config.id] == true -> DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
-                                    else -> DesktopStrings["lossless_verify_on_enable", "Verifies when turned on"]
-                                }
                             } else {
                                 sourceStatus[config.id]
                             },
-                            skippedByQuality = config.enabled && !DesktopSourceRegistry.permits(audioQuality, config),
+                            skippedByQuality = config.enabled && !audioQuality.permits(config.kind),
                             onEdit = when {
-                                DesktopUnifiedProviders.needsUserServerConfig(config) -> ({ editingSource = config })
-                                DesktopUnifiedProviders.isUnifiedConfig(config) -> ({ onTestSource(config) })
                                 config.kind.needsServer && config.id != NIGHTLY_SOURCE_ID -> ({ editingSource = config })
                                 else -> null
                             },
@@ -8033,8 +7983,6 @@ private fun DesktopSettingsScreen(
                                     onSourceEnabledChange(config, it)
                                     if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
                                         if (it) verifyLossless(config) else DesktopLossless.provider(config.kind).session.forget()
-                                    } else if (DesktopUnifiedProviders.isZarzBacked(config)) {
-                                        if (it) verifyLossless(config) else DesktopUnifiedProviders.sessionFor(config.id)?.forget()
                                     }
                                 }
                             },
@@ -8264,7 +8212,6 @@ private fun DesktopSourceSettingsRow(
                     // worth saying, or the row reads as enabled and silently unused.
                     skippedByQuality -> "Skipped at this audio quality"
                     status != null -> status
-                    DesktopUnifiedProviders.isUnifiedConfig(config) -> DesktopUnifiedProviders.subtitleFor(config)
                     !config.isComplete -> "Setup required"
                     config.kind.needsServer -> "Checking…"
                     else -> config.kind.detail

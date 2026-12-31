@@ -117,23 +117,6 @@ internal object DesktopSourceRegistry {
         override suspend fun matches(song: Song): List<Song> = DesktopJioSaavn.matches(song)
     }
 
-    private class UnifiedAdapter(
-        override val config: DesktopSourceConfig,
-    ) : SourceAdapter {
-        override val descriptor: DesktopSourceDescriptor
-            get() = config.descriptor()
-
-        val canSearch: Boolean get() = DesktopUnifiedProviders.isPlayable(config)
-
-        override fun owns(song: Song): Boolean = DesktopUnifiedProviders.owns(config, song)
-
-        override suspend fun resolve(song: Song, quality: String?): Result<DesktopStream?> =
-            DesktopUnifiedProviders.stream(config, song, quality)
-
-        override suspend fun matches(song: Song): List<Song> =
-            DesktopUnifiedProviders.matches(config, song)
-    }
-
     private class LosslessAdapter(
         override val config: DesktopSourceConfig,
     ) : SourceAdapter {
@@ -214,21 +197,13 @@ internal object DesktopSourceRegistry {
 
     private fun configs(): List<DesktopSourceConfig> = DesktopPersistence().sourceConfigs()
 
-    /** Whether [quality] permits [config] to serve streams. */
-    internal fun permits(quality: DesktopAudioQuality, config: DesktopSourceConfig): Boolean = when {
-        DesktopUnifiedProviders.isLossyPlayable(config) ->
-            quality == DesktopAudioQuality.LOSSLESS || quality == DesktopAudioQuality.HIGH
-        DesktopUnifiedProviders.isUnifiedConfig(config) && !DesktopUnifiedProviders.isPlayable(config) -> false
-        else -> quality.permits(config.kind)
-    }
-
     /**
      * The sources a *stream* may come from: enabled, complete, and permitted by the ceiling in
      * force.
      */
     private fun playbackAdapters(quality: String?, forDownload: Boolean = false): List<SourceAdapter> {
         val ceiling = ceiling(quality)
-        return adapters(forDownload).filter { permits(ceiling, it.config) }
+        return adapters(forDownload).filter { ceiling.permits(it.config.kind) }
     }
 
     /**
@@ -241,14 +216,14 @@ internal object DesktopSourceRegistry {
             .filter { it.enabled && it.isComplete }
             .filterNot { forDownload && it.kind == DesktopSourceKind.ADDON && !DesktopAddonSource.allowsDownloads(it) }
             .map { config ->
-                when {
-                    DesktopUnifiedProviders.isUnifiedConfig(config) -> UnifiedAdapter(config)
-                    config.kind == DesktopSourceKind.ADDON -> AddonAdapter(config)
-                    config.kind == DesktopSourceKind.CUSTOM_MODULE ||
-                        config.kind == DesktopSourceKind.MODULE -> ModuleAdapter(config)
-                    config.kind == DesktopSourceKind.JIOSAAVN -> JioAdapter(config)
-                    config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ -> LosslessAdapter(config)
-                    else -> YouTubeAdapter(config)
+                when (config.kind) {
+                    DesktopSourceKind.ADDON -> AddonAdapter(config)
+                    DesktopSourceKind.CUSTOM_MODULE,
+                    DesktopSourceKind.MODULE,
+                    -> ModuleAdapter(config)
+                    DesktopSourceKind.JIOSAAVN -> JioAdapter(config)
+                    DesktopSourceKind.TIDAL, DesktopSourceKind.QOBUZ -> LosslessAdapter(config)
+                    DesktopSourceKind.YOUTUBE -> YouTubeAdapter(config)
                 }
             }
 
@@ -269,17 +244,10 @@ internal object DesktopSourceRegistry {
         /** A download: addons that said `allowDownloads: 0` are left out, see [adapters]. */
         forDownload: Boolean = false,
     ): Result<DesktopStream> = runCatching {
-        val unifiedRef = DesktopUnifiedProviders.parseTrack(song.videoId)
-        val available = if (unifiedRef != null) {
-            // An explicitly picked track from Search -> Addons should play even on lower quality rungs.
-            adapters(forDownload)
-        } else {
-            playbackAdapters(quality, forDownload)
-        }
+        val available = playbackAdapters(quality, forDownload)
         val moduleReference = DesktopModuleSource.parseTrack(song.videoId)
         val addonReference = DesktopAddonSource.parseTrack(song.videoId)
         val owned = when {
-            unifiedRef != null -> available.firstOrNull { it is UnifiedAdapter && it.owns(song) }
             addonReference != null -> available.firstOrNull { it.config.id == addonReference.sourceId }
             moduleReference?.sourceId != null -> available.firstOrNull { it.config.id == moduleReference.sourceId }
             moduleReference != null -> available.firstOrNull {
@@ -290,14 +258,13 @@ internal object DesktopSourceRegistry {
             else -> available.firstOrNull { it is LosslessAdapter && it.owns(song) }
         }
         val losslessRow = owned is LosslessAdapter
-        val unifiedRow = owned is UnifiedAdapter
 
         // A row from an addon that is out of the walk only for policy — a download from one whose
         // manifest says `allowDownloads: 0` — is looked up elsewhere, like any other track, rather
         // than refused the way a disabled source's row is.
         val heldBack = addonReference != null && owned == null &&
             configs().any { it.id == addonReference.sourceId && it.enabled && it.isComplete }
-        if (!heldBack && (unifiedRef != null || addonReference != null || moduleReference != null || losslessRow || unifiedRow || song.videoId.startsWith("jiosaavn:"))) {
+        if (!heldBack && (addonReference != null || moduleReference != null || losslessRow || song.videoId.startsWith("jiosaavn:"))) {
             if (owned == null) error("The source for this track is disabled or no longer configured")
             // This path has nothing to race.
             DesktopTrackLog.log(
@@ -379,7 +346,6 @@ internal object DesktopSourceRegistry {
     ): Result<DesktopLiveResolution> = runCatching {
         val available = playbackAdapters(quality)
         val owned = available.any { it.owns(song) } ||
-            DesktopUnifiedProviders.parseTrack(song.videoId) != null ||
             DesktopModuleSource.parseTrack(song.videoId) != null ||
             song.videoId.startsWith("jiosaavn:")
         if (owned) {
@@ -600,16 +566,12 @@ internal object DesktopSourceRegistry {
      * only its own rows.
      */
     suspend fun searchAddons(query: String): List<Song> = coroutineScope {
-        val sources = playbackAdapters(null).filter {
-            it is AddonAdapter || it is LosslessAdapter || (it is UnifiedAdapter && it.canSearch)
-        }
+        val sources = playbackAdapters(null).filter { it is AddonAdapter || it is LosslessAdapter }
         val perSource = sources.map { source ->
             async {
                 withTimeoutOrNull(ADDON_SEARCH_TIMEOUT_MS) {
                     runCatching {
                         when (source) {
-                            is UnifiedAdapter -> DesktopUnifiedProviders.search(source.config, query, ADDON_SEARCH_LIMIT)
-                                .getOrDefault(emptyList())
                             is AddonAdapter -> DesktopAddonSource.search(source.config, query, ADDON_SEARCH_LIMIT)
                                 .getOrDefault(emptyList()).mapNotNull { (it as? SearchResult.Track)?.song }
                             else -> DesktopLossless.search(source.config.kind, query, ADDON_SEARCH_LIMIT)
@@ -624,9 +586,7 @@ internal object DesktopSourceRegistry {
     }
 
     /** Whether the Addons tab has anything to ask. */
-    fun hasAddonSearch(): Boolean = playbackAdapters(null).any {
-        it is AddonAdapter || it is LosslessAdapter || (it is UnifiedAdapter && it.canSearch)
-    }
+    fun hasAddonSearch(): Boolean = playbackAdapters(null).any { it is AddonAdapter || it is LosslessAdapter }
 
     /**
      * A patient second look for a copy that beats the one now playing, or null when nothing could.
@@ -841,8 +801,7 @@ internal object DesktopSourceRegistry {
 
     /** Whether this row has a YouTube upload behind it to go back to. */
     fun hasYouTubeOriginal(song: Song): Boolean =
-        DesktopUnifiedProviders.parseTrack(song.videoId) == null &&
-            DesktopAddonSource.parseTrack(song.videoId) == null &&
+        DesktopAddonSource.parseTrack(song.videoId) == null &&
             DesktopModuleSource.parseTrack(song.videoId) == null &&
             !song.videoId.startsWith("jiosaavn:") &&
             song.videoId.isNotBlank()
@@ -859,7 +818,7 @@ internal object DesktopSourceRegistry {
     private const val DIRECT_LOOKUP_TIMEOUT_MS = 4_000L
     private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
     private const val DIRECT_MISSES_KEPT = 256
-    private const val ADDON_SEARCH_TIMEOUT_MS = 20_000L
+    private const val ADDON_SEARCH_TIMEOUT_MS = 5_000L
     private const val ADDON_SEARCH_LIMIT = 20
 
     /**

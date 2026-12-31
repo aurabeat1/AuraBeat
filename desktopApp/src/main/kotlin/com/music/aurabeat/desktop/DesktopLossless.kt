@@ -41,7 +41,6 @@ internal object DesktopLossless {
         }
         LosslessStore.manifestFile = { name, mpd -> manifestFile(name, mpd) }
         LosslessProvider.all.forEach { it.session.reload() }
-        DesktopUnifiedProviders.reloadSessions()
     }
 
     /** FFmpeg's DASH demuxer opens a local manifest; its segment URLs are absolute. */
@@ -125,11 +124,6 @@ internal object DesktopLossless {
      */
     suspend fun verify(kind: DesktopSourceKind) {
         val provider = provider(kind)
-        verifySession(provider.label, provider.session)
-    }
-
-    /** Shared loopback browser-grant verification for any Zarz-backed provider (Tidal, Qobuz, Beatport, Amazon). */
-    suspend fun verifySession(label: String, session: ZarzSession) {
         val grant = CompletableDeferred<String>()
         // Only the page this call served knows it; any other request to the port is ignored.
         val token = java.util.UUID.randomUUID().toString().replace("-", "")
@@ -144,7 +138,7 @@ internal object DesktopLossless {
                     params["grant"]?.takeIf { it.startsWith("gr_") }?.let(grant::complete)
                     200 to "ok"
                 }
-                else -> 200 to verifyPage(label, challenge, token)
+                else -> 200 to verifyPage(provider.label, challenge, token)
             }
             val bytes = html.toByteArray()
             exchange.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
@@ -155,13 +149,13 @@ internal object DesktopLossless {
         server.start()
         try {
             // A callback the gateway won't accept leaves the page on its postMessage path.
-            challenge = session.verificationUrl("$origin/session-grant")
+            challenge = provider.session.verificationUrl("$origin/session-grant")
             if (challenge.isEmpty()) return
             DesktopExternalLinks.open("$origin/?t=$token").getOrThrow()
-            DesktopTrackLog.log("$label: verification opened in the browser; waiting for it to finish")
+            DesktopTrackLog.log("${provider.label}: verification opened in the browser; waiting for it to finish")
             val received = withTimeout(VERIFY_TIMEOUT_MS) { grant.await() }
-            session.completeGrant(received)
-            DesktopTrackLog.log("$label: verified")
+            provider.session.completeGrant(received)
+            DesktopTrackLog.log("${provider.label}: verified")
         } finally {
             server.stop(1)
         }
