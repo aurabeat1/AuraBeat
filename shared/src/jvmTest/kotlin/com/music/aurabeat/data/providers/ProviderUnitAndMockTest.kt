@@ -372,7 +372,14 @@ class ProviderUnitAndMockTest {
                     Result.success(
                         listOf(
                             SearchResult.Track(
-                                Song(videoId = "yt1", title = "Song One", artist = "Artist One", durationText = "3:10"),
+                                Song(
+                                    videoId = "yt1",
+                                    title = "Song One",
+                                    artist = "Artist One",
+                                    thumbnailUrl = null,
+                                    durationText = "3:10",
+                                    fromAutoplay = false,
+                                ),
                             ),
                         ),
                     )
