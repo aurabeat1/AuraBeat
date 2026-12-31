@@ -7117,6 +7117,24 @@ private fun DesktopSettingsScreen(
     val tidalUntil by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.expiresAtMs.collectAsState()
     val qobuzUntil by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.expiresAtMs.collectAsState()
     val losslessUntil = mapOf(DesktopSourceKind.TIDAL to tidalUntil, DesktopSourceKind.QOBUZ to qobuzUntil)
+    val beatportVerified by DesktopUnifiedProviders.beatportSession.verified.collectAsState()
+    val amazonVerified by DesktopUnifiedProviders.amazonSession.verified.collectAsState()
+    val unifiedVerified = mapOf(
+        DesktopUnifiedProviders.BEATPORT_ID to beatportVerified,
+        DesktopUnifiedProviders.AMAZON_ID to amazonVerified,
+    )
+    val beatportExpired by DesktopUnifiedProviders.beatportSession.expired.collectAsState()
+    val amazonExpired by DesktopUnifiedProviders.amazonSession.expired.collectAsState()
+    val unifiedExpired = mapOf(
+        DesktopUnifiedProviders.BEATPORT_ID to beatportExpired,
+        DesktopUnifiedProviders.AMAZON_ID to amazonExpired,
+    )
+    val beatportUntil by DesktopUnifiedProviders.beatportSession.expiresAtMs.collectAsState()
+    val amazonUntil by DesktopUnifiedProviders.amazonSession.expiresAtMs.collectAsState()
+    val unifiedUntil = mapOf(
+        DesktopUnifiedProviders.BEATPORT_ID to beatportUntil,
+        DesktopUnifiedProviders.AMAZON_ID to amazonUntil,
+    )
     val verifyScope = rememberCoroutineScope()
     // The row being verified: cancelled without a session, its switch goes back off. The switch is the only
     // control, as on the phones: on always verifies afresh, off drops the session.
@@ -7137,15 +7155,22 @@ private fun DesktopSettingsScreen(
     }
     fun verifyLossless(config: DesktopSourceConfig) {
         val kind = config.kind
+        val zarzUnified = DesktopUnifiedProviders.isZarzBacked(config)
         verifying?.second?.cancel()
         verifyError = null
-        DesktopLossless.provider(kind).session.forget()
+        if (zarzUnified) {
+            DesktopUnifiedProviders.sessionFor(config.id)?.forget()
+        } else {
+            DesktopLossless.provider(kind).session.forget()
+        }
         val job = verifyScope.launch {
-            runCatching { DesktopLossless.verify(kind) }
+            runCatching {
+                if (zarzUnified) DesktopUnifiedProviders.verify(config) else DesktopLossless.verify(kind)
+            }
                 .onSuccess { verifying = null }
                 .onFailure {
                     if (it !is kotlinx.coroutines.CancellationException) {
-                        DesktopTrackLog.log("${kind.label}: verification failed: ${it.message}")
+                        DesktopTrackLog.log("${config.displayName}: verification failed: ${it.message}")
                         verifyError = it.userFailureMessage()
                     }
                 }
@@ -7153,10 +7178,9 @@ private fun DesktopSettingsScreen(
         verifying = config to job
     }
     verifying?.let { (config, job) ->
-        val kind = config.kind
         AlertDialog(
             onDismissRequest = {},
-            title = { Text(DesktopStrings.format("lossless_verify_title", kind.label, fallback = "Verify ${kind.label}")) },
+            title = { Text(DesktopStrings.format("lossless_verify_title", config.displayName, fallback = "Verify ${config.displayName}")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -7970,6 +7994,16 @@ private fun DesktopSettingsScreen(
                                     losslessExpired[config.kind] == true -> DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
                                     else -> DesktopStrings["lossless_verify_on_enable", "Verifies when turned on"]
                                 }
+                            } else if (DesktopUnifiedProviders.isZarzBacked(config)) {
+                                when {
+                                    config.enabled && unifiedVerified[config.id] == true ->
+                                        (unifiedUntil[config.id]?.let { until ->
+                                            val at = com.music.aurabeat.platform.localDateTime(until)
+                                            DesktopStrings.format("lossless_verified_until", at, fallback = "Verified · until $at")
+                                        } ?: DesktopStrings["lossless_verified", "Verified"]) + " · ${DesktopUnifiedProviders.subtitleFor(config)}"
+                                    unifiedExpired[config.id] == true -> DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
+                                    else -> DesktopStrings["lossless_verify_on_enable", "Verifies when turned on"]
+                                }
                             } else {
                                 sourceStatus[config.id]
                             },
@@ -7987,6 +8021,8 @@ private fun DesktopSettingsScreen(
                                     onSourceEnabledChange(config, it)
                                     if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
                                         if (it) verifyLossless(config) else DesktopLossless.provider(config.kind).session.forget()
+                                    } else if (DesktopUnifiedProviders.isZarzBacked(config)) {
+                                        if (it) verifyLossless(config) else DesktopUnifiedProviders.sessionFor(config.id)?.forget()
                                     }
                                 }
                             },

@@ -19,6 +19,8 @@ import com.music.aurabeat.data.providers.core.ProviderCredentials
 import com.music.aurabeat.data.providers.core.ProviderResult
 import com.music.aurabeat.data.providers.matching.UnifiedTrackMatcher
 import com.music.aurabeat.data.providers.streaming.AudioFormatInspector
+import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.ZarzSession
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -48,6 +50,8 @@ internal object DesktopUnifiedProviders {
 
     private val mutex = Mutex()
     private val instances = LinkedHashMap<String, Pair<DesktopSourceConfig, MusicProvider>>()
+    val beatportSession: ZarzSession by lazy { ZarzSession("beatport@1.0.0") { LosslessProvider.userAgent } }
+    val amazonSession: ZarzSession by lazy { ZarzSession("amzn@2.3.12") { LosslessProvider.userAgent } }
     private val desktopAuthStore: ProviderAuthStore by lazy {
         val persistence = DesktopPersistence()
         ProviderAuthStore(
@@ -74,10 +78,31 @@ internal object DesktopUnifiedProviders {
         else -> null
     }
 
+    /** Whether this unified provider uses the same ZarzSession browser check as Tidal and Qobuz. */
+    fun isZarzBacked(config: DesktopSourceConfig): Boolean =
+        config.id == BEATPORT_ID || config.id == AMAZON_ID
+
+    fun sessionFor(configId: String): ZarzSession? = when (configId) {
+        BEATPORT_ID -> beatportSession
+        AMAZON_ID -> amazonSession
+        else -> null
+    }
+
+    suspend fun verify(config: DesktopSourceConfig) {
+        val session = sessionFor(config.id) ?: error("${config.displayName} does not use browser verification")
+        DesktopLossless.verifySession(config.displayName, session)
+    }
+
+    fun reloadSessions() {
+        beatportSession.reload()
+        amazonSession.reload()
+    }
+
     /** Whether this unified provider can return playable full-length audio streams. */
     fun isPlayable(config: DesktopSourceConfig): Boolean = when (config.id) {
         SOUNDCLOUD_ID -> true
         JELLYFIN_ID -> config.baseUrl.isNotBlank() && config.apiKey.isNotBlank()
+        BEATPORT_ID -> beatportSession.verified.value
         else -> false
     }
 
@@ -94,8 +119,8 @@ internal object DesktopUnifiedProviders {
         APPLE_MUSIC_ID -> "Catalog metadata · 30s preview only without server"
         DEEZER_ID -> "Metadata & ISRC only · full FLAC requires auth runtime"
         SPOTIFY_ID -> "Metadata only · Bearer token required"
-        AMAZON_ID -> "Requires signed session verification"
-        BEATPORT_ID -> "Requires signed session verification"
+        AMAZON_ID -> if (amazonSession.verified.value) "Verified · catalog runtime not yet available on Desktop" else "Verifies when turned on · lossless & Dolby Atmos"
+        BEATPORT_ID -> if (beatportSession.verified.value) "Verified · FLAC & AAC 256 kbps" else "Verifies when turned on · lossless FLAC & AAC"
         BUGS_ID -> "Metadata only · Korean catalogue"
         MELON_ID -> "Metadata only · Korean catalogue"
         GENIE_ID -> "Metadata only · Korean catalogue"
@@ -213,8 +238,8 @@ internal object DesktopUnifiedProviders {
                 APPLE_MUSIC_ID -> AppleMusicProviderAdapter()
                 DEEZER_ID -> DeezerProviderAdapter()
                 SPOTIFY_ID -> SpotifyWebProviderAdapter()
-                AMAZON_ID -> AmazonMusicProviderAdapter()
-                BEATPORT_ID -> BeatportProviderAdapter()
+                AMAZON_ID -> AmazonMusicProviderAdapter(session = amazonSession)
+                BEATPORT_ID -> BeatportProviderAdapter(session = beatportSession)
                 BUGS_ID -> BugsMusicProviderAdapter()
                 MELON_ID -> MelonMusicProviderAdapter()
                 GENIE_ID -> GenieMusicProviderAdapter()
