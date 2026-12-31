@@ -63,7 +63,7 @@ class ProviderCache(
             return false
         }
         val key = buildKey(providerId, category, rawKey)
-        val entry = Entry(
+        val entry = Entry<Any>(
             value = value,
             expiresAtMs = clockMs() + ttlMs,
             namespace = providerId.lowercase(),

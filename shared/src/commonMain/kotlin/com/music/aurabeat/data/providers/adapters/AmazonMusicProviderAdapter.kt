@@ -12,6 +12,7 @@ import com.music.aurabeat.data.providers.core.ProviderCredentials
 import com.music.aurabeat.data.providers.core.ProviderDescriptor
 import com.music.aurabeat.data.providers.core.ProviderError
 import com.music.aurabeat.data.providers.core.ProviderResult
+import com.music.aurabeat.data.providers.core.ProviderTestStatus
 import com.music.aurabeat.data.providers.core.ProviderTrack
 import com.music.aurabeat.data.providers.core.QualityOption
 import com.music.aurabeat.data.sources.lossless.LosslessProvider

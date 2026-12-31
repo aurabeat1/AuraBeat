@@ -2,6 +2,7 @@ package com.music.aurabeat.data.providers.adapters
 
 import com.music.aurabeat.data.YtMusicRepository
 import com.music.aurabeat.data.innertube.StreamResolver
+import com.music.aurabeat.data.model.BrowseType
 import com.music.aurabeat.data.model.SearchFilter
 import com.music.aurabeat.data.model.SearchResult
 import com.music.aurabeat.data.providers.core.AudioQualityTier
@@ -110,7 +111,7 @@ class YouTubeMusicProviderAdapter(
                             artists = song.artist.split(',', '&').map(String::trim).filter(String::isNotBlank),
                             album = song.albumName,
                             durationMs = TrackMatcher.secondsOf(song.durationText)?.times(1000L),
-                            artworkUrl = song.thumbnailUrl.takeIf { it.isNotBlank() },
+                            artworkUrl = song.thumbnailUrl?.takeIf { it.isNotBlank() },
                             explicit = song.isExplicit,
                             qualityTier = AudioQualityTier.HIGH,
                             isPlayable = true,
@@ -139,16 +140,17 @@ class YouTubeMusicProviderAdapter(
         if (q.isEmpty()) return ProviderResult.Success(emptyList())
         return searchFn(q, SearchFilter.ALBUMS).fold(
             onSuccess = { results ->
-                val albums = results.filterIsInstance<SearchResult.AlbumResult>()
+                val albums = results.filterIsInstance<SearchResult.Browse>()
+                    .map { it.item }
+                    .filter { it.type == BrowseType.ALBUM }
                     .take(limit.coerceIn(1, 30))
                     .map { item ->
                         ProviderAlbum(
                             providerId = PROVIDER_ID,
                             providerAlbumId = item.browseId,
                             title = item.title,
-                            artists = listOfNotNull(item.artist.takeIf { it.isNotBlank() }),
-                            artworkUrl = item.thumbnailUrl.takeIf { it.isNotBlank() },
-                            releaseDate = item.year,
+                            artists = listOfNotNull(item.subtitle.takeIf { it.isNotBlank() }),
+                            artworkUrl = item.thumbnailUrl?.takeIf { it.isNotBlank() },
                         )
                     }
                 ProviderResult.Success(albums)
@@ -166,14 +168,16 @@ class YouTubeMusicProviderAdapter(
         if (q.isEmpty()) return ProviderResult.Success(emptyList())
         return searchFn(q, SearchFilter.ARTISTS).fold(
             onSuccess = { results ->
-                val artists = results.filterIsInstance<SearchResult.ArtistResult>()
+                val artists = results.filterIsInstance<SearchResult.Browse>()
+                    .map { it.item }
+                    .filter { it.type == BrowseType.ARTIST }
                     .take(limit.coerceIn(1, 30))
                     .map { item ->
                         ProviderArtist(
                             providerId = PROVIDER_ID,
                             providerArtistId = item.browseId,
-                            name = item.name,
-                            imageUrl = item.thumbnailUrl.takeIf { it.isNotBlank() },
+                            name = item.title,
+                            imageUrl = item.thumbnailUrl?.takeIf { it.isNotBlank() },
                         )
                     }
                 ProviderResult.Success(artists)

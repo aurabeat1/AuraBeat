@@ -394,7 +394,7 @@ class SoundCloudProviderAdapter(
     override fun cancelRequest(requestId: String): Boolean = http.cancelRequest(requestId)
 
     private suspend fun scGet(path: String, requestId: String?): ProviderResult<String> {
-        repeat(2) { attempt ->
+        for (attempt in 0 until 2) {
             val cid = when (val r = ensureClientId(requestId)) {
                 is ProviderResult.Success -> r.value
                 is ProviderResult.Failure -> return r
