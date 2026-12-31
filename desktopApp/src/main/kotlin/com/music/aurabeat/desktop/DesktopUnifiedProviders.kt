@@ -11,6 +11,7 @@ import com.music.aurabeat.data.providers.adapters.JellyfinProviderAdapter
 import com.music.aurabeat.data.providers.adapters.MelonMusicProviderAdapter
 import com.music.aurabeat.data.providers.adapters.SoundCloudProviderAdapter
 import com.music.aurabeat.data.providers.adapters.SpotifyWebProviderAdapter
+import com.music.aurabeat.data.providers.authentication.ProviderAuthStore
 import com.music.aurabeat.data.providers.core.AudioQualityTier
 import com.music.aurabeat.data.providers.core.MusicProvider
 import com.music.aurabeat.data.providers.core.ProviderConfig
@@ -47,6 +48,13 @@ internal object DesktopUnifiedProviders {
 
     private val mutex = Mutex()
     private val instances = LinkedHashMap<String, Pair<DesktopSourceConfig, MusicProvider>>()
+    private val desktopAuthStore: ProviderAuthStore by lazy {
+        val persistence = DesktopPersistence()
+        ProviderAuthStore(
+            readBacking = { key -> persistence.string("unified_auth_$key").takeIf(String::isNotBlank) },
+            writeBacking = { key, value -> persistence.saveString("unified_auth_$key", value.orEmpty()) },
+        )
+    }
 
     fun isUnifiedId(id: String): Boolean = id.startsWith(ID_PREFIX)
 
@@ -81,7 +89,7 @@ internal object DesktopUnifiedProviders {
 
     /** Truthful capability subtitle shown in the existing Sources row when no live status is set. */
     fun subtitleFor(config: DesktopSourceConfig): String = when (config.id) {
-        SOUNDCLOUD_ID -> "Direct streams (AAC/Opus/MP3) · click to test"
+        SOUNDCLOUD_ID -> "Direct streams (AAC/Opus/MP3) · click to test playback"
         JELLYFIN_ID -> if (config.baseUrl.isBlank()) "Setup required · click to configure server" else "Self-hosted server · Original/FLAC/MP3"
         APPLE_MUSIC_ID -> "Catalog metadata · 30s preview only without server"
         DEEZER_ID -> "Metadata & ISRC only · full FLAC requires auth runtime"
@@ -200,8 +208,8 @@ internal object DesktopUnifiedProviders {
             if (cached != null && cached.first == config) return@withLock cached.second
             cached?.second?.let { runCatching { it.dispose() } }
             val created: MusicProvider = when (config.id) {
-                SOUNDCLOUD_ID -> SoundCloudProviderAdapter()
-                JELLYFIN_ID -> JellyfinProviderAdapter()
+                SOUNDCLOUD_ID -> SoundCloudProviderAdapter(authStore = desktopAuthStore)
+                JELLYFIN_ID -> JellyfinProviderAdapter(authStore = desktopAuthStore)
                 APPLE_MUSIC_ID -> AppleMusicProviderAdapter()
                 DEEZER_ID -> DeezerProviderAdapter()
                 SPOTIFY_ID -> SpotifyWebProviderAdapter()

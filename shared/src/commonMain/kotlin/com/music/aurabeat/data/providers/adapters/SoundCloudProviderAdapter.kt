@@ -109,22 +109,46 @@ class SoundCloudProviderAdapter(
 
     override suspend fun testConnection(): ProviderConnectionResult {
         val started = Clock.System.now().toEpochMilliseconds()
-        return ensureClientId(null).fold(
-            onSuccess = {
+        val cidResult = ensureClientId(null)
+        if (cidResult is ProviderResult.Failure) {
+            return ProviderConnectionResult(
+                ok = false,
+                status = ProviderTestStatus.FAIL,
+                latencyMs = Clock.System.now().toEpochMilliseconds() - started,
+                message = cidResult.error.message,
+                error = cidResult.error,
+            )
+        }
+        val tracksResult = searchTracks("daft punk", limit = 3)
+        val playable = tracksResult.getOrNull().orEmpty().firstOrNull { it.isPlayable }
+            ?: return ProviderConnectionResult(
+                ok = false,
+                status = ProviderTestStatus.FAIL,
+                latencyMs = Clock.System.now().toEpochMilliseconds() - started,
+                message = tracksResult.errorOrNull()?.message ?: "SoundCloud returned no playable tracks",
+                error = tracksResult.errorOrNull(),
+            )
+        val streamResult = getStream(playable.providerTrackId)
+        val elapsed = Clock.System.now().toEpochMilliseconds() - started
+        return streamResult.fold(
+            onSuccess = { src ->
+                val fmt = listOfNotNull(src.codec?.uppercase(), src.bitrateKbps?.let { "${it}k" }, src.transport?.uppercase())
+                    .joinToString(" ")
+                    .ifBlank { "audio" }
                 ProviderConnectionResult(
                     ok = true,
                     status = ProviderTestStatus.PASS,
-                    latencyMs = Clock.System.now().toEpochMilliseconds() - started,
-                    message = "SoundCloud client session ready",
+                    latencyMs = elapsed,
+                    message = "Playback ready · $fmt (${elapsed}ms)",
                 )
             },
-            onFailure = {
+            onFailure = { err ->
                 ProviderConnectionResult(
                     ok = false,
                     status = ProviderTestStatus.FAIL,
-                    latencyMs = Clock.System.now().toEpochMilliseconds() - started,
-                    message = it.message,
-                    error = it,
+                    latencyMs = elapsed,
+                    message = "Stream check failed: ${err.message}",
+                    error = err,
                 )
             },
         )
@@ -364,6 +388,10 @@ class SoundCloudProviderAdapter(
                             bitrateKbps = kbps,
                             qualityTier = if ((kbps ?: 0) >= 160) AudioQualityTier.STANDARD else AudioQualityTier.STANDARD,
                             durationSec = durationSec,
+                            requiredHeaders = mapOf(
+                                "User-Agent" to USER_AGENT,
+                                "Accept" to "*/*",
+                            ),
                         ),
                     )
                 }

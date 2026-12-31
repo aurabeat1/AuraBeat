@@ -269,10 +269,15 @@ internal object DesktopSourceRegistry {
         /** A download: addons that said `allowDownloads: 0` are left out, see [adapters]. */
         forDownload: Boolean = false,
     ): Result<DesktopStream> = runCatching {
-        val available = playbackAdapters(quality, forDownload)
+        val unifiedRef = DesktopUnifiedProviders.parseTrack(song.videoId)
+        val available = if (unifiedRef != null) {
+            // An explicitly picked track from Search -> Addons should play even on lower quality rungs.
+            adapters(forDownload)
+        } else {
+            playbackAdapters(quality, forDownload)
+        }
         val moduleReference = DesktopModuleSource.parseTrack(song.videoId)
         val addonReference = DesktopAddonSource.parseTrack(song.videoId)
-        val unifiedRef = DesktopUnifiedProviders.parseTrack(song.videoId)
         val owned = when {
             unifiedRef != null -> available.firstOrNull { it is UnifiedAdapter && it.owns(song) }
             addonReference != null -> available.firstOrNull { it.config.id == addonReference.sourceId }
@@ -854,7 +859,7 @@ internal object DesktopSourceRegistry {
     private const val DIRECT_LOOKUP_TIMEOUT_MS = 4_000L
     private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
     private const val DIRECT_MISSES_KEPT = 256
-    private const val ADDON_SEARCH_TIMEOUT_MS = 5_000L
+    private const val ADDON_SEARCH_TIMEOUT_MS = 20_000L
     private const val ADDON_SEARCH_LIMIT = 20
 
     /**

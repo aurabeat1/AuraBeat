@@ -7181,11 +7181,11 @@ private fun DesktopSettingsScreen(
         )
     }
     val sourceProbeKey = sourceConfigs
-        .filter { it.kind.needsServer && it.isComplete }
+        .filter { it.enabled && it.kind.needsServer && it.isComplete }
         .joinToString { "${it.id}@${it.baseUrl}" }
     LaunchedEffect(sourceProbeKey) {
         sourceConfigs
-            .filter { it.kind.needsServer && it.isComplete }
+            .filter { it.enabled && it.kind.needsServer && it.isComplete }
             .forEach(onTestSource)
     }
     // Wider by the category list down its side.
