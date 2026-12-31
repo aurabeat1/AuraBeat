@@ -275,7 +275,9 @@ class ModuleSource(
                 kbpsInferred = trackMeta?.bitrate == null,
             )
             val playsAtmos = DeviceCodecs.atmosPlayable
-            if (unplayable(format, atmosAllowed = playsAtmos && AppSettings.dolbyAtmos.value)) {
+            val atmosAllowed = playsAtmos && request !is StreamRequest.HiRes &&
+                (request is StreamRequest.DolbyAtmos || AppSettings.dolbyAtmos.value)
+            if (unplayable(format, atmosAllowed = atmosAllowed)) {
                 val why = if (playsAtmos) {
                     "which is switched off in Settings"
                 } else {
@@ -356,7 +358,7 @@ class ModuleSource(
      */
     private fun settingsFor(request: StreamRequest): Map<String, String> = mapOf(
         "quality" to request.tier,
-        "fallbackMode" to if (request is StreamRequest.Lossless) "strict" else "flexible",
+        "fallbackMode" to if (request.wantsLossless) "strict" else "flexible",
         // Whether an immersive rendition is wanted at all, which the tier
         // above cannot express: `LOSSLESS` is a statement about bit-exactness
         // and Atmos is not bit-exact, so a module reading only the tier has to
@@ -370,12 +372,18 @@ class ModuleSource(
         // ignore anything it is handed — the Tidal one ignores the tier and
         // asks its backend for `MAX` regardless — so this is the polite ask
         // and the check on the response is the guarantee.
-        "dolbyAtmos" to (DeviceCodecs.atmosPlayable && AppSettings.dolbyAtmos.value).toString(),
+        "dolbyAtmos" to (
+            DeviceCodecs.atmosPlayable && request !is StreamRequest.HiRes &&
+                (request is StreamRequest.DolbyAtmos || AppSettings.dolbyAtmos.value)
+            ).toString(),
     )
 
     private val StreamRequest.tier: String
         get() = when (this) {
-            is StreamRequest.Lossless -> LOSSLESS
+            is StreamRequest.Lossless,
+            is StreamRequest.HiRes,
+            is StreamRequest.DolbyAtmos,
+            -> LOSSLESS
             is StreamRequest.Best -> HIGH
             is StreamRequest.Capped -> if (maxKbps <= LOW_CEILING_KBPS) LOW else HIGH
         }
