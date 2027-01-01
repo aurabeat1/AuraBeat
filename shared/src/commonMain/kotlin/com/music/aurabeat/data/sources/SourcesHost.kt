@@ -15,8 +15,8 @@ interface SourcesHost {
     /** Whether this device can decode E-AC-3 JOC (Dolby Atmos). */
     val playsDolbyAtmos: Boolean get() = false
 
-    /** Whether this platform can play a source of [kind] at all. Addons and YouTube always can. */
-    fun supports(kind: SourceKind): Boolean = kind == SourceKind.ADDON || kind == SourceKind.YOUTUBE || kind.isLossless
+    /** Whether this platform can play a source of [kind] at all. Addons, AMDL and YouTube always can. */
+    fun supports(kind: SourceKind): Boolean = kind == SourceKind.ADDON || kind == SourceKind.AMDL || kind == SourceKind.YOUTUBE || kind.isLossless
 
     /** Builds the kinds the shared code can't (modules, JioSaavn); null when [supports] says no. */
     fun build(config: SourceConfig): MusicSource? = null

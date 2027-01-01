@@ -1,0 +1,146 @@
+﻿cmd : Picked up JAVA_TOOL_OPTIONS: -Dskiko.renderApi=SOFTWARE
+At line:1 char:122
++ ... } catch {}; cmd /c "cd c:\Users\amardeep\Desktop\aurabeat last try && ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Picked up JAVA_...derApi=SOFTWARE:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Starting a Gradle Daemon, 7 busy Daemons could not be reused, use --status for details
+No Android SDK found — building the desktop targets only.
+
+> Configure project :desktopApp
+w: Deprecated Gradle Version
+The used Gradle version (Gradle 8.11.1) is deprecated and will not be supported in future Kotlin Gradle Plugin releases.
+The minimum supported Gradle version will become Gradle 8.14.4 in Kotlin 2.5.0.
+
+This warning can be suppressed in 'gradle.properties':
+    kotlin.suppressGradlePluginWarnings=DeprecatedGradleVersionWarning
+Solution: Please update the Gradle version to at least Gradle 8.14.4.
+
+
+> Task :desktopApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopApp:convertXmlValueResourcesForMain NO-SOURCE
+> Task :desktopApp:copyNonXmlValueResourcesForMain UP-TO-DATE
+> Task :desktopApp:prepareComposeResourcesTaskForMain UP-TO-DATE
+> Task :desktopApp:generateResourceAccessorsForMain UP-TO-DATE
+> Task :desktopApp:generateActualResourceCollectorsForMain UP-TO-DATE
+> Task :desktopApp:generateComposeResClass UP-TO-DATE
+> Task :desktopUi:kmpPartiallyResolvedDependenciesChecker
+> Task :desktopUi:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopUi:convertXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :desktopUi:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :desktopUi:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :desktopUi:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :desktopUi:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :desktopUi:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :desktopUi:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :desktopUi:generateResourceAccessorsForJvmMain NO-SOURCE
+> Task :desktopUi:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :desktopUi:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :desktopUi:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
+> Task :desktopUi:generateResourceAccessorsForJvmSharedMain NO-SOURCE
+> Task :desktopUi:generateActualResourceCollectorsForJvmMain UP-TO-DATE
+> Task :desktopUi:generateComposeResClass UP-TO-DATE
+> Task :desktopUi:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:genLosslessUserAgent UP-TO-DATE
+> Task :shared:compileKotlinJvm UP-TO-DATE
+> Task :shared:compileJvmMainJava NO-SOURCE
+> Task :shared:jvmProcessResources NO-SOURCE
+> Task :shared:processJvmMainResources SKIPPED
+> Task :shared:jvmMainClasses UP-TO-DATE
+> Task :shared:jvmJar UP-TO-DATE
+> Task :desktopUi:compileKotlinJvm UP-TO-DATE
+> Task :desktopUi:compileJvmMainJava NO-SOURCE
+> Task :desktopUi:assembleJvmMainResources UP-TO-DATE
+> Task :desktopUi:jvmProcessResources UP-TO-DATE
+> Task :desktopUi:processJvmMainResources SKIPPED
+> Task :desktopUi:jvmMainClasses UP-TO-DATE
+> Task :desktopUi:jvmJar UP-TO-DATE
+> Task :desktopApp:assembleMainResources UP-TO-DATE
+
+> Task :desktopApp:buildAnalysisNative SKIPPED
+no usable cmake â€” building without the Automix analyser. If cmake is installed, a Gradle daemon started before it was on PATH may be in use: ./gradlew --stop
+
+> Task :desktopApp:buildSpeechNative SKIPPED
+Not on Windows with cmake â€” the mic will use Win+H.
+
+> Task :desktopApp:buildWindowNative SKIPPED
+cmake, Ninja, or a MinGW C++ compiler is unavailable â€” the Windows build will fall back to Compose's frameless window behaviour.
+
+> Task :desktopApp:prepareVosk SKIPPED
+> Task :desktopApp:processResources UP-TO-DATE
+> Task :desktopApp:compileKotlin
+w: Compilation in Kotlin daemon has failed
+Failed to compile with Kotlin daemon : Connection to the Kotlin daemon has been unexpectedly lost. This might be caused by the daemon being killed by another process or the operating system, or by JVM crash.
+Using fallback strategy (kotlin.daemon.useFallbackStrategy=true): Compile without Kotlin daemon.
+Solution: Check the Kotlin daemon or compiler error message for details about the failure and possible ways to fix it. If the problem persists, run './gradlew --stop' and try again. If the problem does not seem to be caused by your build configuration, please report it at https://kotl.in/issue and attach the logs.
+
+
+WARN: Error while reading zip file: C:\Users\amardeep\.gradle\caches\modules-2\files-2.1\com.kohlschutter.junixsocket\junixsocket-core\2.10.1\e0c6f831397cd0c50b9292d9b5763d381fa8a95b\junixsocket-core-2.10.1.pom: java.lang.IllegalArgumentException: Failed requirement.
+java.lang.IllegalArgumentException: Failed requirement.
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.LargeDynamicMappedBuffer.withMappedRangeFrom(LargeDynamicMappedBuffer.kt:65)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.ZipImplementationKt.parseCentralDirectory(ZipImplementation.kt:76)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarHandler.<init>(FastJarHandler.kt:34)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem.myHandlers$lambda$0(FastJarFileSystem.kt:27)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem.myHandlers$lambda$1(FastJarFileSystem.kt:27)
+	at org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentFactoryMap$2.create(ConcurrentFactoryMap.java:174)
+	at org.jetbrains.kotlin.com.intellij.util.containers.ConcurrentFactoryMap.get(ConcurrentFactoryMap.java:40)
+	at org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem.findFileByPath(FastJarFileSystem.kt:60)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.findJarRoot(JvmFrontendPipelinePhase.kt:710)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.contentRootToVirtualFile(JvmFrontendPipelinePhase.kt:695)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.createProjectEnvironment$lambda$0(JvmFrontendPipelinePhase.kt:586)
+	at org.jetbrains.kotlin.cli.jvm.compiler.ClasspathRootsResolver.convertClasspathRoots(ClasspathRootsResolver.kt:83)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.createProjectEnvironment(JvmFrontendPipelinePhase.kt:595)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.createEnvironmentAndSources(JvmFrontendPipelinePhase.kt:204)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:87)
+	at org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase.executePhase(JvmFrontendPipelinePhase.kt:69)
+	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:60)
+	at org.jetbrains.kotlin.cli.pipeline.PipelinePhase.phaseBody(PipelinePhase.kt:50)
+	at org.jetbrains.kotlin.config.phaser.NamedCompilerPhase.invoke(CompilerPhase.kt:102)
+	at org.jetbrains.kotlin.backend.common.phaser.CompositePhase.invoke(PhaseBuilders.kt:22)
+	at org.jetbrains.kotlin.config.phaser.CompilerPhaseKt.invokeToplevel(CompilerPhase.kt:53)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.runPhasedPipeline(AbstractCliPipeline.kt:134)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact(AbstractCliPipeline.kt:88)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.executeAndReturnPipeLineArtifact$default(AbstractCliPipeline.kt:48)
+	at org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline.execute(AbstractCliPipeline.kt:39)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:30)
+	at org.jetbrains.kotlin.cli.jvm.K2JVMCompiler.doExecutePhased(K2JVMCompiler.kt:21)
+	at org.jetbrains.kotlin.cli.common.CLICompiler.exec(CLICompiler.kt:146)
+	at org.jetbrains.kotlin.incremental.IncrementalJvmCompilerRunnerBase.runCompiler(IncrementalJvmCompilerRunnerBase.kt:222)
+	at org.jetbrains.kotlin.incremental.IncrementalJvmCompilerRunnerBase.runCompiler(IncrementalJvmCompilerRunnerBase.kt:53)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.doCompile(IncrementalCompilerRunner.kt:610)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileImpl(IncrementalCompilerRunner.kt:521)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compileNonIncrementally(IncrementalCompilerRunner.kt:366)
+	at org.jetbrains.kotlin.incremental.IncrementalCompilerRunner.compile(IncrementalCompilerRunner.kt:169)
+	at org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl.compileIncrementallyInProcess(JvmCompilationOperationImpl.kt:287)
+	at org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl.compileIncrementallyInProcess(JvmCompilationOperationImpl.kt:55)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.compileInProcess(BaseCompilationOperationImpl.kt:267)
+	at org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl.compileInProcess(JvmCompilationOperationImpl.kt:220)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:91)
+	at org.jetbrains.kotlin.buildtools.internal.BaseCompilationOperationImpl.executeCancellableImpl(BaseCompilationOperationImpl.kt:52)
+	at org.jetbrains.kotlin.buildtools.internal.CancellableBuildOperationImpl.executeImpl(CancellableBuildOperationImpl.kt:58)
+	at org.jetbrains.kotlin.buildtools.internal.BuildOperationImpl.execute(BuildOperationImpl.kt:34)
+	at org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImpl$BuildSessionImpl.executeOperation$lambda$1(KotlinToolchainsImpl.kt:97)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+> Task :desktopApp:compileKotlin
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/desktopApp/src/main/kotlin/com/music/aurabeat/desktop/DesktopApp.kt:2575:78 Elvis operator (?:) always returns the left operand of non-nullable type 'Song'.
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/desktopApp/src/main/kotlin/com/music/aurabeat/desktop/DesktopApp.kt:7127:113 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/desktopApp/src/main/kotlin/com/music/aurabeat/desktop/DesktopMusicVideo.kt:141:49 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :desktopApp:compileJava UP-TO-DATE
+> Task :desktopApp:classes UP-TO-DATE
+> Task :desktopApp:jar
+
+> Task :desktopApp:windowsPortableAssemble
+windowsPortable: verified, but no aurabeat_analysis.dll â€” Automix will not run in this archive. Rebuild with: nix-shell -p cmake pkgsCross.mingwW64.buildPackages.gcc
+w: Detected multiple Kotlin daemon sessions at 
+[Incubating] Problems report is available at: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 7m 11s
+27 actionable tasks: 5 executed, 22 up-to-date

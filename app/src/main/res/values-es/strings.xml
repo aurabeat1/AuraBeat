@@ -256,6 +256,7 @@
     <string name="high">Alta</string>
     <string name="standard">Estándar</string>
     <string name="lossless">Sin pérdida</string>
+    <string name="hi_res_lossless">Audio sin pérdida de alta resolución</string>
     <string name="system">Sistema</string>
     <string name="light">Claro</string>
     <string name="dark">Oscuro</string>

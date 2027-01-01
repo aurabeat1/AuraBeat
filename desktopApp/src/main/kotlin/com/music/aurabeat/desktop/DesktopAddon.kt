@@ -321,13 +321,18 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
 
     /** A playable URL for one of this addon's own track ids. */
     /** [stereoOnly] withholds the `?atmos=` hint; see [DesktopAddonSource.stream]. */
-    suspend fun stream(trackId: String, tier: String, stereoOnly: Boolean = false): Result<DesktopAddonStream> {
+    suspend fun stream(
+        trackId: String,
+        tier: String,
+        stereoOnly: Boolean = false,
+        forceAtmos: Boolean = false,
+    ): Result<DesktopAddonStream> {
         if (apiKey.isNotBlank()) {
             return streams.get(keyOf(trackId)) {
                 fetch<DesktopAddonStream>(endpoint(emptyList(), mapOf("id" to trackId)))
             }
         }
-        val params = settingsFor(tier, stereoOnly)
+        val params = settingsFor(tier, stereoOnly, forceAtmos)
         return streams.get(keyOf(trackId, params.toString())) {
             fetch<DesktopAddonStream>(endpoint(listOf("stream", trackId), params))
         }
@@ -348,7 +353,11 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
     }
 
     /** The query parameters that travel with every request. */
-    private suspend fun settingsFor(tier: String, stereoOnly: Boolean = false): Map<String, String> {
+    private suspend fun settingsFor(
+        tier: String,
+        stereoOnly: Boolean = false,
+        forceAtmos: Boolean = false,
+    ): Map<String, String> {
         val declared = manifest().getOrNull()?.settings.orEmpty()
         val params = LinkedHashMap<String, String>()
         declared.forEach { setting ->
@@ -377,7 +386,7 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
             }
             return params
         }
-        val atmosWanted = DesktopCodecs.supportsDolbyAtmos && DesktopAddonSettings.dolbyAtmosEnabled
+        val atmosWanted = DesktopCodecs.supportsDolbyAtmos && (forceAtmos || DesktopAddonSettings.dolbyAtmosEnabled)
         if (atmosWanted) params.putIfAbsent(ATMOS_KEY, ATMOS_AUTO)
         return params
     }
@@ -747,8 +756,11 @@ internal object DesktopAddonSource {
             ?: return@runCatching null
         refreshPolicy(config)
         val tier = tierFor(quality)
-        val stereoOnly = picked && song.sourceQuality != null && song.sourceQuality != DesktopModuleSource.DOLBY
-        val outcome = client(config).stream(reference.trackId, tier, stereoOnly)
+        val activeCeiling = DesktopMusicSources.ceiling(quality)
+        val stereoOnly = (picked && song.sourceQuality != null && song.sourceQuality != DesktopModuleSource.DOLBY) ||
+            activeCeiling == DesktopAudioQuality.HI_RES_LOSSLESS
+        val forceAtmos = !stereoOnly && activeCeiling == DesktopAudioQuality.DOLBY_ATMOS
+        val outcome = client(config).stream(reference.trackId, tier, stereoOnly, forceAtmos)
         val answer = outcome.getOrNull()
         if (answer == null) {
             // A 404 is the addon saying it does not hold this one, which is a miss, not a fault.

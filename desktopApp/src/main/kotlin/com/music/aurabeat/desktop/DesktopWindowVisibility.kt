@@ -5,6 +5,7 @@ import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.Window
 import java.awt.desktop.AppReopenedListener
+import java.io.File
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,71 @@ internal object DesktopWindowVisibility {
             }.onFailure {
                 DesktopTrackLog.log("DesktopWindowVisibility: failed to register AppReopenedListener: ${it.message}")
             }
+        }
+
+        // Register URI scheme on Windows (only needs to be done once per user)
+        if (DesktopPlatform.isWindows) {
+            registerUriScheme()
+        }
+    }
+
+    /**
+     * Registers the aurabeat:// URI scheme in Windows Registry (HKCU).
+     * This allows the app to receive OAuth/session callbacks from the browser.
+     */
+    private fun registerUriScheme() {
+        if (!DesktopPlatform.isWindows) return
+        
+        try {
+            // Check if already registered
+            val checkCmd = listOf("reg", "query", "HKCU\\Software\\Classes\\aurabeat")
+            val checkProcess = ProcessBuilder(checkCmd).start()
+            if (checkProcess.waitFor() == 0) {
+                return // Already registered
+            }
+
+            val exePath = getExecutablePath()
+            if (exePath.isNullOrBlank()) {
+                DesktopTrackLog.w("aurabeat", "Could not determine executable path for URI registration")
+                return
+            }
+
+            val commands = listOf(
+                listOf("reg", "add", "HKCU\\Software\\Classes\\aurabeat", "/ve", "/d", "URL:AuraBeat Auth", "/f"),
+                listOf("reg", "add", "HKCU\\Software\\Classes\\aurabeat", "/v", "URL Protocol", "/d", "", "/f"),
+                listOf("reg", "add", "HKCU\\Software\\Classes\\aurabeat\\DefaultIcon", "/ve", "/d", "$exePath,0", "/f"),
+                listOf("reg", "add", "HKCU\\Software\\Classes\\aurabeat\\shell\\open\\command", "/ve", "/d", "\"$exePath\" \"%1\"", "/f"),
+            )
+
+            for (cmd in commands) {
+                val pb = ProcessBuilder(cmd)
+                pb.redirectErrorStream = true
+                val process = pb.start()
+                val output = process.inputStream.reader().readText()
+                if (process.waitFor() != 0) {
+                    DesktopTrackLog.w("aurabeat", "Registry command failed: ${cmd.joinToString(" ")}\n$output")
+                }
+            }
+
+            DesktopTrackLog.i("aurabeat", "Registered aurabeat:// URI scheme")
+        } catch (e: Exception) {
+            DesktopTrackLog.w("aurabeat", "Failed to register URI scheme: ${e.message}")
+        }
+    }
+
+    /**
+     * Gets the path to the running executable.
+     */
+    private fun getExecutablePath(): String? {
+        return try {
+            // Try to get from system property first (set by launcher)
+            System.getProperty("aurabeat.exe.path")?.takeIf { it.isNotBlank() }
+                // Fall back to java.home for jpackage'd apps
+                ?: System.getProperty("java.home")?.let { "$it/bin/java.exe" }?.takeIf { File(it).exists() }
+                // Last resort: check common install locations
+                ?: System.getenv("APPDIR")?.let { "$it/AuraBeat.exe" }?.takeIf { File(it).exists() }
+        } catch (e: Exception) {
+            null
         }
     }
 

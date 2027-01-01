@@ -184,12 +184,12 @@ import com.music.aurabeat.ui.screens.libraryLinks
 import com.music.aurabeat.ui.screens.CACHE_FOLDER_BROWSE_ID
 import com.music.aurabeat.ui.screens.ListenTogetherScreen
 import com.music.aurabeat.ui.screens.PartyServerEditor
-import com.music.aurabeat.ui.screens.AmdlPlayerScreen
 import com.music.aurabeat.ui.screens.SignatureApiEditor
 import com.music.aurabeat.ui.screens.SettingsScreen
 import com.music.aurabeat.ui.screens.SourceEditorAlert
 import com.music.aurabeat.ui.screens.SourcesScreen
 import com.music.aurabeat.data.sources.TrackMatcher
+import com.music.aurabeat.data.sources.ExtensionDownloadManager
 import com.music.aurabeat.ui.screens.SpotifyCanvasAuthScreen
 import com.music.aurabeat.ui.screens.SpotifyLibraryScreen
 import com.music.aurabeat.data.spotify.SPOTIFY_PAGE_PREFIX
@@ -545,6 +545,11 @@ class MainActivity : AppCompatActivity() {
         MusicLink.consume(intent)
         com.music.aurabeat.recognition.RecognitionLink.consume(intent)
         com.music.aurabeat.data.sources.LosslessRenewLink.consume(this, intent)
+        // Handle Mornye extension auth callback deep links
+        if (intent.data != null && intent.data.scheme == "aurabeat" && intent.data.host == "auth") {
+            val scope = CoroutineScope(Dispatchers.Main)
+            scope.launch { extensionDownloadManager.handleAuthCallback(intent.data!!) }
+        }
     }
 }
 
@@ -666,7 +671,6 @@ private fun AurabeatApp(
     /** Which story card the share sheet is for, or null for the whole Replay. */
     var replaySharePage by rememberSaveable { mutableStateOf<ReplayStoryPage?>(null) }
     var showSpotifyCanvasAuth by remember { mutableStateOf(false) }
-    var showAmdlPlayer by remember { mutableStateOf(false) }
 
     // Hosted here rather than inside SourcesScreen so its frosted card has
     // something to blur: that screen is drawn inside the `hazeSource` subtree,
@@ -1345,6 +1349,9 @@ private fun AurabeatApp(
     val previewBar = remember(tabs, previewLabel, previewIcon) {
         com.music.aurabeat.ui.components.PreviewInBar(tabs, BottomTab(previewLabel, previewIcon))
     }
+
+    // Extension download manager for Mornye extensions
+    val extensionDownloadManager = remember { ExtensionDownloadManager(context) }
 
     val scope = rememberCoroutineScope()
 
@@ -3135,7 +3142,6 @@ private fun AurabeatApp(
                                     onEditWebDav = { showWebDavEditor = true },
                                     onEditSmb = { showSmbEditor = true },
                                     onConfirmJioSaavn = { confirmJioSaavn = true },
-                                    onOpenAmdlPlayer = { showAmdlPlayer = true },
                                 )
                             } else if (pageRoute == AppRoute.WearOs) {
                                 WearOsScreen(contentPadding = listPadding)
@@ -4606,6 +4612,7 @@ private fun AurabeatApp(
                 likeStatus = likeStatuses[song.videoId] ?: LikeStatus.INDIFFERENT,
                 spotifyConnected = spotifyConnected,
                 spotifyLikes = spotifyLikes,
+                downloadManager = extensionDownloadManager,
                 onPlayNext = { playNext(song); songActions = null },
                 onAddToQueue = { addToQueue(song); songActions = null },
                 onStartRadio = { startRadio(song); songActions = null },
@@ -5659,13 +5666,6 @@ private fun AurabeatApp(
                     )
                 }
             }
-        }
-
-        if (showAmdlPlayer) {
-            BackHandler { showAmdlPlayer = false }
-            AmdlPlayerScreen(
-                onClose = { showAmdlPlayer = false },
-            )
         }
 
         // Before the sign-in overlay, so signing in from here draws over it and

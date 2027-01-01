@@ -105,6 +105,8 @@ internal data class DesktopSongActions(
     val onSleepTimer: (Int?) -> Unit,
     val onSleepAfterTrack: () -> Unit,
     val onShare: (Song) -> Unit,
+    /** The Mornye extension download manager. If provided, shows provider picker. */
+    val downloadManager: DesktopExtensionDownloadManager? = null,
     /** The account history page's own row: take a track off the history. */
     val onRemoveFromHistory: ((Song) -> Unit)? = null,
 )
@@ -267,6 +269,8 @@ internal fun DesktopSongMenuFor(
         lyricsOffsetMs = lyricsOffsetMs,
         onSetLyricsOffset = onSetLyricsOffset,
         onDismiss = close,
+        downloadManager = actions.downloadManager,
+    )
     )
 }
 
@@ -316,6 +320,9 @@ internal fun DesktopSongMenu(
     lyricsOffsetMs: Int = 0,
     onSetLyricsOffset: ((Int) -> Unit)? = null,
     onDismiss: () -> Unit,
+    /** The Mornye extension download manager. If provided, shows provider picker. */
+    downloadManager: DesktopExtensionDownloadManager? = null,
+) {
 ) {
     var pickingSleepTimer by remember { mutableStateOf(false) }
     var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
@@ -448,6 +455,7 @@ internal fun DesktopSongMenu(
         // A saved copy is offered its own way out whatever the track is playing from — a download
         // being played *is* a local file, and hiding the row there left no way to remove it.
         // Only starting a new download needs a YouTube identity behind it.
+        var showProviderPicker by remember { mutableStateOf(false) }
         when {
             downloadInProgress -> DesktopMenuRow(
                 icon = AurabeatIcons.Download,
@@ -465,8 +473,34 @@ internal fun DesktopSongMenu(
             !isOffline -> DesktopMenuRow(
                 icon = AurabeatIcons.Download,
                 label = DesktopStrings["download", "Download"],
-                onClick = onDownload,
+                onClick = {
+                    downloadManager?.let { manager ->
+                        showProviderPicker = true
+                    } ?: onDownload()
+                },
             )
+        }
+
+        // Provider picker dialog
+        if (showProviderPicker) {
+            downloadManager?.let { manager ->
+                DesktopDownloadProviderPickerDialog(
+                    currentSong = song,
+                    onDownload = { providerId, quality ->
+                        scope.launch {
+                            manager.startDownload(song, quality).onSuccess {
+                                // Download queued successfully
+                                showProviderPicker = false
+                            }.onFailure { error ->
+                                DesktopTrackLog.log("Download failed: ${error.message}")
+                                showProviderPicker = false
+                            }
+                        }
+                    },
+                    onDismiss = { showProviderPicker = false },
+                    manager = manager,
+                )
+            }
         }
         DesktopMenuRow(Icons.Rounded.Radio, DesktopStrings["start_radio", "Start radio"], onClick = onStartRadio)
         DesktopMenuRow(Icons.AutoMirrored.Rounded.PlaylistPlay, DesktopStrings["play_next", "Play next"], onClick = onPlayNext)

@@ -213,5 +213,20 @@
     <string name="d_model_downloading">Downloadingâ€¦ %1$d%%</string>
     <string name="d_model_ready">Downloaded Â· %1$d MB on this device</string>
     <string name="d_model_failed">Download failed. Check your connection and try again.</string>
+    <string name="d_download_provider_picker_title">Download from</string>
+    <string name="d_download_provider_picker_subtitle">"%1$s" by %2$s</string>
+    <string name="d_loading_providers">Loading providers…</string>
+    <string name="d_no_download_providers">No download providers</string>
+    <string name="d_no_download_providers_desc">Install a Mornye extension that supports downloads, or refresh to check for updates.</string>
+    <string name="d_refresh">Refresh</string>
+    <string name="d_install">Install</string>
+    <string name="d_sign_in">Sign in</string>
+    <string name="d_select_quality">Select quality</string>
+    <string name="d_provider_format">From %1$s</string>
+    <string name="d_selected">Selected</string>
+    <string name="d_select">Select</string>
+    <string name="d_unavailable">Unavailable</string>
+    <string name="d_download">Download</string>
+    <string name="d_cancel">Cancel</string>
 </resources>
 

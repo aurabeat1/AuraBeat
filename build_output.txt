@@ -1,0 +1,94 @@
+﻿cmd : Picked up JAVA_TOOL_OPTIONS: -Dskiko.renderApi=SOFTWARE
+At line:1 char:122
++ ... } catch {}; cmd /c "cd c:\Users\amardeep\Desktop\aurabeat last try && ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Picked up JAVA_...derApi=SOFTWARE:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Starting a Gradle Daemon, 6 busy Daemons could not be reused, use --status for details
+No Android SDK found — building the desktop targets only.
+
+> Configure project :desktopApp
+w: Deprecated Gradle Version
+The used Gradle version (Gradle 8.11.1) is deprecated and will not be supported in future Kotlin Gradle Plugin releases.
+The minimum supported Gradle version will become Gradle 8.14.4 in Kotlin 2.5.0.
+
+This warning can be suppressed in 'gradle.properties':
+    kotlin.suppressGradlePluginWarnings=DeprecatedGradleVersionWarning
+Solution: Please update the Gradle version to at least Gradle 8.14.4.
+
+
+> Task :desktopApp:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopApp:convertXmlValueResourcesForMain NO-SOURCE
+> Task :desktopApp:copyNonXmlValueResourcesForMain UP-TO-DATE
+> Task :desktopApp:prepareComposeResourcesTaskForMain UP-TO-DATE
+> Task :desktopApp:generateResourceAccessorsForMain UP-TO-DATE
+> Task :desktopApp:generateActualResourceCollectorsForMain UP-TO-DATE
+> Task :desktopApp:generateComposeResClass UP-TO-DATE
+> Task :desktopUi:kmpPartiallyResolvedDependenciesChecker
+> Task :desktopUi:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :desktopUi:convertXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :desktopUi:copyNonXmlValueResourcesForCommonMain UP-TO-DATE
+> Task :desktopUi:prepareComposeResourcesTaskForCommonMain UP-TO-DATE
+> Task :desktopUi:generateResourceAccessorsForCommonMain UP-TO-DATE
+> Task :desktopUi:convertXmlValueResourcesForJvmMain NO-SOURCE
+> Task :desktopUi:copyNonXmlValueResourcesForJvmMain NO-SOURCE
+> Task :desktopUi:prepareComposeResourcesTaskForJvmMain NO-SOURCE
+> Task :desktopUi:generateResourceAccessorsForJvmMain NO-SOURCE
+> Task :desktopUi:convertXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :desktopUi:copyNonXmlValueResourcesForJvmSharedMain NO-SOURCE
+> Task :desktopUi:prepareComposeResourcesTaskForJvmSharedMain NO-SOURCE
+> Task :desktopUi:generateResourceAccessorsForJvmSharedMain NO-SOURCE
+> Task :desktopUi:generateActualResourceCollectorsForJvmMain UP-TO-DATE
+> Task :desktopUi:generateComposeResClass UP-TO-DATE
+> Task :desktopUi:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:genLosslessUserAgent UP-TO-DATE
+> Task :shared:jvmProcessResources NO-SOURCE
+> Task :shared:processJvmMainResources SKIPPED
+> Task :desktopUi:assembleJvmMainResources UP-TO-DATE
+> Task :desktopUi:jvmProcessResources UP-TO-DATE
+> Task :desktopUi:processJvmMainResources SKIPPED
+> Task :desktopApp:assembleMainResources UP-TO-DATE
+
+> Task :desktopApp:buildAnalysisNative SKIPPED
+no usable cmake â€” building without the Automix analyser. If cmake is installed, a Gradle daemon started before it was on PATH may be in use: ./gradlew --stop
+
+> Task :desktopApp:buildSpeechNative SKIPPED
+Not on Windows with cmake â€” the mic will use Win+H.
+
+> Task :desktopApp:buildWindowNative SKIPPED
+cmake, Ninja, or a MinGW C++ compiler is unavailable â€” the Windows build will fall back to Compose's frameless window behaviour.
+
+> Task :desktopApp:prepareVosk SKIPPED
+> Task :desktopApp:processResources UP-TO-DATE
+> Task :shared:compileKotlinJvm
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/data/innertube/StreamPlatform.kt:7:10 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/data/lyrics/YouTubeLyrics.kt:50:23 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/data/preview/TsToMp4.kt:42:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ByteArray'.
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/data/preview/TsToMp4.kt:42:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ByteArray'.
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/platform/ConcurrentMap.kt:3:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/platform/NetHttp.kt:28:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/playback/karaoke/KaraokePlatform.kt:6:10 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/playback/karaoke/MdxSeparator.kt:49:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/playback/karaoke/MdxSeparator.kt:53:11 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/playback/karaoke/MdxSeparator.kt:60:15 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/commonMain/kotlin/com/music/aurabeat/playback/smart/BeatModel.kt:10:10 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/data/innertube/StreamPlatform.kt:33:10 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/platform/ConcurrentMap.kt:7:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/platform/NetHttp.kt:12:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/playback/karaoke/KaraokePlatform.kt:5:10 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/playback/karaoke/MdxSeparator.kt:33:1 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/playback/karaoke/MdxSeparator.kt:57:5 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/playback/karaoke/MdxSeparator.kt:198:5 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+w: file:///C:/Users/amardeep/Desktop/aurabeat%20last%20try/shared/src/jvmSharedMain/kotlin/com/music/aurabeat/playback/smart/BeatModel.kt:10:10 'expect'/'actual' classes (including interfaces, objects, annotations, enums, and 'actual' typealiases) are in Beta. Consider using the '-Xexpect-actual-classes' flag to suppress this warning. Also see: https://youtrack.jetbrains.com/issue/KT-61573
+
+> Task :shared:compileJvmMainJava NO-SOURCE
+> Task :shared:jvmMainClasses
+> Task :shared:jvmJar
+> Task :desktopUi:compileKotlinJvm UP-TO-DATE
+> Task :desktopUi:compileJvmMainJava NO-SOURCE
+> Task :desktopUi:jvmMainClasses UP-TO-DATE
+> Task :desktopUi:jvmJar UP-TO-DATE
+> Task :desktopApp:compileKotlin

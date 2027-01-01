@@ -235,9 +235,9 @@ object SourceRegistry {
             .mapNotNull { instances[it.id] }
     }
 
-    /** What Search's Addons tab asks: the enabled addons and lossless sources (Tidal, Qobuz). */
+    /** What Search's Addons tab asks: the enabled addons, AMDL, and lossless sources (Tidal, Qobuz). */
     fun activeForAddonSearch(): List<MusicSource> =
-        active().filter { it is AddonSource || it is LosslessSource }
+        active().filter { it is AddonSource || it is AmdlSource || it is LosslessSource }
 
     /**
      * [active], minus the addons whose manifest said `allowDownloads: 0`. A
@@ -541,6 +541,7 @@ object SourceRegistry {
 
     private fun build(config: SourceConfig): MusicSource? = when (config.kind) {
         SourceKind.ADDON -> AddonSource(config)
+        SourceKind.AMDL -> AmdlSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
         SourceKind.TIDAL, SourceKind.QOBUZ -> if (host.supports(config.kind)) LosslessSource(config) else null
         // Modules (CUSTOM_MODULE and MODULE share an implementation — they differ only in rank) and
@@ -579,7 +580,7 @@ object SourceRegistry {
     /** The `(configId, trackId)` inside a [trackKey], or null if this is an ordinary YouTube id. */
     fun parseTrackKey(key: String): Pair<String, String>? = SourceTrackKeys.parse(key)
 
-    private val BUILT_IN_KINDS = listOf(SourceKind.QOBUZ, SourceKind.TIDAL, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+    private val BUILT_IN_KINDS = listOf(SourceKind.QOBUZ, SourceKind.TIDAL, SourceKind.AMDL, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
 
     /**
      * Stable id, display name, and official default URL for the Confih Hi-Res
