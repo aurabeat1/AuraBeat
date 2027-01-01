@@ -43,6 +43,17 @@ internal enum class DesktopSourceKind(
         supportsLossless = true,
         rank = 1,
     ),
+
+    /** A Mornye/SpotiFLAC .sflx extension package loaded directly. */
+    MORNYE_EXTENSION(
+        labelEn = "Mornye Extension",
+        detailEn = "A Mornye/SpotiFLAC .sflx extension package for search and streaming.",
+        labelsEn = listOf("FLAC", "Lossless", "Hi-Res", "Dolby Atmos", "Plugins"),
+        needsServer = false,
+        supportsLossless = true,
+        rank = 0, // User-added, same priority as ADDON
+    ),
+
     /** Built-in Tidal through the SpotiFLAC extensions' broker; see [DesktopLossless]. */
     TIDAL(
         labelEn = "Tidal",
@@ -100,16 +111,27 @@ internal enum class DesktopAudioQuality(
     MEDIUM(Int.MAX_VALUE, "Medium", "Best available · ~171 kbps Opus"),
     HIGH(Int.MAX_VALUE, "High", "JioSaavn up to 320kbps, YouTube fallback"),
     LOSSLESS(Int.MAX_VALUE, "Lossless", "Your addons + JioSaavn, bit-exact where available"),
+    HI_RES_LOSSLESS(Int.MAX_VALUE, "Hi-Res Lossless", "Up to 24-bit / 192 kHz FLAC from Tidal, Qobuz & addons"),
+    DOLBY_ATMOS(Int.MAX_VALUE, "Dolby Atmos", "Prefer Dolby Atmos (E-AC-3) from Tidal & addons; Qobuz has no Atmos (24-bit/192 kHz fallback)"),
     ;
 
     val label: String
-        get() = DesktopStrings[if (this == LOSSLESS) "d_tag_lossless" else "d_q_label_${name.lowercase()}", labelEn]
+        get() = when (this) {
+            LOSSLESS -> DesktopStrings["d_tag_lossless", labelEn]
+            HI_RES_LOSSLESS -> DesktopStrings["hi_res_lossless", labelEn]
+            DOLBY_ATMOS -> DesktopStrings["dolby_atmos", labelEn]
+            else -> DesktopStrings["d_q_label_${name.lowercase()}", labelEn]
+        }
 
     val detail: String get() = DesktopStrings["d_q_detail_${name.lowercase()}", detailEn]
 
+    /** Whether this ceiling allows lossless, hi-res, or Dolby Atmos sources to answer. */
+    val allowsLossless: Boolean
+        get() = this == LOSSLESS || this == HI_RES_LOSSLESS || this == DOLBY_ATMOS
+
     /** Whether a stream started under this ceiling may be served by [kind]. */
     fun permits(kind: DesktopSourceKind): Boolean = when (this) {
-        LOSSLESS -> true
+        LOSSLESS, HI_RES_LOSSLESS, DOLBY_ATMOS -> true
         // No lossless answer is wanted here, and a source that can serve one is the slow half of
         // the list.
         HIGH -> !kind.supportsLossless
@@ -157,7 +179,7 @@ internal data class DesktopSourceConfig(
 
     /** Whether this entry exists because the user added it, and so can be removed. */
     val isUserAdded: Boolean
-        get() = kind == DesktopSourceKind.ADDON || kind == DesktopSourceKind.CUSTOM_MODULE
+        get() = kind == DesktopSourceKind.ADDON || kind == DesktopSourceKind.CUSTOM_MODULE || kind == DesktopSourceKind.MORNYE_EXTENSION
 
     /** User-added and reorderable: the build-seeded Nightly addon has a fixed place. */
     val isReorderable: Boolean

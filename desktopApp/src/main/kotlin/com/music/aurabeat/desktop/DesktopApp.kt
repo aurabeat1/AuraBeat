@@ -898,7 +898,7 @@ fun AurabeatDesktopApp() {
     LaunchedEffect(Unit) {
         com.music.aurabeat.data.sources.LosslessSource.watchExpiry(
             scope = this,
-            inUse = androidx.compose.runtime.snapshotFlow { audioQuality == DesktopAudioQuality.LOSSLESS },
+            inUse = androidx.compose.runtime.snapshotFlow { audioQuality.allowsLossless },
             switchOff = { provider ->
                 val kind = if (provider == DesktopLossless.provider(DesktopSourceKind.QOBUZ)) DesktopSourceKind.QOBUZ else DesktopSourceKind.TIDAL
                 val current = persistence.sourceConfigs()
@@ -7015,6 +7015,7 @@ private enum class DesktopSettingsSection {
  * had so the rows do not stretch across a wide window. Its query and scroll belong to the caller,
  * so they are where they were when back returns from one of the pages it opens.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DesktopSettingsScreen(
     query: String,
@@ -7838,7 +7839,10 @@ private fun DesktopSettingsScreen(
                 SettingsGroup(DesktopStrings["audio_quality", "Audio quality"]) {
                     if (settingsRowVisible(DesktopStrings["audio_quality", "Audio quality"])) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             DesktopAudioQuality.entries.forEach { rung ->
                                 FilterChip(
                                     colors = desktopChipColors(),
@@ -8196,6 +8200,7 @@ private fun DesktopSourceSettingsRow(
             when (config.kind) {
                 DesktopSourceKind.ADDON -> Icons.Rounded.Extension
                 DesktopSourceKind.CUSTOM_MODULE, DesktopSourceKind.MODULE -> Icons.Rounded.Extension
+                DesktopSourceKind.MORNYE_EXTENSION -> Icons.Rounded.Extension
                 DesktopSourceKind.JIOSAAVN, DesktopSourceKind.TIDAL, DesktopSourceKind.QOBUZ -> Icons.Rounded.GraphicEq
                 DesktopSourceKind.YOUTUBE -> Icons.Rounded.PlayCircle
             },

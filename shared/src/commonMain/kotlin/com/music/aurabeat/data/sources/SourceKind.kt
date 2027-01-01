@@ -128,13 +128,34 @@ enum class SourceKind(
     ),
 
     /**
+     * A Mornye/SpotiFLAC .sflx extension package loaded directly.
+     *
+     * Runs the extension's JavaScript (searchTracks, getStreamUrl, etc.) in a
+     * sandboxed QuickJS VM with the exact host surface the extensions expect:
+     * http, log, storage, settings, utils, session (signedFetch for Zarz broker),
+     * and file operations. Supports all 10 audio providers from the Mornye store
+     * (SoundCloud, JioSaavn, YouTube Music, Jellyfin, Deezer, Tidal, Qobuz,
+     * Apple Music, Amazon, Beatport) for online playback.
+     */
+    MORNYE_EXTENSION(
+        label = "Mornye Extension",
+        detail = "A Mornye/SpotiFLAC .sflx extension package. Runs the extension's JS " +
+            "for search and streaming (SoundCloud, JioSaavn, YTMusic, Jellyfin, " +
+            "Deezer, Tidal, Qobuz, Apple Music, Amazon, Beatport).",
+        labels = listOf("FLAC", "Lossless", "Hi-Res", "Dolby Atmos", "Plugins"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 0, // User-added, same priority as ADDON
+    ),
+
+    /**
      * Built-in Tidal, streamed through the broker the SpotiFLAC extensions use — see
      * [LosslessSource]. Off until enabled and verified on the sources screen.
      */
     TIDAL(
         label = "Tidal",
-        detail = "Lossless FLAC from Tidal. Verifies each time it is turned on.",
-        labels = listOf("FLAC", "Lossless"),
+        detail = "Lossless, Hi-Res (24-bit/192 kHz) FLAC and Dolby Atmos from Tidal. Verifies each time it is turned on.",
+        labels = listOf("FLAC", "Hi-Res", "Dolby Atmos"),
         needsServer = false,
         canServeLossless = true,
         rank = 1,
@@ -147,6 +168,23 @@ enum class SourceKind(
         labels = listOf("FLAC", "Lossless", "Hi-Res"),
         needsServer = false,
         canServeLossless = true,
+        rank = 1,
+    ),
+
+    /**
+     * Built-in native Apple Music / AMDL source (no WebView).
+     *
+     * Searches through an optional AMDL / am-hook HTTP server or falls back to
+     * the public Apple Music / iTunes Search API, streaming directly inside
+     * aurabeat's native Media3/ExoPlayer engine.
+     */
+    AMDL(
+        label = "Apple Music (AMDL)",
+        detail = "Native Apple Music / AMDL search and playback inside ExoPlayer (no WebView).",
+        labels = listOf("ALAC", "AAC", "Lossless"),
+        needsServer = false,
+        canServeLossless = true,
+        worthPrefetching = true,
         rank = 1,
     ),
 

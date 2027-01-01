@@ -124,8 +124,6 @@ fun SourcesScreen(
     onEditSmb: () -> Unit,
     /** Opens the full-window warning before JioSaavn is opted into. */
     onConfirmJioSaavn: () -> Unit,
-    /** Opens the full-screen in-app AMDL Demo WebAssembly player. */
-    onOpenAmdlPlayer: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -202,7 +200,7 @@ fun SourcesScreen(
     val ceiling = if (metered == true) cellularQuality else wifiQuality
 
     /** Whether the ceiling in force right now would cap a lossless stream anyway. */
-    val cappedByQuality = ceiling != AudioQuality.LOSSLESS
+    val cappedByQuality = !ceiling.allowsLossless
     // Asked of the kinds themselves rather than of the module specifically, so
     // a source added later answers this on its own terms instead of being
     // invisible to it.
@@ -395,18 +393,6 @@ fun SourcesScreen(
             },
             onDisconnect = { AppSettings.clearSmb() },
         )
-
-        SettingsGroup(
-            header = "AMDL Web Player",
-            footer = "Runs the AMDL Demo Go WebAssembly playback engine (${AmdlDefaults.DEMO_URL}) directly inside the app with the remote decryption backend (${AmdlDefaults.WRAPPER_URL}).",
-        ) {
-            SettingsRow(
-                icon = Icons.Rounded.PlayCircle,
-                title = "Open AMDL Demo Player",
-                subtitle = "${AmdlDefaults.DEMO_URL} · Wrapper: /wrapper",
-                onClick = onOpenAmdlPlayer,
-            )
-        }
 
         SettingsGroup(
             header = stringResource(R.string.source_matching),
@@ -849,8 +835,10 @@ private fun SourceRow(
                 SourceKind.ADDON -> Icons.Rounded.Extension
                 SourceKind.CUSTOM_MODULE -> Icons.Rounded.Extension
                 SourceKind.MODULE -> Icons.Rounded.Extension
+                SourceKind.MORNYE_EXTENSION -> Icons.Rounded.Extension
                 SourceKind.JIOSAAVN -> Icons.Rounded.GraphicEq // or some other icon
                 SourceKind.TIDAL, SourceKind.QOBUZ -> Icons.Rounded.GraphicEq
+                SourceKind.AMDL -> Icons.Rounded.GraphicEq
                 SourceKind.YOUTUBE -> Icons.Rounded.PlayCircle
             },
             contentDescription = null,
@@ -944,6 +932,8 @@ private fun AudioQuality.localizedLabel(): String = stringResource(
         AudioQuality.MEDIUM -> R.string.medium
         AudioQuality.HIGH -> R.string.high
         AudioQuality.LOSSLESS -> R.string.lossless
+        AudioQuality.HI_RES_LOSSLESS -> R.string.hi_res_lossless
+        AudioQuality.DOLBY_ATMOS -> R.string.dolby_atmos
     },
 )
 

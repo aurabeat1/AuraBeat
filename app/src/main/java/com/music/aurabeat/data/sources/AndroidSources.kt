@@ -59,6 +59,13 @@ abstract class AndroidSourcesBehaviour : SourcesHost {
 }
 
 class AndroidSourcesHost(context: Context) : AndroidSourcesBehaviour() {
+    private val appContext = context.applicationContext
+
+    override fun build(config: SourceConfig): MusicSource? = when (config.kind) {
+        SourceKind.MORNYE_EXTENSION -> MornyeExtensionSource(appContext, config)
+        else -> super.build(config)
+    }
+
     // Same repair and degradation as AuthStore; see EncryptedPrefs.
     private val prefs: SharedPreferences =
         EncryptedPrefs.open(context, "aurabeat_sources", "aurabeat_sources_plain")
