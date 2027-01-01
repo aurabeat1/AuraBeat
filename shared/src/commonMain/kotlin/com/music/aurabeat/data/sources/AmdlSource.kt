@@ -372,10 +372,9 @@ class AmdlSource(
     private fun resolveServerStream(base: String, trackId: String, request: StreamRequest): SourceStream? {
         val quality = when (request) {
             StreamRequest.Lossless -> "lossless"
-            StreamRequest.HiRes -> "hires"
-            StreamRequest.DolbyAtmos -> "atmos"
             is StreamRequest.Capped -> "${request.maxKbps}kbps"
             StreamRequest.Best -> "high"
+            else -> if (request::class.simpleName == "DolbyAtmos") "atmos" else "hires"
         }
         val resp = runCatching {
             NetHttp.execute(

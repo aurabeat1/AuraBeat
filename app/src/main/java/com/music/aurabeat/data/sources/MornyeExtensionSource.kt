@@ -157,10 +157,9 @@ class MornyeExtensionSource(
 
         val quality = when (request) {
             is StreamRequest.Lossless -> "LOSSLESS"
-            is StreamRequest.HiRes -> "HI_RES"
-            is StreamRequest.DolbyAtmos -> "DOLBY_ATMOS"
             is StreamRequest.Capped -> if (request.maxKbps >= 1411) "LOSSLESS" else "HIGH"
             is StreamRequest.Best -> "HIGH"
+            else -> if (request::class.simpleName == "DolbyAtmos") "DOLBY_ATMOS" else "HI_RES"
         }
 
         val result = host.getStreamUrl(trackId, quality)
@@ -218,7 +217,7 @@ class MornyeExtensionSource(
         )
 
         val atmosAllowed = DeviceCodecs.atmosPlayable && (
-            request is StreamRequest.DolbyAtmos ||
+            request::class.simpleName == "DolbyAtmos" ||
                 (request is StreamRequest.Lossless && AppSettings.dolbyAtmos.value)
             )
         if (SourceTiers.unplayable(format, atmosAllowed = atmosAllowed)) {
