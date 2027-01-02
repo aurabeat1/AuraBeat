@@ -955,16 +955,19 @@ private fun SourceRow(
 }
 
 @Composable
-private fun AudioQuality.localizedLabel(): String = stringResource(
-    when (this) {
-        AudioQuality.LOW -> R.string.low
-        AudioQuality.MEDIUM -> R.string.medium
-        AudioQuality.HIGH -> R.string.high
-        AudioQuality.LOSSLESS -> R.string.lossless
-        AudioQuality.HI_RES_LOSSLESS -> R.string.hi_res_lossless
-        AudioQuality.DOLBY_ATMOS -> R.string.dolby_atmos
-    },
-)
+private fun AudioQuality.localizedLabel(): String {
+    val base = stringResource(
+        when (this) {
+            AudioQuality.LOW -> R.string.low
+            AudioQuality.MEDIUM -> R.string.medium
+            AudioQuality.HIGH -> R.string.high
+            AudioQuality.LOSSLESS -> R.string.lossless
+            AudioQuality.HI_RES_LOSSLESS -> R.string.hi_res_lossless
+            AudioQuality.DOLBY_ATMOS -> R.string.dolby_atmos
+        },
+    )
+    return if (allowsLossless) "$base · ${com.music.aurabeat.data.QualityDisplay.DOLBY_ATMOS_BADGE}" else base
+}
 
 /** The second line of a row: what this source is, or what is wrong with it. */
 @Composable

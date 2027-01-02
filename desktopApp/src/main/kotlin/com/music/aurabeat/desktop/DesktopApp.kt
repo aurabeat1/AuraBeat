@@ -75,6 +75,7 @@ import com.music.aurabeat.playback.QueueEdits
 import com.music.aurabeat.ui.player.QueueSidePanel
 import com.music.aurabeat.ui.player.PlayerBack
 import com.music.aurabeat.ui.player.CanvasArtworkPlayer
+import com.music.aurabeat.data.QualityDisplay
 import com.music.aurabeat.data.canvas.AppleArtistArtRepository
 import com.music.aurabeat.data.canvas.CanvasArtwork
 import com.music.aurabeat.ui.player.RepeatModes
@@ -338,6 +339,7 @@ import com.music.aurabeat.data.spotify.SpotifyLibrary
 import com.music.aurabeat.ui.screens.spotifyShelfItems
 import com.music.aurabeat.ui.screens.liveLibraryShelf
 import com.music.aurabeat.sharedui.resources.Res as SharedRes
+import com.music.aurabeat.sharedui.resources.ic_dolby_atmos
 import com.music.aurabeat.sharedui.resources.ic_youtube_music
 import com.music.aurabeat.sharedui.resources.spotify_logo
 import com.music.aurabeat.data.model.withoutRepeatsOf
@@ -470,7 +472,7 @@ private const val SCROBBLE_THRESHOLD_MS = 180_000L
 private const val BACK_RESTARTS_AFTER_MS = 10_000L
 
 /** How long a manual skip takes to blend into the next track when Automix on skip is on. */
-private const val SKIP_MIX_ON_SKIP_SECONDS = 15
+private const val SKIP_MIX_ON_SKIP_SECONDS = 30
 
 /** How long the supplier waits for the server to echo an AutoPlay queue addition. */
 private const val PARTY_AUTOPLAY_ECHO_TIMEOUT_MS = 5_000L
@@ -737,7 +739,7 @@ fun AurabeatDesktopApp() {
     var autoplaySeed by remember { mutableStateOf<String?>(null) }
     var autoplayJob by remember { mutableStateOf<Job?>(null) }
     var automix by remember { mutableStateOf(persistence.boolean("automix", false)) }
-    // A manual skip blends into the already-prepared next track over ~15s instead of cutting.
+    // A manual skip blends into the already-prepared next track over ~30s instead of cutting.
     var automixOnSkip by remember { mutableStateOf(persistence.boolean("automix_on_skip", false)) }
     // Apple-style Automix phrase length in bars: 0 = adaptive (default), 8 or 16 = fixed.
     var automixPhraseBars by remember {
@@ -7263,7 +7265,7 @@ private fun DesktopSettingsScreen(
                         DesktopStrings["automix_on_skip", "Automix on skip"],
                         DesktopStrings[
                             "automix_on_skip_subtitle",
-                            "When you skip ahead, mix into the next song over ~15s instead of cutting",
+                            "When you skip ahead, mix into the next song over ~30s instead of cutting",
                         ],
                         automixOnSkip,
                         onAutomixOnSkipChange,
@@ -7849,11 +7851,44 @@ private fun DesktopSettingsScreen(
                                     colors = desktopChipColors(),
                                     selected = audioQuality == rung,
                                     onClick = { onAudioQualityChange(rung) },
-                                    label = { Text(rung.label) },
+                                    label = {
+                                        Text(
+                                            if (rung.allowsLossless) {
+                                                "${rung.label} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
+                                            } else {
+                                                rung.label
+                                            },
+                                            maxLines = 1,
+                                        )
+                                    },
                                 )
                             }
                         }
                         Spacer(Modifier.height(8.dp))
+                        if (audioQuality.allowsLossless) {
+                            Row(
+                                modifier = Modifier
+                                    .padding(bottom = 6.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(DesktopAccent.copy(alpha = 0.14f))
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(SharedRes.drawable.ic_dolby_atmos),
+                                    contentDescription = null,
+                                    tint = DesktopAccent,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Text(
+                                    text = QualityDisplay.DOLBY_ATMOS_BADGE,
+                                    color = DesktopAccent,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                         // A rung is not a bitrate: it decides which kinds of source are allowed to
                         // answer, so say which.
                         Text(

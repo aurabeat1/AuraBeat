@@ -233,16 +233,19 @@ fun SourcesPage(
 }
 
 @Composable
-private fun AudioQuality.localizedLabel(): String = stringResource(
-    when (this) {
-        AudioQuality.LOW -> Res.string.low
-        AudioQuality.MEDIUM -> Res.string.medium
-        AudioQuality.HIGH -> Res.string.high
-        AudioQuality.LOSSLESS -> Res.string.lossless
-        AudioQuality.HI_RES_LOSSLESS -> Res.string.hi_res_lossless
-        AudioQuality.DOLBY_ATMOS -> Res.string.dolby_atmos
-    },
-)
+private fun AudioQuality.localizedLabel(): String {
+    val base = stringResource(
+        when (this) {
+            AudioQuality.LOW -> Res.string.low
+            AudioQuality.MEDIUM -> Res.string.medium
+            AudioQuality.HIGH -> Res.string.high
+            AudioQuality.LOSSLESS -> Res.string.lossless
+            AudioQuality.HI_RES_LOSSLESS -> Res.string.hi_res_lossless
+            AudioQuality.DOLBY_ATMOS -> Res.string.dolby_atmos
+        },
+    )
+    return if (allowsLossless) "$base · ${com.music.aurabeat.data.QualityDisplay.DOLBY_ATMOS_BADGE}" else base
+}
 
 @Composable
 private fun SourceConfig.statusLine(health: SourceHealth?): String = when {

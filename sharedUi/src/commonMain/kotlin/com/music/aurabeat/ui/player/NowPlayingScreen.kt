@@ -3575,13 +3575,13 @@ fun NowPlayingScreen(
                                 // it.
                                 Crossfade(
                                     targetState = song.title to song.artist,
-                                    animationSpec = tween(durationMillis = 300),
+                                    animationSpec = tween(durationMillis = 280),
                                     label = "playerCredits",
-                                ) {
+                                ) { (displayTitle, displayArtist) ->
                                     val scrolling = scrolls()
                                     Column {
                                         MarqueeText(
-                                            text = song.title,
+                                            text = displayTitle,
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontSize = 20.sp,
                                             ),
@@ -3594,7 +3594,7 @@ fun NowPlayingScreen(
                                             modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                                         )
                                         ArtistCreditsMarquee(
-                                            text = song.artist,
+                                            text = displayArtist,
                                             credits = remember(song.artist, song.artists, song.artistId) {
                                                 artistCredits(song.artist, song.artists, song.artistId)
                                             },

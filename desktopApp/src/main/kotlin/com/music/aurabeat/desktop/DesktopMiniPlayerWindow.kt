@@ -1,5 +1,6 @@
 package com.music.aurabeat.desktop
 
+import com.music.aurabeat.data.QualityDisplay
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -463,9 +464,7 @@ private fun TimeText(text: String) = Text(text, fontSize = 10.sp, color = SECOND
 private fun qualityLabel(playback: DesktopPlaybackState): String? {
     val format = playback.streamFormat ?: return null
     return when {
-        format.isDolbyAtmos -> "Dolby Atmos"
-        format.isHiRes -> "Hi-Res Lossless"
-        format.isLossless -> "Lossless"
+        format.isDolbyAtmos || format.isHiRes || format.isLossless -> QualityDisplay.DOLBY_ATMOS_BADGE
         else -> null
     }
 }
