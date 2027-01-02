@@ -404,6 +404,7 @@
     <string name="high">High</string>
     <string name="standard">Standard</string>
     <string name="lossless">Lossless</string>
+    <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="system">System</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
@@ -1343,5 +1344,21 @@
     <string name="tile_playback">Play or Pause</string>
     <string name="tile_playing">Playing</string>
     <string name="tile_paused">Paused</string>
+
+    <!-- Download Provider Picker -->
+    <string name="download_provider_picker_title">Download from</string>
+    <string name="download_provider_picker_subtitle">\"%1$s\" by %2$s</string>
+    <string name="loading_providers">Loading providers…</string>
+    <string name="no_download_providers">No download providers</string>
+    <string name="no_download_providers_desc">Install a Mornye extension that supports downloads, or refresh to check for updates.</string>
+    <string name="refresh">Refresh</string>
+    <string name="install">Install</string>
+    <string name="sign_in">Sign in</string>
+    <string name="select_quality">Select quality</string>
+    <string name="provider_format">From %1$s</string>
+    <string name="download">Download</string>
+    <string name="selected">Selected</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="close">Close</string>
 </resources>
 

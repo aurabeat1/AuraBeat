@@ -87,9 +87,14 @@ import com.music.aurabeat.data.model.ROW_ART_PX
 import com.music.aurabeat.data.model.Song
 import com.music.aurabeat.data.model.artworkAt
 import com.music.aurabeat.data.webdav.WebDavUploads
+import com.music.aurabeat.data.model.Song
+import com.music.aurabeat.data.TrackLog
+import com.music.aurabeat.data.sources.ExtensionDownloadManager
+import com.music.aurabeat.data.settings.DownloadQuality
 import com.music.aurabeat.download.DownloadState
 import com.music.aurabeat.download.Downloads
 import com.music.aurabeat.playback.SleepTimer
+import com.music.aurabeat.ui.components.DownloadProviderPickerDialog
 import com.music.aurabeat.ui.components.thumbnailBorder
 import com.music.aurabeat.ui.icons.AurabeatIcons
 import com.music.aurabeat.ui.theme.ArtworkPalette
@@ -140,7 +145,10 @@ fun SongActionsSheet(
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onStartRadio: () -> Unit,
-    onDownload: () -> Unit,
+    /** The Mornye extension download manager. If provided, shows provider picker. */
+    downloadManager: ExtensionDownloadManager? = null,
+    /** Legacy YouTube download callback. Used when downloadManager is null. */
+    onDownload: (() -> Unit)? = null,
     /**
      * Copies this track to the WebDAV server. Null hides the row — the caller
      * passes one only for a readable device file while a server is
@@ -573,7 +581,13 @@ private val SHEET_SHAPE = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
  * arrangement the sleep timer row already uses.
  */
 @Composable
-private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean, onDownload: () -> Unit) {
+private fun DownloadRow(
+    song: Song,
+    palette: ArtworkPalette,
+    isOffline: Boolean,
+    downloadManager: ExtensionDownloadManager? = null,
+    onDownload: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val active by Downloads.active.collectAsStateWithLifecycle()
@@ -598,6 +612,9 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
     DisposableEffect(song.videoId) {
         onDispose { Downloads.dismissFailure(song.videoId) }
     }
+
+    // Show provider picker dialog state
+    var showProviderPicker by remember { mutableStateOf(false) }
 
     when (val state = active[song.videoId]) {
         is DownloadState.Queued -> ActionRow(
@@ -625,7 +642,7 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
             // failure whatever the sleeve happens to be tinted.
             tint = MaterialTheme.colorScheme.error,
             accent = MaterialTheme.colorScheme.error,
-            onClick = onDownload,
+            onClick = { showProviderPicker = true },
         )
 
         null -> if (file != null) {
@@ -641,7 +658,30 @@ private fun DownloadRow(song: Song, palette: ArtworkPalette, isOffline: Boolean,
                 icon = Icons.Rounded.Download,
                 label = stringResource(R.string.download),
                 accent = palette.accent,
-                onClick = onDownload,
+                onClick = {
+                    downloadManager?.let { manager ->
+                        showProviderPicker = true
+                    } ?: onDownload?.invoke()
+                },
+            )
+        }
+    }
+
+    // Provider picker dialog
+    if (showProviderPicker) {
+        downloadManager?.let { manager ->
+            DownloadProviderPickerDialog(
+                currentSong = song,
+                onDownload = { providerId, quality ->
+                    manager.startDownload(song, quality).onSuccess {
+                        // Download queued successfully
+                    }.onFailure { error ->
+                        // Error handled by manager (shows toast, etc.)
+                        TrackLog.e("aurabeat", "Download failed: ${error.message}", error)
+                    }
+                },
+                onDismiss = { showProviderPicker = false },
+                manager = manager,
             )
         }
     }

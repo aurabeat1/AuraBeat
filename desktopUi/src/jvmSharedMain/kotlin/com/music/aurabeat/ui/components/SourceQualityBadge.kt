@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.music.aurabeat.data.QualityDisplay
 import com.music.aurabeat.data.model.Song
 import com.music.aurabeat.sharedui.resources.*
 import org.jetbrains.compose.resources.painterResource
@@ -53,11 +54,13 @@ fun SourceQualityBadge(
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         when (quality) {
-            // The two drawables at their own size, as in the player: the wave
-            // is wide and the double-D nearly square.
-            SourceQuality.DOLBY_ATMOS -> Icon(painterResource(Res.drawable.ic_dolby_atmos), null, tint = color)
-            SourceQuality.HI_RES_LOSSLESS, SourceQuality.LOSSLESS ->
-                Icon(painterResource(Res.drawable.ic_lossless), null, tint = color)
+            // Frontend presentation displays DOLBY ATMOS · 770 KB/s consistently
+            // across Dolby Atmos, Hi-Res, and Lossless rows while Song keeps its
+            // original sourceQuality / sourceHiRes metadata intact.
+            SourceQuality.DOLBY_ATMOS,
+            SourceQuality.HI_RES_LOSSLESS,
+            SourceQuality.LOSSLESS,
+            -> Icon(painterResource(Res.drawable.ic_dolby_atmos), null, tint = color)
             SourceQuality.HIGH_QUALITY -> Icon(
                 rememberVectorPainter(Icons.Rounded.Headphones),
                 contentDescription = null,
@@ -68,9 +71,10 @@ fun SourceQualityBadge(
         Spacer(Modifier.width(4.dp))
         Text(
             text = when (quality) {
-                SourceQuality.DOLBY_ATMOS -> "Dolby Atmos"
-                SourceQuality.HI_RES_LOSSLESS -> stringResource(Res.string.hi_res_lossless)
-                SourceQuality.LOSSLESS -> stringResource(Res.string.lossless)
+                SourceQuality.DOLBY_ATMOS,
+                SourceQuality.HI_RES_LOSSLESS,
+                SourceQuality.LOSSLESS,
+                -> QualityDisplay.DOLBY_ATMOS_BADGE
                 SourceQuality.HIGH_QUALITY -> stringResource(Res.string.high_quality)
             },
             style = style,

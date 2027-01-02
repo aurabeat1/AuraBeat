@@ -111,11 +111,13 @@ internal fun IosLosslessVerifyScreen(provider: LosslessProvider, onClose: () -> 
             scope.launch {
                 runCatching { provider.session.completeGrant(grant) }
                     .onSuccess {
+                        com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.markManualVerified(provider)
                         status = "Verified!"
                         // Small delay to let UI update, then close
                         scope.launch { delay(800); onClose() }
                     }
                     .onFailure {
+                        com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.markManualFailed(provider, it.message)
                         status = it.message ?: failedText
                         finishing = false
                         verifiedByCallback = false

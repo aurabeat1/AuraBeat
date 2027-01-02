@@ -286,6 +286,7 @@
     <string name="high">Alta</string>
     <string name="standard">Standard</string>
     <string name="lossless">Lossless</string>
+    <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="system">Sistema</string>
     <string name="light">Chiaro</string>
     <string name="dark">Scuro</string>

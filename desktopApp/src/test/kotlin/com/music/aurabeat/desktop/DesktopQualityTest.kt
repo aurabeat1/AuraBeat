@@ -9,9 +9,15 @@ class DesktopQualityTest {
 
     @Test
     fun aRungDecidesWhichKindsOfSourceMayAnswer() {
-        // Everything, including the sources that can serve bit-exact audio.
-        DesktopSourceKind.entries.forEach {
-            assertTrue(DesktopAudioQuality.LOSSLESS.permits(it), it.name)
+        // Everything, including the sources that can serve bit-exact or Dolby audio.
+        listOf(
+            DesktopAudioQuality.LOSSLESS,
+            DesktopAudioQuality.HI_RES_LOSSLESS,
+            DesktopAudioQuality.DOLBY_ATMOS,
+        ).forEach { rung ->
+            DesktopSourceKind.entries.forEach {
+                assertTrue(rung.permits(it), "${rung.name} -> ${it.name}")
+            }
         }
         // No lossless answer is wanted, and a source that can serve one is the slow half of the
         // list.
@@ -37,7 +43,13 @@ class DesktopQualityTest {
     @Test
     fun onlyTheLowestRungIsActuallyABitrateCap() {
         assertEquals(64, DesktopAudioQuality.LOW.maxKbps)
-        listOf(DesktopAudioQuality.MEDIUM, DesktopAudioQuality.HIGH, DesktopAudioQuality.LOSSLESS)
+        listOf(
+            DesktopAudioQuality.MEDIUM,
+            DesktopAudioQuality.HIGH,
+            DesktopAudioQuality.LOSSLESS,
+            DesktopAudioQuality.HI_RES_LOSSLESS,
+            DesktopAudioQuality.DOLBY_ATMOS,
+        )
             .forEach { assertEquals(Int.MAX_VALUE, it.maxKbps, it.name) }
     }
 

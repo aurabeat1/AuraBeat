@@ -76,6 +76,8 @@ internal data class DesktopStream(
      * [DesktopRangeStream].
      */
     val windowedReads: Boolean = false,
+    /** Optional CENC/MOV decryption key for FFmpeg's `decryption_key` demuxer option. */
+    val decryptionKey: String? = null,
 )
 
 data class DesktopStreamFormat(

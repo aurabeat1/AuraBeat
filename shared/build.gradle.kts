@@ -53,6 +53,11 @@ kotlin {
         androidMain.get().dependsOn(jvmSharedMain)
         jvmMain.get().dependsOn(jvmSharedMain)
 
+        androidMain.dependencies {
+            // QuickJS for running Mornye extensions on Android
+            implementation("io.github.dokar3:quickjs-kt-android:1.0.14")
+        }
+
         commonMain.dependencies {
             // Models in this module intentionally have no Android or Compose dependency.
             api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")

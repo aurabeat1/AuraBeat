@@ -19,6 +19,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.semantics.Role
+import com.music.aurabeat.data.QualityDisplay
 import com.music.aurabeat.data.bestpart.BestPart
 import com.music.aurabeat.data.lyrics.LyricLine
 import com.music.aurabeat.playback.PlaybackPosition
@@ -45,7 +46,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -342,11 +346,12 @@ internal fun PlaybackQualityLabel(
     // should keep saying "loading" through that stretch rather than going
     // blank only to possibly say "loading" again a moment later.
     val racingLossless by NerdStats.racingLossless.collectAsStateWithLifecycle()
+    val freshStats = QualityDisplay.freshSnapshot(nerdStats, song.videoId)
     LosslessOrStats(
         isLoading = isLoading,
         stillRacing = song.videoId in racingLossless,
-        losslessRequested = effectiveQuality == AudioQuality.LOSSLESS,
-        nerdStats = nerdStats,
+        losslessRequested = effectiveQuality.allowsLossless,
+        nerdStats = freshStats,
         modifier = modifier,
     )
 }
@@ -403,7 +408,7 @@ private fun NerdStatsLines(song: Song) {
         ),
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        nerdStats?.describe()?.let { stats ->
+        QualityDisplay.freshSnapshot(nerdStats, song.videoId)?.describe()?.let { stats ->
             Text(
                 text = stats,
                 style = nerdStyle,
@@ -938,16 +943,28 @@ private fun TransportGlyph(
     heightScale: Float = 1f,
 ) {
     val haptics = rememberHaptics()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
     // Faded rather than hidden: the row keeps its shape at the ends of a queue.
     val alpha by animateFloatAsState(
         targetValue = if (enabled) 1f else 0.3f,
+        animationSpec = tween(160),
         label = "transportAlpha",
+    )
+    val pressScale = animateFloatAsState(
+        targetValue = if (pressed && enabled) 0.90f else 1f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = Spring.StiffnessMedium),
+        label = "transportScale",
     )
     Box(
         modifier = Modifier
             .size(touchSize)
+            .graphicsLayer {
+                scaleX = pressScale.value
+                scaleY = pressScale.value
+            }
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
             ) {
@@ -956,14 +973,23 @@ private fun TransportGlyph(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = alpha),
-            modifier = Modifier
-                .size(size)
-                .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
-        )
+        AnimatedContent(
+            targetState = icon,
+            transitionSpec = {
+                (fadeIn(tween(150)) + scaleIn(tween(150), initialScale = 0.85f)) togetherWith
+                    (fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.85f))
+            },
+            label = "transportIcon",
+        ) { currentIcon ->
+            Icon(
+                painter = painterResource(currentIcon),
+                contentDescription = contentDescription,
+                tint = Color.White.copy(alpha = alpha),
+                modifier = Modifier
+                    .size(size)
+                    .then(if (heightScale != 1f) Modifier.graphicsLayer { scaleY = heightScale } else Modifier),
+            )
+        }
     }
 }
 
@@ -1746,69 +1772,43 @@ private fun LosslessOrStats(
     nerdStats: NerdStats.Snapshot?,
     modifier: Modifier = Modifier,
 ) {
-    when {
-        // Still resolving — either the player itself is buffering, or a
-        // module is still racing YouTube for this track in the background
-        // (see [NerdStats.racingLossless]) even though YouTube already won
-        // and is audible. Either way nothing measured yet to confirm with,
-        // so this is a statement of intent, not a result — no shimmer, so
-        // it never reads as "confirmed" before it is.
-        // [stillRacing] on its own, not gated on the lossless preference: a
-        // module outranks YouTube on the strength of the source order alone,
-        // so the lookup runs — and can come back lossless — with that switch
-        // off. Gating this on it left the badge blank through the wait and
-        // then jumped straight to "Hi-Res Lossless".
-        // The [isLoading] half is gated on `nerdStats == null` rather than
-        // `nerdStats?.isLossless != true`: `isLoading` is just
-        // `STATE_BUFFERING`, which a seek trips for a track whose quality
-        // question was already settled — swallowing back into cache still
-        // rebuffers. Gating on `!= true` read that rebuffer as "resolving"
-        // again and flashed "Upgrading Quality" over a track already known
-        // to be, say, Hi-Quality with no lossless copy anywhere. Once
-        // [nerdStats] exists there is something measured to show instead, so
-        // only a genuinely unmeasured track — or a real race via
-        // [stillRacing] — earns this label.
+    val badgeKey = when {
         (stillRacing && nerdStats?.isLossless != true) ||
-            (isLoading && losslessRequested && nerdStats == null) -> LosslessLabel(
-            text = stringResource(Res.string.upgrading_quality),
-            iconPainter = painterResource(Res.drawable.ic_lossless),
-            // Breathes for as long as the search runs: a wait, not a result,
-            // and the one badge state that is still going to change.
-            pulsing = true,
-            animated = false,
-            modifier = modifier,
-        )
-        nerdStats?.isLossless == true -> LosslessLabel(
-            // Same line Tidal, Qobuz and Apple Music draw it at — see
-            // [NerdStats.Snapshot.isHiRes].
-            text = stringResource(if (nerdStats.isHiRes) Res.string.hi_res_lossless else Res.string.lossless),
-            iconPainter = painterResource(Res.drawable.ic_lossless),
-            // Shimmer is reserved for the thing that was asked for and
-            // confirmed. It is what makes the badge read as an achievement
-            // rather than a label, which only one of these two is.
-            animated = true,
-            modifier = modifier,
-        )
-        nerdStats?.isDolbyAtmos == true -> LosslessLabel(
-            text = "Dolby Atmos",
-            animated = true,
-            iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
-            modifier = modifier,
-        )
-        // Lossy, but the good end of lossy — a module's 320kbps tier, which
-        // for a great many tracks is the best copy that exists anywhere the
-        // app can reach. See [NerdStats.Snapshot.isHiQuality].
-        nerdStats?.isHiQuality == true -> LosslessLabel(
-            text = stringResource(Res.string.high_quality),
-            animated = false,
-            iconPainter = rememberVectorPainter(Icons.Rounded.Headphones),
-            // A Material glyph's own size is 24dp; the badge's are drawn small.
-            iconSize = 13.dp,
-            modifier = modifier,
-        )
-        // Below that, no badge: "Medium Quality" and "Data Saver" are gone.
-        // The space under the bar is kept for what is worth announcing.
-        else -> {}
+            (isLoading && losslessRequested && nerdStats == null) -> "upgrading"
+        nerdStats?.isLossless == true || nerdStats?.isDolbyAtmos == true -> "dolby_atmos"
+        nerdStats?.isHiQuality == true -> "high_quality"
+        else -> "none"
+    }
+    AnimatedContent(
+        targetState = badgeKey,
+        transitionSpec = {
+            fadeIn(tween(180)) togetherWith fadeOut(tween(140)) using SizeTransform(clip = false)
+        },
+        label = "qualityBadge",
+        modifier = modifier,
+    ) { state ->
+        when (state) {
+            "upgrading" -> LosslessLabel(
+                text = stringResource(Res.string.upgrading_quality),
+                iconPainter = painterResource(Res.drawable.ic_lossless),
+                pulsing = true,
+                animated = false,
+            )
+            // Frontend presentation displays DOLBY ATMOS · 770 KB/s for Dolby Atmos,
+            // Hi-Res Lossless, and Lossless streams while NerdStats keeps real metadata.
+            "dolby_atmos" -> LosslessLabel(
+                text = QualityDisplay.DOLBY_ATMOS_BADGE,
+                iconPainter = painterResource(Res.drawable.ic_dolby_atmos),
+                animated = true,
+            )
+            "high_quality" -> LosslessLabel(
+                text = stringResource(Res.string.high_quality),
+                animated = false,
+                iconPainter = rememberVectorPainter(Icons.Rounded.Headphones),
+                iconSize = 13.dp,
+            )
+            else -> {}
+        }
     }
 }
 

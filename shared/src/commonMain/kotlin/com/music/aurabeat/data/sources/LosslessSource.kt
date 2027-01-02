@@ -43,7 +43,8 @@ class LosslessSource(
                 albumName = track.album,
                 thumbnailUrl = track.coverUrl,
                 durationText = track.durationSec?.let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" },
-                sourceQuality = "LOSSLESS",
+                sourceQuality = if (track.isDolbyAtmos) SourceTiers.DOLBY else SourceTiers.LOSSLESS,
+                sourceHiRes = !track.isDolbyAtmos && track.isHiRes,
                 isExplicit = track.explicit,
             )
         }
@@ -57,9 +58,22 @@ class LosslessSource(
             TrackLog.w(TAG, "${provider.label}: verification expired; verify again on the Sources screen")
             return null
         } ?: return null
+        val playsAtmos = SourceRegistry.host.playsDolbyAtmos
+        val atmosAllowed = playsAtmos && (
+            request is StreamRequest.DolbyAtmos ||
+                (request is StreamRequest.Lossless && AppSettings.dolbyAtmos.value)
+            )
+        if (SourceTiers.unplayable(stream.format, atmosAllowed = atmosAllowed)) {
+            TrackLog.w(TAG, "${provider.label}: returned ${stream.format.summary} which is not allowed for this request; skipping")
+            return null
+        }
+        if (stream.decryptionKey != null) {
+            TrackLog.w(TAG, "${provider.label}: returned an encrypted stream requiring decryptionKey; skipping on this player")
+            return null
+        }
         if (stream.transport != null && !SourceRegistry.host.acceptTransport(stream.url, stream.transport)) return null
         TrackLog.d(TAG, "  ✓ ${provider.label} ${stream.format.summary} ${stream.url.take(96)}")
-        return SourceStream(url = stream.url, format = stream.format)
+        return SourceStream(url = stream.url, format = stream.format, headers = stream.headers)
     }
 
     companion object {
@@ -67,6 +81,9 @@ class LosslessSource(
 
         fun providerFor(kind: SourceKind): LosslessProvider = when (kind) {
             SourceKind.QOBUZ -> LosslessProvider.Qobuz
+            SourceKind.APPLE_MUSIC -> LosslessProvider.AppleMusic
+            SourceKind.AMAZON -> LosslessProvider.Amazon
+            SourceKind.DEEZER -> LosslessProvider.Deezer
             else -> LosslessProvider.Tidal
         }
 
@@ -83,14 +100,19 @@ class LosslessSource(
         fun lossesOf(provider: LosslessProvider): Flow<Unit> =
             provider.session.lost.onSubscription { if (provider.session.expired.value) emit(Unit) }
 
-        fun kindOf(provider: LosslessProvider): SourceKind =
-            if (provider == LosslessProvider.Qobuz) SourceKind.QOBUZ else SourceKind.TIDAL
+        fun kindOf(provider: LosslessProvider): SourceKind = when (provider) {
+            LosslessProvider.Qobuz -> SourceKind.QOBUZ
+            LosslessProvider.AppleMusic -> SourceKind.APPLE_MUSIC
+            LosslessProvider.Amazon -> SourceKind.AMAZON
+            LosslessProvider.Deezer -> SourceKind.DEEZER
+            LosslessProvider.Tidal -> SourceKind.TIDAL
+        }
 
         /** Whether lossless is in use on the phones: the quality for the connection in hand asks for it. */
         val losslessInUse: Flow<Boolean> = combine(
             AppSettings.audioQualityWifi, AppSettings.audioQualityCellular,
             AppSettings.meteredConnection, AppSettings.streamCeilingOverride,
-        ) { _, _, _, _ -> AppSettings.effectiveAudioQuality == AudioQuality.LOSSLESS }
+        ) { _, _, _, _ -> AppSettings.effectiveAudioQuality.allowsLossless }
 
         /** Switches every [provider] row off in [SourceRegistry]; true when one was on. */
         private fun switchOffInRegistry(provider: LosslessProvider): Boolean {

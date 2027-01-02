@@ -2098,7 +2098,7 @@ class CrossfadeController(
          * transition that arrives before its incoming track is ready is one that
          * gets dropped.
          */
-        const val ARM_LEAD_MS = 4_000L
+        const val ARM_LEAD_MS = 8_000L
 
         /**
          * The earliest, in wall-clock ms before the next item starts, that
@@ -2142,7 +2142,7 @@ class CrossfadeController(
          * become ready. Past this the queue is left to move on plainly, which is
          * a missed crossfade rather than a broken one.
          */
-        const val ARM_TIMEOUT_MS = 12_000L
+        const val ARM_TIMEOUT_MS = 18_000L
 
         /** Short silence around an audible AudioTrack PlaybackParams update. */
         const val SPEED_NOTCH_STEPS = 2

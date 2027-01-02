@@ -243,6 +243,7 @@
     <string name="high">ज़्यादा</string>
     <string name="standard">मानक</string>
     <string name="lossless">लॉसलेस</string>
+    <string name="hi_res_lossless">हाई-रेस लॉसलेस</string>
     <string name="system">सिस्टम</string>
     <string name="light">लाइट</string>
     <string name="dark">डार्क</string>

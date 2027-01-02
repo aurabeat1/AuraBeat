@@ -1,8 +1,12 @@
 package com.music.aurabeat.desktop
 
 import com.music.aurabeat.data.model.Song
+import com.music.aurabeat.data.sources.SourceTiers
+import com.music.aurabeat.data.sources.StreamRequest
+import com.music.aurabeat.data.sources.lossless.DeezerStreamProxy
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
 import com.music.aurabeat.data.sources.lossless.LosslessStore
+import com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator
 import com.music.aurabeat.data.sources.lossless.ZarzSession
 import com.sun.net.httpserver.HttpServer
 import java.net.InetAddress
@@ -40,6 +44,7 @@ internal object DesktopLossless {
             persistence.saveString("lossless_$key", sealed)
         }
         LosslessStore.manifestFile = { name, mpd -> manifestFile(name, mpd) }
+        LosslessStore.deezerProxy = DeezerStreamProxy::proxyUrl
         LosslessProvider.all.forEach { it.session.reload() }
     }
 
@@ -49,8 +54,21 @@ internal object DesktopLossless {
         return java.io.File(dir, name).apply { writeText(mpd); deleteOnExit() }.absolutePath
     }
 
-    fun provider(kind: DesktopSourceKind): LosslessProvider =
-        if (kind == DesktopSourceKind.QOBUZ) LosslessProvider.Qobuz else LosslessProvider.Tidal
+    fun provider(kind: DesktopSourceKind): LosslessProvider = when (kind) {
+        DesktopSourceKind.QOBUZ -> LosslessProvider.Qobuz
+        DesktopSourceKind.APPLE_MUSIC -> LosslessProvider.AppleMusic
+        DesktopSourceKind.AMAZON -> LosslessProvider.Amazon
+        DesktopSourceKind.DEEZER -> LosslessProvider.Deezer
+        else -> LosslessProvider.Tidal
+    }
+
+    fun kindOf(provider: LosslessProvider): DesktopSourceKind = when (provider) {
+        LosslessProvider.Qobuz -> DesktopSourceKind.QOBUZ
+        LosslessProvider.AppleMusic -> DesktopSourceKind.APPLE_MUSIC
+        LosslessProvider.Amazon -> DesktopSourceKind.AMAZON
+        LosslessProvider.Deezer -> DesktopSourceKind.DEEZER
+        LosslessProvider.Tidal -> DesktopSourceKind.TIDAL
+    }
 
     fun verified(kind: DesktopSourceKind): Boolean = provider(kind).session.verified.value
 
@@ -82,7 +100,8 @@ internal object DesktopLossless {
                 albumName = track.album,
                 thumbnailUrl = track.coverUrl,
                 durationText = track.durationSec?.let { "${it / 60}:${(it % 60).toString().padStart(2, '0')}" },
-                sourceQuality = "LOSSLESS",
+                sourceQuality = if (track.isDolbyAtmos) SourceTiers.DOLBY else SourceTiers.LOSSLESS,
+                sourceHiRes = !track.isDolbyAtmos && track.isHiRes,
                 isExplicit = track.explicit,
             )
         }
@@ -92,11 +111,27 @@ internal object DesktopLossless {
     fun owns(kind: DesktopSourceKind, song: Song): Boolean =
         song.videoId.startsWith("$PREFIX${provider(kind).id}:")
 
-    suspend fun stream(config: DesktopSourceConfig, song: Song): Result<DesktopStream?> = runCatching {
+    suspend fun stream(config: DesktopSourceConfig, song: Song, quality: String? = null): Result<DesktopStream?> = runCatching {
         val provider = provider(config.kind)
         val id = song.videoId.removePrefix("$PREFIX${provider.id}:").takeIf { it != song.videoId } ?: return@runCatching null
-        val stream = provider.stream(id) ?: run {
+        val ceiling = DesktopMusicSources.ceiling(quality)
+        val request = when (ceiling) {
+            DesktopAudioQuality.DOLBY_ATMOS -> StreamRequest.DolbyAtmos
+            DesktopAudioQuality.HI_RES_LOSSLESS -> StreamRequest.HiRes
+            DesktopAudioQuality.LOSSLESS -> StreamRequest.Lossless
+            DesktopAudioQuality.HIGH -> StreamRequest.Best
+            DesktopAudioQuality.MEDIUM, DesktopAudioQuality.LOW -> StreamRequest.Capped(ceiling.maxKbps)
+        }
+        val stream = provider.stream(id, request) ?: run {
             DesktopTrackLog.log("${provider.label}: no lossless stream for track $id")
+            return@runCatching null
+        }
+        val atmosAllowed = DesktopCodecs.supportsDolbyAtmos && (
+            ceiling == DesktopAudioQuality.DOLBY_ATMOS ||
+                (ceiling == DesktopAudioQuality.LOSSLESS && DesktopAddonSettings.dolbyAtmosEnabled)
+            )
+        if (SourceTiers.unplayable(stream.format, atmosAllowed = atmosAllowed)) {
+            DesktopTrackLog.log("${provider.label}: returned ${stream.format.summary} which is not allowed for ${ceiling.name}")
             return@runCatching null
         }
         DesktopTrackLog.log("${provider.label}: streaming ${stream.format.summary} for '${song.title}'")
@@ -104,11 +139,15 @@ internal object DesktopLossless {
             url = stream.url,
             format = DesktopStreamFormat(
                 codec = stream.format.codec,
+                kbps = stream.format.kbps,
                 sampleRateHz = stream.format.sampleRateHz,
                 bitDepth = stream.format.bitDepth,
             ),
+            headers = stream.headers,
             sourceId = config.id,
+            isDolbyAtmos = stream.format.isDolbyAtmos,
             transport = stream.transport,
+            decryptionKey = stream.decryptionKey,
         )
     }.onFailure {
         // Losing the race to another source cancels this; that is not a failure.
@@ -150,12 +189,19 @@ internal object DesktopLossless {
         try {
             // A callback the gateway won't accept leaves the page on its postMessage path.
             challenge = provider.session.verificationUrl("$origin/session-grant")
-            if (challenge.isEmpty()) return
+            if (challenge.isEmpty()) {
+                ProviderVerificationCoordinator.markManualVerified(provider)
+                return
+            }
             DesktopExternalLinks.open("$origin/?t=$token").getOrThrow()
             DesktopTrackLog.log("${provider.label}: verification opened in the browser; waiting for it to finish")
             val received = withTimeout(VERIFY_TIMEOUT_MS) { grant.await() }
             provider.session.completeGrant(received)
+            ProviderVerificationCoordinator.markManualVerified(provider)
             DesktopTrackLog.log("${provider.label}: verified")
+        } catch (e: Exception) {
+            ProviderVerificationCoordinator.markManualFailed(provider, e.message)
+            throw e
         } finally {
             server.stop(1)
         }

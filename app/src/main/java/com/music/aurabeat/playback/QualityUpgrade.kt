@@ -113,7 +113,7 @@ object QualityUpgrade {
     private val forced = ConcurrentHashMap<String, SourceStream>()
 
     internal fun needsLosslessFollowUp(format: StreamFormat): Boolean =
-        SourceResolver.requestForNow() is StreamRequest.Lossless &&
+        SourceResolver.requestForNow().wantsLossless &&
             format.isLossless != true &&
             !format.isDolbyAtmos
 

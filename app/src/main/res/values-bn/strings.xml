@@ -367,6 +367,7 @@
     <string name="high">বেশি</string>
     <string name="standard">স্ট্যান্ডার্ড</string>
     <string name="lossless">Lossless</string>
+    <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="system">সিস্টেম</string>
     <string name="light">লাইট</string>
     <string name="dark">ডার্ক</string>

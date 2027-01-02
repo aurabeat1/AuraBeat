@@ -145,6 +145,9 @@ class DesktopPersistence {
             // Off until the listener turns them on and passes the broker's check.
             if (none { it.kind == DesktopSourceKind.QOBUZ }) add(DesktopSourceConfig("qobuz", DesktopSourceKind.QOBUZ, enabled = false))
             if (none { it.kind == DesktopSourceKind.TIDAL }) add(DesktopSourceConfig("tidal", DesktopSourceKind.TIDAL, enabled = false))
+            if (none { it.kind == DesktopSourceKind.APPLE_MUSIC }) add(DesktopSourceConfig("apple_music", DesktopSourceKind.APPLE_MUSIC, enabled = false))
+            if (none { it.kind == DesktopSourceKind.AMAZON }) add(DesktopSourceConfig("amazon", DesktopSourceKind.AMAZON, enabled = false))
+            if (none { it.kind == DesktopSourceKind.DEEZER }) add(DesktopSourceConfig("deezer", DesktopSourceKind.DEEZER, enabled = false))
         }
 
         val defaultAddonCanonical = DesktopAddonClient.normalizeBase(DEFAULT_ADDON_URL)

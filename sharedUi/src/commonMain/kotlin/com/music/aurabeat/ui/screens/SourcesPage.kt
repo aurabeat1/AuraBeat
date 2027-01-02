@@ -2,6 +2,8 @@ package com.music.aurabeat.ui.screens
 
 import com.music.aurabeat.data.sources.LosslessSource
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator
+import com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -69,12 +71,7 @@ fun SourcesPage(
     /** Opens the platform's verification page for a built-in Tidal/Qobuz source, row id alongside. */
     onVerify: (LosslessProvider, String) -> Unit = { _, _ -> },
 ) {
-    val tidalVerified by LosslessProvider.Tidal.session.verified.collectAsStateWithLifecycle()
-    val qobuzVerified by LosslessProvider.Qobuz.session.verified.collectAsStateWithLifecycle()
-    val tidalExpired by LosslessProvider.Tidal.session.expired.collectAsStateWithLifecycle()
-    val qobuzExpired by LosslessProvider.Qobuz.session.expired.collectAsStateWithLifecycle()
-    val tidalUntil by LosslessProvider.Tidal.session.expiresAtMs.collectAsStateWithLifecycle()
-    val qobuzUntil by LosslessProvider.Qobuz.session.expiresAtMs.collectAsStateWithLifecycle()
+    val verificationStates by ProviderVerificationCoordinator.statuses.collectAsStateWithLifecycle()
     val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
@@ -98,12 +95,12 @@ fun SourcesPage(
     }
 
     val ceiling = if (metered == true) cellularQuality else wifiQuality
-    val cappedByQuality = ceiling != AudioQuality.LOSSLESS
+    val cappedByQuality = !ceiling.allowsLossless
     val anyLosslessSource = configs.any { it.enabled && it.isComplete && it.kind.canServeLossless }
     val addons = configs.filter { it.isReorderable }
     val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
     val lossless = configs.filter { it.kind.isLossless }
-        .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+        .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else it.kind.ordinal + 1 }))
     val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
     val ordered = addons + lossless + listOfNotNull(nightly) + rest
     fun move(config: SourceConfig, by: Int) {
@@ -150,15 +147,24 @@ fun SourcesPage(
                     } else {
                         config.statusLine(
                             if (config.kind.isLossless) {
-                                val qobuz = config.kind == SourceKind.QOBUZ
+                                val provider = LosslessSource.providerFor(config.kind)
+                                val vState = verificationStates[provider.id]
                                 when {
-                                    config.enabled && (if (qobuz) qobuzVerified else tidalVerified) -> SourceHealth.Ok(
-                                        (if (qobuz) qobuzUntil else tidalUntil)
+                                    config.enabled && (vState?.status == ProviderVerificationStatus.VERIFIED || provider.session.verified.value) -> SourceHealth.Ok(
+                                        (vState?.expiresAtMs ?: provider.session.expiresAtMs.value)
                                             ?.let { stringResource(Res.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }
                                             ?: stringResource(Res.string.lossless_verified),
                                     )
-                                    (if (qobuz) qobuzExpired else tidalExpired) ->
+                                    vState?.status == ProviderVerificationStatus.VERIFYING ->
+                                        SourceHealth.Rejected("Verifying…")
+                                    vState?.status == ProviderVerificationStatus.PENDING ->
+                                        SourceHealth.Rejected("Verification pending")
+                                    vState?.status == ProviderVerificationStatus.SESSION_EXPIRED || provider.session.expired.value ->
                                         SourceHealth.Rejected(stringResource(Res.string.lossless_verify_expired))
+                                    vState?.status == ProviderVerificationStatus.TEMPORARILY_UNAVAILABLE ->
+                                        SourceHealth.Rejected("Temporarily unavailable")
+                                    vState?.status == ProviderVerificationStatus.FAILED ->
+                                        SourceHealth.Rejected(vState.message ?: stringResource(Res.string.lossless_verify_failed))
                                     else -> SourceHealth.Rejected(stringResource(Res.string.lossless_verify_on_enable))
                                 }
                             } else {
@@ -193,7 +199,9 @@ fun SourcesPage(
                                 onCheckedChange = {
                                     SourceRegistry.setEnabled(config.id, it)
                                     if (config.kind.isLossless) {
-                                        LosslessSource.toggled(it, LosslessSource.providerFor(config.kind))?.let { p -> onVerify(p, config.id) }
+                                        val provider = LosslessSource.providerFor(config.kind)
+                                        ProviderVerificationCoordinator.markToggled(provider, it)
+                                        LosslessSource.toggled(it, provider)?.let { p -> onVerify(p, config.id) }
                                     }
                                 },
                                 colors = SwitchDefaults.colors(
@@ -221,14 +229,19 @@ fun SourcesPage(
 }
 
 @Composable
-private fun AudioQuality.localizedLabel(): String = stringResource(
-    when (this) {
-        AudioQuality.LOW -> Res.string.low
-        AudioQuality.MEDIUM -> Res.string.medium
-        AudioQuality.HIGH -> Res.string.high
-        AudioQuality.LOSSLESS -> Res.string.lossless
-    },
-)
+private fun AudioQuality.localizedLabel(): String {
+    val base = stringResource(
+        when (this) {
+            AudioQuality.LOW -> Res.string.low
+            AudioQuality.MEDIUM -> Res.string.medium
+            AudioQuality.HIGH -> Res.string.high
+            AudioQuality.LOSSLESS -> Res.string.lossless
+            AudioQuality.HI_RES_LOSSLESS -> Res.string.hi_res_lossless
+            AudioQuality.DOLBY_ATMOS -> Res.string.dolby_atmos
+        },
+    )
+    return if (allowsLossless) "$base · ${com.music.aurabeat.data.QualityDisplay.DOLBY_ATMOS_BADGE}" else base
+}
 
 @Composable
 private fun SourceConfig.statusLine(health: SourceHealth?): String = when {

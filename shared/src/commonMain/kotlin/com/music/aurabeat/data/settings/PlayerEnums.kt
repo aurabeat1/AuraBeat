@@ -24,7 +24,13 @@ enum class AudioQuality(
     MEDIUM(Int.MAX_VALUE, "Medium", "Best available · ~171 kbps Opus", "77 MB/hr"),
     HIGH(Int.MAX_VALUE, "High", "JioSaavn up to 320kbps, YouTube fallback", "144 MB/hr"),
     LOSSLESS(Int.MAX_VALUE, "Lossless", "Your addons + JioSaavn, bit-exact where available", "300+ MB/hr"),
+    HI_RES_LOSSLESS(Int.MAX_VALUE, "Hi-Res Lossless", "Up to 24-bit / 192 kHz FLAC from Tidal, Qobuz & addons", "1.5+ GB/hr"),
+    DOLBY_ATMOS(Int.MAX_VALUE, "Dolby Atmos", "Prefer Dolby Atmos (E-AC-3) from Tidal & addons; Qobuz has no Atmos (24-bit/192 kHz fallback)", "350+ MB/hr"),
     ;
+
+    /** Whether this ceiling lets lossless, hi-res, or Dolby Atmos sources answer. */
+    val allowsLossless: Boolean
+        get() = this == LOSSLESS || this == HI_RES_LOSSLESS || this == DOLBY_ATMOS
 }
 
 /** The surface that was last open inside the expanded player. */

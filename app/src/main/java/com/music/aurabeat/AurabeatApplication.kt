@@ -135,6 +135,8 @@ class AurabeatApplication : Application(), SingletonImageLoader.Factory {
                     android.net.Uri.fromFile(java.io.File(dir, name).apply { writeText(mpd) }).toString()
                 }
             }
+            com.music.aurabeat.data.sources.lossless.LosslessStore.deezerProxy =
+                com.music.aurabeat.data.sources.lossless.DeezerStreamProxy::proxyUrl
             com.music.aurabeat.data.sources.addon.AddonAuth.init(this)
             SourceRegistry.init(AndroidSourcesHost(this))
             com.music.aurabeat.data.sources.LosslessSource.watchExpiry(CoroutineScope(Dispatchers.Main)) { provider ->
@@ -144,6 +146,14 @@ class AurabeatApplication : Application(), SingletonImageLoader.Factory {
                     android.widget.Toast.LENGTH_LONG,
                 ).show()
             }
+            // Start non-blocking sequential verification across all existing providers in registry order.
+            com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.start(
+                scope = CoroutineScope(Dispatchers.Main),
+                isConfigured = { provider ->
+                    val kind = com.music.aurabeat.data.sources.LosslessSource.kindOf(provider)
+                    SourceRegistry.configs.value.any { it.kind == kind && it.enabled }
+                },
+            )
             // Renews a session before it ends even with the app closed; a failure is a notification.
             com.music.aurabeat.data.sources.LosslessReminderAlarms.install(this, CoroutineScope(Dispatchers.Main))
             AndroidStreamHooks.initInnerTubeX(this)

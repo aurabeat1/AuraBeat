@@ -74,7 +74,7 @@ data class TransitionTrackInfo(
 private const val AUTO_TRANSITION_MAX_BEATS = 16.0
 private const val AUTO_MIN_SECONDS = 4.0
 private const val AUTO_FAST_TRACK_MIN_SECONDS = 6.0
-private const val AUTO_TRANSITION_MAX_SECONDS = 12.0
+private const val AUTO_TRANSITION_MAX_SECONDS = 30.0
 private const val AUTO_FALLBACK_SECONDS = 8.0
 
 /**
@@ -1101,7 +1101,7 @@ private const val VOCAL_CONFLICT_PROBABILITY = 0.62
 
 /** Longest overlap a calm-into-calm pair may stretch to, in beats and in seconds. */
 private const val MAX_ADVANCED_BEATS = 32
-private const val CALM_MAX_SECONDS = 16.0
+private const val CALM_MAX_SECONDS = 30.0
 
 /** How much of each side's edge is averaged to judge its energy. */
 private const val ENERGY_WINDOW_BEATS = 8
@@ -1304,7 +1304,7 @@ private fun standardTransition(
     minFadeSeconds: Double,
     reason: String = "standard",
 ): TransitionPlan {
-    val fade = clamp(fadeSeconds, minFadeSeconds, 12.0)
+    val fade = clamp(fadeSeconds, minFadeSeconds, 30.0)
     val transitionStart = max(0.0, length - fade)
     val started = playbackTime >= transitionStart
     return TransitionPlan(
@@ -1432,7 +1432,7 @@ private fun planTransitionInner(
     val playbackTime = max(0.0, currentTime.orZero())
     if (length <= 0) return blocked("no-duration")
 
-    val standardFade = clamp(fadeSeconds, minFadeSeconds, 12.0)
+    val standardFade = clamp(fadeSeconds, minFadeSeconds, 30.0)
     if (mode != CrossfadeMode.SMART) {
         return standardTransition(length, playbackTime, standardFade, minFadeSeconds)
     }

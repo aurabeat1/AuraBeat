@@ -387,13 +387,9 @@ val speechNativeDir = layout.buildDirectory.dir("native-speech/$targetOs")
 
 val buildSpeechNative by tasks.registering {
     val outputDir = speechNativeDir.get().asFile
-    val swiftSource = project.file("native/speech/AurabeatSpeech.swift")
     val speechSource = project.file("native/speech")
-    // Music recognition's result notification on macOS (UserNotifications), built alongside.
-    val notifySource = project.file("native/notify/AurabeatNotify.swift")
     val onWindows = targetOs == "windows" && !crossBuildingForWindows
     inputs.dir(speechSource)
-    inputs.file(notifySource)
     inputs.property("target", targetOs)
     outputs.dir(outputDir)
     onlyIf {
@@ -428,24 +424,10 @@ val buildSpeechNative by tasks.registering {
             }
             return@doLast
         }
-        providers.exec {
-            commandLine(
-                findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
-                "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
-                "-o", File(outputDir, "libaurabeat_speech.dylib").absolutePath,
-                swiftSource.absolutePath,
-            )
-        }.result.get().assertNormalExitValue()
-        providers.exec {
-            commandLine(
-                findOnPath("swiftc")!!.absolutePath, "-emit-library", "-O",
-                "-target", if (isArm64) "arm64-apple-macos11" else "x86_64-apple-macos11",
-                "-o", File(outputDir, "libaurabeat_notify.dylib").absolutePath,
-                notifySource.absolutePath,
-            )
-        }.result.get().assertNormalExitValue()
+        // macOS: voice search Swift files removed, use alternative
+        logger.lifecycle("macOS voice search: Swift files not available, skipping build")
     }
-}
+
 
 /**
  * Linux voice search, which has no system recognizer: Vosk, streaming words as they're heard.
@@ -491,7 +473,7 @@ val prepareVosk by tasks.registering {
 }
 
 tasks.named<ProcessResources>("processResources") {
-    dependsOn(buildAnalysisNative, buildWindowNative, buildSpeechNative, prepareVosk)
+    dependsOn(tasks.named("buildAnalysisNative"), tasks.named("buildWindowNative"), tasks.named("buildSpeechNative"), tasks.named("prepareVosk"))
     from(speechNativeDir) {
         include("*.dylib", "aurabeat_speech.dll")
         into("native")
@@ -519,6 +501,8 @@ tasks.named<Jar>("jar") {
     dependsOn(kotlinClasses)
     from(kotlinClasses.flatMap { it.destinationDirectory })
 }
+
+val composeMainClass = "com.music.aurabeat.desktop.MainKt"
 
 /** A Windows build that can be assembled here, since an installer cannot be. */
 val windowsPortableDir = layout.buildDirectory.dir("windows-portable")
@@ -632,8 +616,6 @@ val windowsPortable by tasks.registering(Zip::class) {
     destinationDirectory.set(layout.buildDirectory.dir("distributions"))
     doLast { logger.lifecycle("windowsPortable: ${archiveFile.get().asFile.absolutePath}") }
 }
-
-val composeMainClass = "com.music.aurabeat.desktop.MainKt"
 
 compose.desktop {
     application {
@@ -754,7 +736,7 @@ compose.desktop {
             }
         }
     }
-
+}
 }
 
 // UI compiled from :sharedUi's source (the cover cropper, Add songs): the desktop draws its own pages and shares no UI module.

@@ -344,6 +344,7 @@ class DesktopPlaybackEngine(
                 requested = DesktopPcmFormat(44_100, 2, bytesPerSample = 4, isFloat = true),
                 windowed = stream.windowedReads,
                 transport = stream.transport,
+                decryptionKey = stream.decryptionKey,
             ).map {
                 if (startAtMs > 0) decoder.seek(startAtMs * 1_000)
                 // From here the decoder belongs to its own read-ahead thread: the audio thread only
@@ -393,7 +394,7 @@ class DesktopPlaybackEngine(
                     if (current.song?.videoId != song.videoId) return@launch
                     if (current.streamFormat?.isLossless == true) return@launch
                     if (current.streamFormat?.isDolbyAtmos == true) return@launch
-                    if (DesktopMusicSources.ceiling(null) != DesktopAudioQuality.LOSSLESS) return@launch
+                    if (!DesktopMusicSources.ceiling(null).allowsLossless) return@launch
                     val playing = DesktopStream(url = "", format = current.streamFormat ?: DesktopStreamFormat(), sourceId = current.streamSourceId)
                     if (take(song, DesktopMusicSources.upgradeFor(song, playing))) return@launch
                 }
@@ -2233,14 +2234,14 @@ class DesktopPlaybackEngine(
          * arms 4s ahead from a disk cache; an addon has a network round trip or two and a fresh
          * stream to open, and an incoming track that is not ready by the transition misses it.
          */
-        private const val ADDON_ARM_LEAD_MS = 15_000L
-        private const val DIRECT_ARM_LEAD_MS = 25_000L
+        private const val ADDON_ARM_LEAD_MS = 30_000L
+        private const val DIRECT_ARM_LEAD_MS = 35_000L
 
         /** How long a better copy waits for the blend into its track to finish: up to a minute. */
         private const val BLEND_WAIT_POLLS = 300
         private const val BLEND_WAIT_POLL_MS = 200L
 
-        const val MAX_CROSSFADE_SECONDS = 12
+        const val MAX_CROSSFADE_SECONDS = 30
         const val AUTOMIX_FALLBACK_SECONDS = 6
 
         // ---- outgoing-track FX for a smart transition the planner gave no echo ----

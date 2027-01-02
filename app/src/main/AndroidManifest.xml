@@ -328,6 +328,16 @@
                     android:host="party" />
             </intent-filter>
 
+            <!-- Mornye extension auth callback deep links -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="aurabeat"
+                    android:host="auth" />
+            </intent-filter>
+
             <!--
               Share â†’ aurabeat, from YT Music's own share sheet or from
               anywhere a link can be sent. The text is whatever the sending app

@@ -236,7 +236,12 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
      * `auto` is not an offer but an override, and the addon answers with the
      * Atmos sibling of the very row that was chosen over it.
      */
-    suspend fun stream(trackId: String, tier: String, stereoOnly: Boolean = false): Result<AddonStream> {
+    suspend fun stream(
+        trackId: String,
+        tier: String,
+        stereoOnly: Boolean = false,
+        forceAtmos: Boolean = false,
+    ): Result<AddonStream> {
         if (apiKey.isNotBlank()) {
             return streams.get(
                 key = keyOf(trackId),
@@ -246,7 +251,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
             }
         }
         val requiresAuth = manifest().getOrNull()?.requiresBitChordAuth == true
-        val params = settingsFor(tier, stereoOnly)
+        val params = settingsFor(tier, stereoOnly, forceAtmos)
         val cacheKey = keyOf(trackId, params.toString())
         var fetched = false
         val first = streams.get(
@@ -298,7 +303,11 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
      * Last comes `atmos`, which is the one parameter here that is not about
      * quality. See [atmosHint].
      */
-    private suspend fun settingsFor(tier: String, stereoOnly: Boolean = false): Map<String, String> {
+    private suspend fun settingsFor(
+        tier: String,
+        stereoOnly: Boolean = false,
+        forceAtmos: Boolean = false,
+    ): Map<String, String> {
         val declared = manifest().getOrNull()?.settings.orEmpty()
         val params = LinkedHashMap<String, String>()
         declared.forEach { setting ->
@@ -325,7 +334,7 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
                     ?: ATMOS_NEVER
             }
         } else {
-            atmosHint()?.let { if (ATMOS_KEY !in params) params[ATMOS_KEY] = it }
+            atmosHint(forceAtmos)?.let { if (ATMOS_KEY !in params) params[ATMOS_KEY] = it }
         }
         return params
     }
@@ -362,8 +371,8 @@ class AddonClient(rawBaseUrl: String, userAgent: String = "", apiKey: String = "
      * process and the settings read is a flow's current value, so this costs
      * nothing on the IO thread it already runs on.
      */
-    private fun atmosHint(): String? {
-        val wanted = SourceRegistry.host.playsDolbyAtmos && AppSettings.dolbyAtmos.value
+    private fun atmosHint(forceAtmos: Boolean = false): String? {
+        val wanted = SourceRegistry.host.playsDolbyAtmos && (forceAtmos || AppSettings.dolbyAtmos.value)
         return if (wanted) ATMOS_AUTO else null
     }
 

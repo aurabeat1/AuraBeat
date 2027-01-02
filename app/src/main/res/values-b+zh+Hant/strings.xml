@@ -238,6 +238,7 @@
     <string name="high">高</string>
     <string name="standard">標準</string>
     <string name="lossless">無損</string>
+    <string name="hi_res_lossless">Hi-Res Lossless</string>
     <string name="system">跟隨系統</string>
     <string name="light">淺色</string>
     <string name="dark">深色</string>
