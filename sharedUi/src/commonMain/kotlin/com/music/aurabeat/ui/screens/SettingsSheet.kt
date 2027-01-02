@@ -755,8 +755,8 @@ fun SettingsScreen(
                             value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
                             sliderValue = crossfade.toFloat(),
                             onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                            valueRange = 0f..12f,
-                            steps = 11,
+                            valueRange = 0f..30f,
+                            steps = 29,
                         )
                     }
                 }

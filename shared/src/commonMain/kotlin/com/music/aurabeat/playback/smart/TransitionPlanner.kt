@@ -1304,7 +1304,7 @@ private fun standardTransition(
     minFadeSeconds: Double,
     reason: String = "standard",
 ): TransitionPlan {
-    val fade = clamp(fadeSeconds, minFadeSeconds, 12.0)
+    val fade = clamp(fadeSeconds, minFadeSeconds, 30.0)
     val transitionStart = max(0.0, length - fade)
     val started = playbackTime >= transitionStart
     return TransitionPlan(
@@ -1432,7 +1432,7 @@ private fun planTransitionInner(
     val playbackTime = max(0.0, currentTime.orZero())
     if (length <= 0) return blocked("no-duration")
 
-    val standardFade = clamp(fadeSeconds, minFadeSeconds, 12.0)
+    val standardFade = clamp(fadeSeconds, minFadeSeconds, 30.0)
     if (mode != CrossfadeMode.SMART) {
         return standardTransition(length, playbackTime, standardFade, minFadeSeconds)
     }

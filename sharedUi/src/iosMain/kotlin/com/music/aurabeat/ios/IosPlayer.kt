@@ -113,7 +113,7 @@ private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
 /** Android's DEFAULT_SMART_FALLBACK_SECONDS: the fade a pair gets before it is analysed, when the slider says Off. */
 private const val DEFAULT_SMART_FALLBACK_SECONDS = 6.0
 /** How far ahead of an Automix blend its artwork pair is armed, for the incoming cover's decode. */
-private const val AUTOMIX_VISUAL_ARM_LEAD_SEC = 8.0
+private const val AUTOMIX_VISUAL_ARM_LEAD_SEC = 12.0
 
 /** Tracks kept queued on the receiver after the playing one (Android CastPlayback.AHEAD), so it moves on alone with the phone asleep. */
 private const val CAST_AHEAD = 3
@@ -381,15 +381,19 @@ class IosPlayer(private val engine: AudioEngine, private val scope: CoroutineSco
             fadeSeconds = AppSettings.crossfadeSeconds.value.takeIf { it > 0 }?.toDouble() ?: DEFAULT_SMART_FALLBACK_SECONDS,
             mode = CrossfadeMode.SMART,
             advanced = true,
+            mixWindow = true,
         )
         val verdict = "${plan.reason}|${plan.transitionStyle}|start=${plan.transitionStart}|fade=${plan.fadeMs}|cue=${plan.incomingCueTime}" +
             "|rate=${plan.incomingPlaybackRate}/${plan.outgoingPlaybackRate}|blocked=${plan.blocked}|bpm=${a.bpm}/${b.bpm}"
         if (verdict != lastVerdict) { lastVerdict = verdict; println("Automix plan ${cur.videoId}->${next.videoId}: $verdict") }
 
         val measured = setOf(TrackAnalysisState.ANALYSED, TrackAnalysisState.REFINING)
-        AppSettings.smartTransitionWindow.value = if (!plan.blocked && plan.markerVisible && state.current in measured && state.next in measured) {
+        val nextWindow = if (!plan.blocked && plan.markerVisible && state.current in measured && state.next in measured) {
             TransitionWindow((plan.transitionStart * 1000.0 / dur).toFloat().coerceIn(0f, 1f), (plan.transitionEnd * 1000.0 / dur).toFloat().coerceIn(0f, 1f))
         } else null
+        if (AppSettings.smartTransitionWindow.value != nextWindow) {
+            AppSettings.smartTransitionWindow.value = nextWindow
+        }
         if (plan.blocked || plan.fadeMs <= 0) return noTransition()
         IosTransition.setPlan(
             IosTransitionPlan(

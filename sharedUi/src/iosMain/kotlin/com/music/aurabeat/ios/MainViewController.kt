@@ -145,7 +145,15 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
             // it now so a membership swept meanwhile clears the member list at once (ListenTogether.onForeground).
             val foreground = com.music.aurabeat.ui.rememberIsForeground()
             androidx.compose.runtime.LaunchedEffect(foreground) {
-                if (foreground) com.music.aurabeat.data.listentogether.ListenTogether.onForeground()
+                if (foreground) {
+                    com.music.aurabeat.data.listentogether.ListenTogether.onForeground()
+                    com.music.aurabeat.data.sources.lossless.LosslessVerificationCoordinator.onAppResume(
+                        kotlinx.coroutines.MainScope(),
+                        isConfigured = { provider ->
+                            SourceRegistry.configs.value.any { it.kind == com.music.aurabeat.data.sources.LosslessSource.kindOf(provider) && it.enabled }
+                        },
+                    )
+                }
             }
         }
     }

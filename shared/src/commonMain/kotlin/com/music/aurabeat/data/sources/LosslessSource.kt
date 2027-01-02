@@ -3,6 +3,7 @@ package com.music.aurabeat.data.sources
 import com.music.aurabeat.data.TrackLog
 import com.music.aurabeat.data.model.Song
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.LosslessVerificationCoordinator
 import com.music.aurabeat.data.sources.lossless.VerificationRequired
 import kotlinx.coroutines.CoroutineScope
 import com.music.aurabeat.data.settings.AppSettings
@@ -153,17 +154,24 @@ class LosslessSource(
                     provider.session.verified.collect { if (!it && !provider.session.expired.value) switchOff(provider) }
                 }
                 scope.launch {
-                    while (true) {
-                        provider.session.renewOrCheck()
-                        delay(CHECK_EVERY_MS)
-                    }
-                }
-                scope.launch {
                     combine(owed, inUse) { due, wanted -> due && wanted }.distinctUntilChanged().collect { due ->
                         if (!due) return@collect
                         owed.value = false
                         if (provider.session.expired.value) notify(provider)
                     }
+                }
+            }
+            // One sequential verification loop across all providers so simultaneous broker
+            // refreshes never collide on startup or periodic renewal checks.
+            scope.launch {
+                while (true) {
+                    LosslessVerificationCoordinator.verifyAllSequential(
+                        providers = LosslessProvider.all,
+                        isConfigured = { provider ->
+                            SourceRegistry.configs.value.any { it.kind == kindOf(provider) && it.enabled }
+                        },
+                    )
+                    delay(CHECK_EVERY_MS)
                 }
             }
         }

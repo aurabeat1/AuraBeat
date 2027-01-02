@@ -147,6 +147,7 @@ fun SourcesScreen(
     val losslessVerified = LosslessProvider.all.associateWith {
         it.session.verified.collectAsStateWithLifecycle().value
     }
+    val verificationStatuses by com.music.aurabeat.data.sources.lossless.LosslessVerificationCoordinator.statuses.collectAsStateWithLifecycle()
     val losslessExpired = LosslessProvider.all.associateWith {
         it.session.expired.collectAsStateWithLifecycle().value
     }
@@ -263,6 +264,14 @@ fun SourcesScreen(
                         health = if (config.kind.isLossless) {
                             val provider = LosslessSource.providerFor(config.kind)
                             when {
+                                config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFYING ->
+                                    SourceHealth.Ok("Verifying…")
+                                config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.PENDING ->
+                                    SourceHealth.Ok("Verification pending…")
+                                config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.TEMPORARILY_UNAVAILABLE ->
+                                    SourceHealth.Unreachable("Temporarily unavailable")
+                                config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.FAILED ->
+                                    SourceHealth.Rejected("Verification failed")
                                 config.enabled && losslessVerified[provider] == true -> SourceHealth.Ok(
                                     losslessUntil[provider]
                                         ?.let { stringResource(R.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }

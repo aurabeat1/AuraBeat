@@ -2251,14 +2251,14 @@ class DesktopPlaybackEngine(
          * arms 4s ahead from a disk cache; an addon has a network round trip or two and a fresh
          * stream to open, and an incoming track that is not ready by the transition misses it.
          */
-        private const val ADDON_ARM_LEAD_MS = 15_000L
-        private const val DIRECT_ARM_LEAD_MS = 25_000L
+        private const val ADDON_ARM_LEAD_MS = 30_000L
+        private const val DIRECT_ARM_LEAD_MS = 30_000L
 
         /** How long a better copy waits for the blend into its track to finish: up to a minute. */
         private const val BLEND_WAIT_POLLS = 300
         private const val BLEND_WAIT_POLL_MS = 200L
 
-        const val MAX_CROSSFADE_SECONDS = 12
+        const val MAX_CROSSFADE_SECONDS = 30
         const val AUTOMIX_FALLBACK_SECONDS = 6
 
         // ---- outgoing-track FX for a smart transition the planner gave no echo ----

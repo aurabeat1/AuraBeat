@@ -78,6 +78,7 @@ fun SourcesPage(
     val losslessUntil = LosslessProvider.all.associateWith {
         it.session.expiresAtMs.collectAsStateWithLifecycle().value
     }
+    val verificationStatuses by com.music.aurabeat.data.sources.lossless.LosslessVerificationCoordinator.statuses.collectAsStateWithLifecycle()
     val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
@@ -155,6 +156,14 @@ fun SourcesPage(
                             if (config.kind.isLossless) {
                                 val provider = LosslessSource.providerFor(config.kind)
                                 when {
+                                    config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFYING ->
+                                        SourceHealth.Ok("Verifying…")
+                                    config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.PENDING ->
+                                        SourceHealth.Ok("Verification pending…")
+                                    config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.TEMPORARILY_UNAVAILABLE ->
+                                        SourceHealth.Unreachable("Temporarily unavailable")
+                                    config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.FAILED ->
+                                        SourceHealth.Rejected("Verification failed")
                                     config.enabled && losslessVerified[provider] == true -> SourceHealth.Ok(
                                         losslessUntil[provider]
                                             ?.let { stringResource(Res.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }

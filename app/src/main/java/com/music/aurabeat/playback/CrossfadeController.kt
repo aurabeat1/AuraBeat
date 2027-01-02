@@ -951,13 +951,16 @@ class CrossfadeController(
             duration > 0L &&
             analysisState.current == TrackAnalysisState.ANALYSED &&
             analysisState.next in MEASURED_ENOUGH_TO_ENTER_ON
-        AppSettings.smartTransitionWindow.value = if (markable) {
+        val nextWindow = if (markable) {
             TransitionWindow(
                 start = (plan.transitionStart * 1000.0 / duration).toFloat().coerceIn(0f, 1f),
                 end = (plan.transitionEnd * 1000.0 / duration).toFloat().coerceIn(0f, 1f),
             )
         } else {
             null
+        }
+        if (AppSettings.smartTransitionWindow.value != nextWindow) {
+            AppSettings.smartTransitionWindow.value = nextWindow
         }
 
         if (plan.blocked) return
@@ -2099,7 +2102,7 @@ class CrossfadeController(
          * transition that arrives before its incoming track is ready is one that
          * gets dropped.
          */
-        const val ARM_LEAD_MS = 4_000L
+        const val ARM_LEAD_MS = 12_000L
 
         /**
          * The earliest, in wall-clock ms before the next item starts, that
@@ -2143,7 +2146,7 @@ class CrossfadeController(
          * become ready. Past this the queue is left to move on plainly, which is
          * a missed crossfade rather than a broken one.
          */
-        const val ARM_TIMEOUT_MS = 12_000L
+        const val ARM_TIMEOUT_MS = 25_000L
 
         /** Short silence around an audible AudioTrack PlaybackParams update. */
         const val SPEED_NOTCH_STEPS = 2
