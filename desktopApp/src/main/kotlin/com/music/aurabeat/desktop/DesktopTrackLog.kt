@@ -22,8 +22,8 @@ internal object DesktopTrackLog {
         }.getOrNull()
     }
 
-    fun log(line: String) {
-        val stamped = "${LocalTime.now().format(clock)}  $line"
+    private fun logInternal(level: String, tag: String, message: String) {
+        val stamped = "${LocalTime.now().format(clock)}  [$level/$tag] $message"
         println("aurabeat: $stamped")
         val target = file ?: return
         runCatching {
@@ -35,5 +35,13 @@ internal object DesktopTrackLog {
             )
         }
     }
-}
 
+    fun log(line: String) = logInternal("INFO", "aurabeat", line)
+    fun d(tag: String, message: String) = logInternal("DEBUG", tag, message)
+    fun i(tag: String, message: String) = logInternal("INFO", tag, message)
+    fun w(tag: String, message: String) = logInternal("WARN", tag, message)
+    fun e(tag: String, message: String, error: Throwable? = null) {
+        val msg = message + (error?.let { " (${it.message})" } ?: "")
+        logInternal("ERROR", tag, msg)
+    }
+}

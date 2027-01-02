@@ -30,6 +30,8 @@ import androidx.compose.material.icons.rounded.Add
 import com.music.aurabeat.auth.LosslessVerifyDialog
 import com.music.aurabeat.data.sources.LosslessSource
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator
+import com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -142,12 +144,7 @@ fun SourcesScreen(
 
     /** Last known reachability per source, filled in as the probes come back. */
     val health = remember { mutableStateMapOf<String, SourceHealth>() }
-    val tidalVerified by LosslessProvider.Tidal.session.verified.collectAsStateWithLifecycle()
-    val qobuzVerified by LosslessProvider.Qobuz.session.verified.collectAsStateWithLifecycle()
-    val tidalExpired by LosslessProvider.Tidal.session.expired.collectAsStateWithLifecycle()
-    val qobuzExpired by LosslessProvider.Qobuz.session.expired.collectAsStateWithLifecycle()
-    val tidalUntil by LosslessProvider.Tidal.session.expiresAtMs.collectAsStateWithLifecycle()
-    val qobuzUntil by LosslessProvider.Qobuz.session.expiresAtMs.collectAsStateWithLifecycle()
+    val verificationStates by ProviderVerificationCoordinator.statuses.collectAsStateWithLifecycle()
     // The source being verified, and its row: closed without a session, the switch goes back off.
     var verifying by remember { mutableStateOf<Pair<LosslessProvider, String>?>(null) }
     verifying?.let { (provider, configId) ->
@@ -246,7 +243,7 @@ fun SourcesScreen(
             val addons = configs.filter { it.isReorderable }
             val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
             val lossless = configs.filter { it.kind.isLossless }
-                .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+                .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else it.kind.ordinal + 1 }))
             val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
             val fixed = lossless + listOfNotNull(nightly) + rest
 
@@ -256,15 +253,24 @@ fun SourcesScreen(
                         position = position,
                         config = config,
                         health = if (config.kind.isLossless) {
-                            val qobuz = config.kind == SourceKind.QOBUZ
+                            val provider = LosslessSource.providerFor(config.kind)
+                            val vState = verificationStates[provider.id]
                             when {
-                                config.enabled && (if (qobuz) qobuzVerified else tidalVerified) -> SourceHealth.Ok(
-                                    (if (qobuz) qobuzUntil else tidalUntil)
+                                config.enabled && (vState?.status == ProviderVerificationStatus.VERIFIED || provider.session.verified.value) -> SourceHealth.Ok(
+                                    (vState?.expiresAtMs ?: provider.session.expiresAtMs.value)
                                         ?.let { stringResource(R.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }
                                         ?: stringResource(R.string.lossless_verified),
                                 )
-                                (if (qobuz) qobuzExpired else tidalExpired) ->
+                                vState?.status == ProviderVerificationStatus.VERIFYING ->
+                                    SourceHealth.Rejected("Verifying…")
+                                vState?.status == ProviderVerificationStatus.PENDING ->
+                                    SourceHealth.Rejected("Verification pending")
+                                vState?.status == ProviderVerificationStatus.SESSION_EXPIRED || provider.session.expired.value ->
                                     SourceHealth.Rejected(stringResource(R.string.lossless_verify_expired))
+                                vState?.status == ProviderVerificationStatus.TEMPORARILY_UNAVAILABLE ->
+                                    SourceHealth.Rejected("Temporarily unavailable")
+                                vState?.status == ProviderVerificationStatus.FAILED ->
+                                    SourceHealth.Rejected(vState.message ?: stringResource(R.string.lossless_verify_failed))
                                 else -> SourceHealth.Rejected(stringResource(R.string.lossless_verify_on_enable))
                             }
                         } else {
@@ -297,7 +303,9 @@ fun SourcesScreen(
                                 } else {
                                     SourceRegistry.setEnabled(config.id, enabled)
                                     if (config.kind.isLossless) {
-                                        LosslessSource.toggled(enabled, LosslessSource.providerFor(config.kind))
+                                        val provider = LosslessSource.providerFor(config.kind)
+                                        ProviderVerificationCoordinator.markToggled(provider, enabled)
+                                        LosslessSource.toggled(enabled, provider)
                                             ?.let { verifying = it to config.id }
                                     }
                                 }
@@ -837,7 +845,12 @@ private fun SourceRow(
                 SourceKind.MODULE -> Icons.Rounded.Extension
                 SourceKind.MORNYE_EXTENSION -> Icons.Rounded.Extension
                 SourceKind.JIOSAAVN -> Icons.Rounded.GraphicEq // or some other icon
-                SourceKind.TIDAL, SourceKind.QOBUZ -> Icons.Rounded.GraphicEq
+                SourceKind.TIDAL,
+                SourceKind.QOBUZ,
+                SourceKind.APPLE_MUSIC,
+                SourceKind.AMAZON,
+                SourceKind.DEEZER,
+                -> Icons.Rounded.GraphicEq
                 SourceKind.AMDL -> Icons.Rounded.GraphicEq
                 SourceKind.YOUTUBE -> Icons.Rounded.PlayCircle
             },
@@ -926,16 +939,19 @@ private fun SourceRow(
 }
 
 @Composable
-private fun AudioQuality.localizedLabel(): String = stringResource(
-    when (this) {
-        AudioQuality.LOW -> R.string.low
-        AudioQuality.MEDIUM -> R.string.medium
-        AudioQuality.HIGH -> R.string.high
-        AudioQuality.LOSSLESS -> R.string.lossless
-        AudioQuality.HI_RES_LOSSLESS -> R.string.hi_res_lossless
-        AudioQuality.DOLBY_ATMOS -> R.string.dolby_atmos
-    },
-)
+private fun AudioQuality.localizedLabel(): String {
+    val base = stringResource(
+        when (this) {
+            AudioQuality.LOW -> R.string.low
+            AudioQuality.MEDIUM -> R.string.medium
+            AudioQuality.HIGH -> R.string.high
+            AudioQuality.LOSSLESS -> R.string.lossless
+            AudioQuality.HI_RES_LOSSLESS -> R.string.hi_res_lossless
+            AudioQuality.DOLBY_ATMOS -> R.string.dolby_atmos
+        },
+    )
+    return if (allowsLossless) "$base · ${com.music.aurabeat.data.QualityDisplay.DOLBY_ATMOS_BADGE}" else base
+}
 
 /** The second line of a row: what this source is, or what is wrong with it. */
 @Composable

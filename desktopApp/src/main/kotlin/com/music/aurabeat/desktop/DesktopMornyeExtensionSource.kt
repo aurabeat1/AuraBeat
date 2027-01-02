@@ -1,6 +1,7 @@
 package com.music.aurabeat.desktop
 
 import com.music.aurabeat.data.model.Song
+import com.music.aurabeat.data.sources.SourceHealth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -462,6 +463,31 @@ private class MornyeExtensionInstance(
 
     private fun JsonObject.str(key: String): String =
         this[key]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }.orEmpty()
+
+    suspend fun health(): SourceHealth = withContext(Dispatchers.IO) {
+        try {
+            if (!loaded) {
+                SourceHealth.Unreachable("Extension not loaded")
+            } else {
+                // Check if extension requires authentication
+                val requiresAuth = manifest["requiresAuth"]?.jsonPrimitive?.booleanOrNull == true
+                val authConfig = manifest["auth"] as? JsonObject
+                val authType = authConfig?["type"]?.jsonPrimitive?.contentOrNull
+
+                if (requiresAuth && authType == "session") {
+                    // For session-based auth (ZarzSession), we can't verify here without the bridge
+                    // Return Ok but the actual auth check will happen when trying to use it
+                    SourceHealth.Ok("Ready (requires browser verification)")
+                } else if (requiresAuth) {
+                    SourceHealth.Rejected("Requires authentication")
+                } else {
+                    SourceHealth.Ok("Ready")
+                }
+            }
+        } catch (e: Exception) {
+            SourceHealth.Unreachable(e.message ?: "Failed to load extension")
+        }
+    }
 
     override fun close() {
         context.close()

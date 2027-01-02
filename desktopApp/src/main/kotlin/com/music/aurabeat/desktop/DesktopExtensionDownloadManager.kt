@@ -27,6 +27,7 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -66,6 +67,11 @@ class DesktopExtensionDownloadManager internal constructor() {
     /** Preferences for extension metadata. */
     private val prefs: DesktopPersistence by lazy { DesktopPersistence() }
 
+    /** Flag to track if bundled extensions have been copied. */
+    private val bundledCopied: Boolean
+        get() = prefs.boolean("mornye_bundled_copied", false)
+        set(value) { prefs.saveBoolean("mornye_bundled_copied", value) }
+
     /** HTTP client for downloads. */
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
@@ -86,7 +92,44 @@ class DesktopExtensionDownloadManager internal constructor() {
     // ---- Initialization ----
 
     init {
+        copyBundledExtensions()
         loadInstalledExtensions()
+    }
+
+    /**
+     * Copies bundled .sflx extensions from resources to the extensions directory on first run.
+     */
+    private fun copyBundledExtensions() {
+        if (bundledCopied) return
+        val classLoader = this.javaClass.classLoader
+        val resourcePath = "mornye_extensions/"
+        val resourceUrl = classLoader.getResource(resourcePath)
+        if (resourceUrl == null) {
+            TrackLog.w(TAG, "Bundled extensions resource not found at $resourcePath")
+            return
+        }
+        val resourceDir = File(resourceUrl.toURI())
+        if (!resourceDir.isDirectory) {
+            TrackLog.w(TAG, "Bundled extensions path is not a directory: $resourceUrl")
+            return
+        }
+        val sflxFiles = resourceDir.listFiles { it.isFile && it.extension.equals("sflx", ignoreCase = true) } ?: emptyArray()
+        var copiedCount = 0
+        for (sflxFile in sflxFiles) {
+            try {
+                val targetFile = File(extensionsDir, sflxFile.name)
+                if (!targetFile.exists()) {
+                    sflxFile.copyTo(targetFile)
+                    copiedCount++
+                }
+            } catch (e: Exception) {
+                TrackLog.e(TAG, "Failed to copy bundled extension ${sflxFile.name}: ${e.message}", e)
+            }
+        }
+        if (copiedCount > 0) {
+            bundledCopied = true
+            TrackLog.i(TAG, "Copied $copiedCount bundled Mornye extensions")
+        }
     }
 
     /**
@@ -201,7 +244,7 @@ class DesktopExtensionDownloadManager internal constructor() {
      */
     suspend fun refreshRegistry(): Result<List<ExtensionInfo>> = withContext(Dispatchers.IO) {
         try {
-            val providers = ExtensionRepository.getDownloadProviders()
+            val providers = com.music.aurabeat.data.sources.ExtensionRepository.getDownloadProviders()
             Result.Success(providers)
         } catch (e: Exception) {
             Result.Failure(e)

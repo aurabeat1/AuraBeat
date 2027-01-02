@@ -105,7 +105,7 @@ private const val SUBSTITUTE_TIMEOUT_MS = 20_000L
 /** Android's UPGRADE_MIN_REMAINING_MS: an upgrade this close to the end is not worth the swap. */
 private const val UPGRADE_MIN_REMAINING_MS = 20_000L
 /** Android's DirectSourceGate.WINDOW_MS: how far ahead of a transition the next track may be resolved. */
-private const val DIRECT_WINDOW_MS = 25_000L
+private const val DIRECT_WINDOW_MS = 35_000L
 /** Android's DirectSourceGate.LOOKUP_TIMEOUT_MS: how long a start waits on the sources before YouTube. */
 private const val DIRECT_LOOKUP_TIMEOUT_MS = 15_000L
 private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
@@ -113,7 +113,7 @@ private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
 /** Android's DEFAULT_SMART_FALLBACK_SECONDS: the fade a pair gets before it is analysed, when the slider says Off. */
 private const val DEFAULT_SMART_FALLBACK_SECONDS = 6.0
 /** How far ahead of an Automix blend its artwork pair is armed, for the incoming cover's decode. */
-private const val AUTOMIX_VISUAL_ARM_LEAD_SEC = 8.0
+private const val AUTOMIX_VISUAL_ARM_LEAD_SEC = 12.0
 
 /** Tracks kept queued on the receiver after the playing one (Android CastPlayback.AHEAD), so it moves on alone with the phone asleep. */
 private const val CAST_AHEAD = 3

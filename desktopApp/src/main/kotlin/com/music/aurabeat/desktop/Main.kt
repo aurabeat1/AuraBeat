@@ -34,6 +34,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.music.aurabeat.data.sources.ExtensionDownloadManager
+import com.music.aurabeat.desktop.DesktopSingleInstance
+import com.music.aurabeat.desktop.DesktopAuthCallbackHolder
+import com.music.aurabeat.desktop.DesktopShortcuts
 
 fun main(args: Array<String>) {
     // Single-instance check and URI handling
@@ -45,13 +48,14 @@ fun main(args: Array<String>) {
     val authUri = DesktopSingleInstance.pollPendingUri()
     if (authUri != null) {
         DesktopAuthCallbackHolder.uri = authUri
-        TrackLog.d("aurabeat", "Pre-startup auth URI: $authUri")
+        DesktopTrackLog.d("aurabeat", "Pre-startup auth URI: $authUri")
     }
 
     // Before any WebView exists, so the sign-in window can start over with an empty jar.
     DesktopWebCookies.install()
     DesktopLossless.install()
     DesktopWindowVisibility.install()
+    DesktopShortcuts.install()
     // The shared settings the desktop reads (the Home dials, colour background, splash): without
     // a store their setters threw. A node of their own, apart from the desktop's other preferences.
     // A properties file, not java.util.prefs: Preferences refuses values over 8 KB, and the

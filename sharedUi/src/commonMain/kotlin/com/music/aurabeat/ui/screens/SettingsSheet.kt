@@ -14,8 +14,12 @@ import androidx.compose.ui.input.pointer.positionChanged
 import com.music.aurabeat.data.settings.BitPerfectMode
 import kotlin.math.abs
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +94,7 @@ import androidx.compose.material.icons.rounded.WebAssetOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Wifi
+import com.music.aurabeat.data.QualityDisplay
 import com.music.aurabeat.data.lyrics.translationLanguageName
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -341,18 +346,39 @@ fun SettingsScreen(
         }
     }
 
+    val entranceProgress = remember { Animatable(if (reduceAnimation) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (reduceAnimation) {
+            entranceProgress.snapTo(1f)
+        } else {
+            entranceProgress.animateTo(1f, animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing))
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                val p = entranceProgress.value
+                alpha = p
+                translationY = (1f - p) * 28f
+            }
             .verticalScroll(scrollState)
             .padding(contentPadding),
     ) {
-        Text(
-            text = page?.takeUnless { search.searching }?.let { stringResource(it.title) } ?: stringResource(Res.string.settings),
-            style = MaterialTheme.typography.displayLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
-        )
+        val headerTitle = page?.takeUnless { search.searching }?.let { stringResource(it.title) } ?: stringResource(Res.string.settings)
+        Crossfade(
+            targetState = headerTitle,
+            animationSpec = tween(durationMillis = if (reduceAnimation) 0 else 180),
+            label = "settingsHeader",
+        ) { title ->
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displayLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp),
+            )
+        }
         LaunchedEffect(page) { scrollState.scrollTo(0) }
         if (page == null || search.searching) SearchField(
             query = searchQuery,
@@ -456,7 +482,11 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Wifi,
                     title = onWifiTitle,
                     badge = stringResource(Res.string.in_use).takeIf { metered == false },
-                    value = wifiQuality.localizedLabel(),
+                    value = if (wifiQuality.allowsLossless) {
+                        "${wifiQuality.localizedLabel()} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
+                    } else {
+                        wifiQuality.localizedLabel()
+                    },
                     onClick = { picking = QualityTarget.WIFI },
                 )
             }
@@ -466,7 +496,11 @@ fun SettingsScreen(
                     icon = Icons.Rounded.SignalCellularAlt,
                     title = onMobileDataTitle,
                     badge = stringResource(Res.string.in_use).takeIf { metered == true },
-                    value = cellularQuality.localizedLabel(),
+                    value = if (cellularQuality.allowsLossless) {
+                        "${cellularQuality.localizedLabel()} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
+                    } else {
+                        cellularQuality.localizedLabel()
+                    },
                     onClick = { picking = QualityTarget.CELLULAR },
                 )
             }
@@ -755,8 +789,8 @@ fun SettingsScreen(
                             value = if (crossfade == 0) stringResource(Res.string.off) else "${crossfade}s",
                             sliderValue = crossfade.toFloat(),
                             onSliderValue = { AppSettings.setCrossfadeSeconds(it.roundToInt()) },
-                            valueRange = 0f..12f,
-                            steps = 11,
+                            valueRange = 0f..30f,
+                            steps = 29,
                         )
                     }
                 }
@@ -2407,11 +2441,19 @@ private fun QualitySheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        text = quality.localizedLabel(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = quality.localizedLabel(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        if (quality.allowsLossless) {
+                            DolbyAtmosPresentationBadge()
+                        }
+                    }
                     Text(
                         text = stringResource(Res.string.quality_hourly, quality.detail, quality.hourly),
                         style = MaterialTheme.typography.bodyMedium,
@@ -2429,6 +2471,32 @@ private fun QualitySheet(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DolbyAtmosPresentationBadge() {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            painter = painterResource(Res.drawable.ic_dolby_atmos),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(11.dp),
+        )
+        Text(
+            text = QualityDisplay.DOLBY_ATMOS_BADGE,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
 

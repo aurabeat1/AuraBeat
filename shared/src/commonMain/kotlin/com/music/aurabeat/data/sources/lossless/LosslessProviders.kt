@@ -9,19 +9,24 @@ import com.music.aurabeat.platform.NetHttp
 import com.music.aurabeat.platform.ioDispatcher
 import io.ktor.http.encodeURLParameter
 import kotlin.io.encoding.Base64
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -40,12 +45,18 @@ data class LosslessTrack(
 )
 
 /** [transport] is `dash` when [url] is a manifest rather than the file itself. */
-data class LosslessStream(val url: String, val format: StreamFormat, val transport: String? = null)
+data class LosslessStream(
+    val url: String,
+    val format: StreamFormat,
+    val transport: String? = null,
+    val headers: Map<String, String> = emptyMap(),
+    val decryptionKey: String? = null,
+)
 
 /**
- * The built-in Tidal and Qobuz sources: catalogue search against each service's own public web
- * API, streams through the broker the SpotiFLAC extensions use — see [ZarzSession]. Logic ported
- * from SpotiFLAC-Extension `tidal-web` and `qobuz-web` (LGPL-3.0).
+ * Built-in ZarzSession-backed lossless providers: catalogue search against each service's own
+ * public web API, streams through the broker the Mornye / SpotiFLAC extensions use — see
+ * [ZarzSession]. Logic ported from Mornye-Extension (LGPL-3.0).
  */
 sealed class LosslessProvider(val id: String, val label: String, appVersion: String) {
     val session = ZarzSession(appVersion) { userAgent }
@@ -56,13 +67,13 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
     abstract suspend fun stream(trackId: String, request: StreamRequest = StreamRequest.Lossless): LosslessStream?
 
     /** One-use ticket the broker wants before a stream call, bound to the track being asked for. */
-    protected suspend fun ticket(provider: String, resource: String): String {
+    protected suspend fun ticket(provider: String, resource: String, hashPrefix: String = provider): String {
         val payload = session.post(
             "/tickets",
             buildJsonObject {
                 put("capability", "download_ticket")
                 put("provider", provider)
-                put("resource_hash", ZarzSession.sha256Hex("$provider:track:${resource.lowercase()}"))
+                put("resource_hash", ZarzSession.sha256Hex("$hashPrefix:track:${resource.lowercase()}"))
             },
         )
         return (payload.str("ticket_id").ifBlank { payload.str("ticket") }).ifBlank {
@@ -309,6 +320,564 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
         }
     }
 
+    data object AppleMusic : LosslessProvider("apple-music", "Apple Music", "apple-music@1.5.2") {
+        private const val ITUNES_SEARCH = "https://itunes.apple.com/search"
+        private const val ITUNES_LOOKUP = "https://itunes.apple.com/lookup"
+        private val urlLock = Mutex()
+        private val trackUrls = mutableMapOf<String, String>()
+
+        override suspend fun search(query: String, limit: Int): List<LosslessTrack> {
+            val url = "$ITUNES_SEARCH?term=${query.encodeURLParameter()}&media=music&entity=song&limit=${limit.coerceIn(1, 25)}&country=US"
+            val (code, body) = http(url)
+            val results = body?.jsonObject?.get("results")?.jsonArray
+                ?: throw ZarzException("Apple Music search failed (HTTP $code)")
+            return results.mapNotNull { element ->
+                val item = element as? JsonObject ?: return@mapNotNull null
+                val id = item["trackId"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val title = item.str("trackName").ifBlank { return@mapNotNull null }
+                val viewUrl = item.str("trackViewUrl")
+                if (viewUrl.startsWith("https://music.apple.com/")) {
+                    urlLock.withLock { trackUrls[id] = viewUrl }
+                }
+                val artwork = item.str("artworkUrl100").ifBlank { item.str("artworkUrl60") }
+                    .takeIf { it.isNotBlank() }
+                    ?.replace("100x100bb", "600x600bb")
+                    ?.replace("60x60bb", "600x600bb")
+                LosslessTrack(
+                    id = id,
+                    title = title,
+                    artist = item.str("artistName"),
+                    album = item.str("collectionName").ifBlank { null },
+                    durationSec = item["trackTimeMillis"]?.jsonPrimitive?.longOrNull?.let { (it / 1000L).toInt() }?.takeIf { it > 0 },
+                    coverUrl = artwork,
+                    explicit = item.str("trackExplicitness").equals("explicit", ignoreCase = true),
+                    isHiRes = false,
+                    isDolbyAtmos = false,
+                )
+            }
+        }
+
+        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+            val trackUrl = urlLock.withLock { trackUrls[trackId] }
+                ?: lookupTrackViewUrl(trackId)
+                ?: "https://music.apple.com/us/song/$trackId"
+
+            if (request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos) {
+                val atmos = runCatching { fetchAppleStream(trackUrl, "atmos") }
+                    .onFailure {
+                        if (it is VerificationRequired) throw it
+                        TrackLog.w(TAG, "Apple Music: atmos request failed for $trackId (${it.message}); falling back to alac")
+                    }
+                    .getOrNull()
+                if (atmos != null) return atmos
+            }
+
+            val codec = when (request) {
+                is StreamRequest.DolbyAtmos,
+                is StreamRequest.HiRes,
+                is StreamRequest.Lossless,
+                -> "alac"
+                is StreamRequest.Best -> "aac"
+                is StreamRequest.Capped -> if (request.maxKbps >= 1411) "alac" else "aac"
+            }
+            return fetchAppleStream(trackUrl, codec)
+        }
+
+        private suspend fun lookupTrackViewUrl(trackId: String): String? {
+            val (_, body) = http("$ITUNES_LOOKUP?id=${trackId.encodeURLParameter()}&entity=song")
+            val first = body?.jsonObject?.get("results")?.jsonArray?.firstOrNull() as? JsonObject ?: return null
+            val viewUrl = first.str("trackViewUrl").takeIf { it.startsWith("https://music.apple.com/") } ?: return null
+            urlLock.withLock { trackUrls[trackId] = viewUrl }
+            return viewUrl
+        }
+
+        private suspend fun fetchAppleStream(trackUrl: String, codec: String): LosslessStream? {
+            val startedAt = Clock.System.now()
+            val ticket = ticket("app", trackUrl, hashPrefix = "apple")
+            val ticketAt = Clock.System.now()
+            val result = session.post(
+                "/dl/app/download",
+                buildJsonObject {
+                    put("url", trackUrl)
+                    put("codec", codec)
+                },
+                mapOf("X-Zarz-Ticket" to ticket),
+            )
+            slowBroker("Apple Music", trackUrl.substringAfterLast('/'), startedAt, ticketAt)
+
+            val directUrl = result.str("download_url")
+            val finalUrl = if (directUrl.isNotBlank()) {
+                directUrl
+            } else {
+                val jobId = result.str("job_id").ifBlank { return null }
+                pollAppleJob(jobId) ?: return null
+            }
+
+            val actualCodec = when (codec) {
+                "atmos" -> "eac3-joc"
+                "aac" -> "aac"
+                else -> "alac"
+            }
+            return LosslessStream(
+                url = finalUrl,
+                format = StreamFormat(
+                    codec = actualCodec,
+                    kbps = if (actualCodec == "aac") 256 else null,
+                    sampleRateHz = if (actualCodec == "alac") 44_100 else null,
+                    bitDepth = if (actualCodec == "alac") 16 else null,
+                ),
+                headers = mapOf("User-Agent" to userAgent),
+            )
+        }
+
+        private suspend fun pollAppleJob(jobId: String): String? {
+            repeat(40) {
+                val status = session.get("/dl/app/status/${jobId.encodeURLParameter()}")
+                when (status.str("status").lowercase()) {
+                    "completed" -> return status.str("download_url").takeIf { it.isNotBlank() }
+                    "failed" -> return null
+                }
+                val waitMs = (status["poll_after_ms"]?.jsonPrimitive?.longOrNull ?: 1_500L).coerceIn(1_000L, 5_000L)
+                delay(waitMs)
+            }
+            return null
+        }
+    }
+
+    data object Amazon : LosslessProvider("amazon", "Amazon Music", "amzn@2.3.12") {
+        private const val SKILL_BASE = "https://na.mesk.skill.music.a2z.com/api"
+        private const val MUSIC_BASE = "https://music.amazon.com"
+        private const val DEFAULT_APP_VERSION = "1.0.9678.0"
+        private val ASIN_FIND_REGEX = Regex("""\bB0[A-Z0-9]{8}\b""")
+        private val BROWSER_UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36"
+
+        private val sessionLock = Mutex()
+        private var deviceId = ""
+        private var sessionId = ""
+        private var csrfToken = ""
+        private var csrfTs = ""
+        private var csrfRnd = ""
+        private var appVersion = DEFAULT_APP_VERSION
+        private var displayLanguage = "en_US"
+        private var cookieHeader = ""
+        private var sessionReady = false
+
+        private suspend fun ensureSearchSession(forceRefresh: Boolean = false) = sessionLock.withLock {
+            if (sessionReady && !forceRefresh) return@withLock
+            val response = withContext(ioDispatcher) {
+                runCatching {
+                    NetHttp.execute(
+                        HttpRequest(
+                            url = "$MUSIC_BASE/config.json?skipToken=false&clientApplication=skyfire",
+                            method = "POST",
+                            headers = mapOf("User-Agent" to BROWSER_UA, "Accept" to "application/json"),
+                            body = ByteArray(0),
+                            callTimeoutMs = 15_000L,
+                        ),
+                    )
+                }.getOrNull()
+            }
+            val cookies = response?.headers
+                ?.entries
+                ?.filter { it.key.equals("set-cookie", ignoreCase = true) }
+                ?.flatMap { it.value }
+                ?.mapNotNull { it.substringBefore(';').trim().takeIf(String::isNotBlank) }
+                .orEmpty()
+            if (cookies.isNotEmpty()) {
+                cookieHeader = cookies.joinToString("; ")
+            }
+            val cfg = response?.takeIf { it.isSuccessful }
+                ?.let { runCatching { json.parseToJsonElement(it.text()).jsonObject }.getOrNull() }
+            if (cfg != null) {
+                deviceId = cfg.str("deviceId")
+                sessionId = cfg.str("sessionId")
+                appVersion = cfg.str("version").ifBlank { DEFAULT_APP_VERSION }
+                displayLanguage = cfg.str("displayLanguage").ifBlank { "en_US" }
+                val csrf = cfg["csrf"] as? JsonObject
+                csrfToken = csrf?.str("token").orEmpty()
+                csrfTs = csrf?.str("ts").orEmpty().ifBlank { (Clock.System.now().toEpochMilliseconds() / 1000L).toString() }
+                csrfRnd = csrf?.str("rnd").orEmpty().ifBlank { Random.nextInt(1, 2_000_000_000).toString() }
+            } else {
+                deviceId = Random.nextLong(10_000_000_000_000_000L, 99_999_999_999_999_999L).toString()
+                sessionId = "${Random.nextInt(100, 999)}-${Random.nextInt(1_000_000, 9_999_999)}-${Random.nextInt(1_000_000, 9_999_999)}"
+                csrfToken = ""
+                csrfTs = (Clock.System.now().toEpochMilliseconds() / 1000L).toString()
+                csrfRnd = Random.nextInt(1, 2_000_000_000).toString()
+                appVersion = DEFAULT_APP_VERSION
+                displayLanguage = "en_US"
+            }
+            sessionReady = true
+        }
+
+        private suspend fun buildAmazonHeadersJson(pageUrl: String): String = sessionLock.withLock {
+            val nowMs = Clock.System.now().toEpochMilliseconds()
+            val csrfJson = buildJsonObject {
+                put("interface", "CSRFInterface.v1_0.CSRFHeaderElement")
+                put("token", csrfToken)
+                put("timestamp", csrfTs.ifBlank { (nowMs / 1000L).toString() })
+                put("rndNonce", csrfRnd.ifBlank { Random.nextInt(1, 2_000_000_000).toString() })
+            }.toString()
+            val authJson = buildJsonObject {
+                put("interface", "ClientAuthenticationInterface.v1_0.ClientTokenElement")
+                put("accessToken", "")
+            }.toString()
+            buildJsonObject {
+                put("x-amzn-authentication", authJson)
+                put("x-amzn-device-model", "WEBPLAYER")
+                put("x-amzn-device-width", "1920")
+                put("x-amzn-device-family", "WebPlayer")
+                put("x-amzn-device-id", deviceId)
+                put("x-amzn-user-agent", BROWSER_UA)
+                put("x-amzn-session-id", sessionId)
+                put("x-amzn-device-height", "1080")
+                put("x-amzn-request-id", "${Random.nextInt(100000, 999999)}-$nowMs")
+                put("x-amzn-device-language", displayLanguage)
+                put("x-amzn-currency-of-preference", "USD")
+                put("x-amzn-os-version", "1.0")
+                put("x-amzn-application-version", appVersion)
+                put("x-amzn-device-time-zone", "UTC")
+                put("x-amzn-timestamp", nowMs.toString())
+                put("x-amzn-csrf", csrfJson)
+                put("x-amzn-music-domain", "music.amazon.com")
+                put("x-amzn-referer", "")
+                put("x-amzn-affiliate-tags", "")
+                put("x-amzn-ref-marker", "")
+                put("x-amzn-page-url", pageUrl)
+                put("x-amzn-weblab-id-overrides", "")
+                put("x-amzn-video-player-token", "")
+                put("x-amzn-feature-flags", "")
+                put("x-amzn-has-profile-id", "")
+                put("x-amzn-age-band", "")
+            }.toString()
+        }
+
+        override suspend fun search(query: String, limit: Int): List<LosslessTrack> {
+            ensureSearchSession()
+            val pageUrl = "$MUSIC_BASE/search/${query.encodeURLParameter()}"
+            var data = executeShowSearch(query, pageUrl)
+            if (data != null && isServiceErrorDialog(data)) {
+                ensureSearchSession(forceRefresh = true)
+                data = executeShowSearch(query, pageUrl)
+            }
+            val root = data ?: throw ZarzException("Amazon Music search failed")
+            if (isServiceErrorDialog(root)) throw ZarzException("Amazon Music search refused")
+            return parseSearchTracks(root, limit)
+        }
+
+        private suspend fun executeShowSearch(keyword: String, pageUrl: String): JsonObject? {
+            val payload = buildJsonObject {
+                put("filter", """{"IsLibrary":["false"]}""")
+                put(
+                    "keyword",
+                    buildJsonObject {
+                        put("interface", "Web.TemplatesInterface.v1_0.Touch.SearchTemplateInterface.SearchKeywordClientInformation")
+                        put("keyword", keyword)
+                    }.toString(),
+                )
+                put("suggestedKeyword", keyword)
+                put("userHash", """{"level":"LIBRARY_MEMBER"}""")
+                put("headers", buildAmazonHeadersJson(pageUrl))
+            }.toString()
+            val cookie = sessionLock.withLock { cookieHeader }
+            val headers = buildMap {
+                put("User-Agent", BROWSER_UA)
+                put("Origin", MUSIC_BASE)
+                put("Referer", pageUrl)
+                if (cookie.isNotBlank()) put("Cookie", cookie)
+            }
+            val response = withContext(ioDispatcher) {
+                runCatching {
+                    NetHttp.execute(
+                        HttpRequest(
+                            url = "$SKILL_BASE/showSearch",
+                            method = "POST",
+                            headers = headers,
+                            body = payload.encodeToByteArray(),
+                            contentType = "text/plain;charset=UTF-8",
+                            callTimeoutMs = 15_000L,
+                        ),
+                    )
+                }.getOrNull()
+            } ?: return null
+            if (!response.isSuccessful) return null
+            return runCatching { json.parseToJsonElement(response.text()).jsonObject }.getOrNull()
+        }
+
+        private fun isServiceErrorDialog(data: JsonObject): Boolean {
+            val methods = data["methods"] as? JsonArray ?: return false
+            var sawDialog = false
+            for (method in methods) {
+                val template = (method as? JsonObject)?.get("template") as? JsonObject ?: continue
+                val iface = template.str("interface")
+                if (iface.endsWith("SearchTemplate")) return false
+                if (iface.endsWith("DialogTemplate")) sawDialog = true
+            }
+            return sawDialog
+        }
+
+        private fun parseSearchTracks(data: JsonObject, limit: Int): List<LosslessTrack> {
+            val results = mutableListOf<LosslessTrack>()
+            val seen = mutableSetOf<String>()
+            val widgets = mutableListOf<JsonObject>()
+            collectWidgets(data, widgets)
+
+            for (widget in widgets) {
+                val items = widget["items"] as? JsonArray ?: continue
+                for (elem in items) {
+                    if (results.size >= limit) return results
+                    val item = elem as? JsonObject ?: continue
+                    val title = textValue(item["primaryText"]).ifBlank { continue }
+                    val deeplink = ((item["primaryTextLink"] as? JsonObject)?.str("deeplink").orEmpty())
+                        .ifBlank { (item["primaryLink"] as? JsonObject)?.str("deeplink").orEmpty() }
+                    val trackId = extractAsin(deeplink) ?: continue
+                    if (!seen.add(trackId)) continue
+
+                    val artist = textValue(item["secondaryText1"])
+                        .ifBlank { textValue(item["secondaryText"]) }
+                    val durationSec = parseDurationMmSs(textValue(item["secondaryText3"]))
+                        ?: parseDurationMmSs(textValue(item["duration"]))
+                    val coverUrl = item.str("image").takeIf { it.isNotBlank() }
+                    val tags = item["tags"]?.toString()?.uppercase().orEmpty() +
+                        item["icon"]?.toString()?.uppercase().orEmpty()
+                    val isAtmos = "ATMOS" in tags
+                    val isHiRes = !isAtmos && ("ULTRA" in tags || "UHD" in tags)
+                    val explicit = item.toString().contains("\"E\"", ignoreCase = false) &&
+                        item.toString().contains("explicit", ignoreCase = true)
+
+                    results += LosslessTrack(
+                        id = trackId,
+                        title = title,
+                        artist = artist,
+                        album = textValue(item["secondaryText2"]).ifBlank { null },
+                        durationSec = durationSec,
+                        coverUrl = coverUrl,
+                        explicit = explicit,
+                        isHiRes = isHiRes,
+                        isDolbyAtmos = isAtmos,
+                    )
+                }
+            }
+            return results
+        }
+
+        private fun collectWidgets(element: JsonElement, out: MutableList<JsonObject>) {
+            when (element) {
+                is JsonObject -> {
+                    val iface = element.str("interface")
+                    if (
+                        "VisualShovelerWidgetElement" in iface ||
+                        "FeaturedShovelerWidgetElement" in iface ||
+                        "DescriptiveShowcaseWidgetElement" in iface ||
+                        "DescriptiveTableWidgetElement" in iface
+                    ) {
+                        out += element
+                    }
+                    element.values.forEach { collectWidgets(it, out) }
+                }
+                is JsonArray -> element.forEach { collectWidgets(it, out) }
+                else -> Unit
+            }
+        }
+
+        private fun textValue(element: JsonElement?): String = when (element) {
+            is JsonObject -> element.str("text").ifBlank { element.str("label") }
+            is kotlinx.serialization.json.JsonPrimitive -> element.contentOrNull.orEmpty()
+            else -> ""
+        }.trim()
+
+        private fun extractAsin(deeplink: String): String? {
+            if (deeplink.isBlank()) return null
+            val trackParam = Regex("""[?&]trackAsin=(B0[A-Z0-9]{8})""", RegexOption.IGNORE_CASE)
+                .find(deeplink)?.groupValues?.getOrNull(1)?.uppercase()
+            if (trackParam != null) return trackParam
+            val trackPath = Regex("""/tracks?/(B0[A-Z0-9]{8})""", RegexOption.IGNORE_CASE)
+                .find(deeplink)?.groupValues?.getOrNull(1)?.uppercase()
+            if (trackPath != null) return trackPath
+            if ("/albums/" in deeplink.lowercase() || "/artists/" in deeplink.lowercase() || "/playlists/" in deeplink.lowercase()) {
+                return null
+            }
+            return ASIN_FIND_REGEX.find(deeplink.uppercase())?.value
+        }
+
+        private fun parseDurationMmSs(text: String): Int? {
+            val parts = text.trim().split(':').mapNotNull { it.toIntOrNull() }
+            return when (parts.size) {
+                2 -> parts[0] * 60 + parts[1]
+                3 -> parts[0] * 3600 + parts[1] * 60 + parts[2]
+                else -> null
+            }?.takeIf { it > 0 }
+        }
+
+        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+            if (request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos) {
+                val atmos = runCatching { fetchAmazonStream(trackId, "eac3") }
+                    .onFailure {
+                        if (it is VerificationRequired) throw it
+                        TrackLog.w(TAG, "Amazon: eac3 request failed for $trackId (${it.message}); falling back to flac")
+                    }
+                    .getOrNull()
+                if (atmos != null) return atmos
+            }
+            val codec = when (request) {
+                is StreamRequest.DolbyAtmos,
+                is StreamRequest.HiRes,
+                is StreamRequest.Lossless,
+                -> "flac"
+                is StreamRequest.Best -> "opus"
+                is StreamRequest.Capped -> if (request.maxKbps >= 1411) "flac" else "opus"
+            }
+            return fetchAmazonStream(trackId, codec)
+        }
+
+        private suspend fun fetchAmazonStream(asin: String, requestedCodec: String): LosslessStream? {
+            val startedAt = Clock.System.now()
+            val ticket = ticket("amazeamazeamaze", asin)
+            val ticketAt = Clock.System.now()
+            val payload = session.post(
+                "/dl/amazeamazeamaze",
+                buildJsonObject {
+                    put("asin", asin)
+                    put("codec", requestedCodec)
+                },
+                mapOf("X-Zarz-Ticket" to ticket),
+            )
+            slowBroker("Amazon", asin, startedAt, ticketAt)
+
+            val item = (payload["data"] as? JsonArray)?.firstOrNull() as? JsonObject
+                ?: payload["data"] as? JsonObject
+                ?: payload
+            val audio = item["audio"] as? JsonObject ?: return null
+            val url = audio.str("url").ifBlank { return null }
+            val key = audio.str("key").trim().takeIf { it.isNotBlank() }
+            val rawCodec = audio.str("codec").ifBlank { requestedCodec }.lowercase()
+            val normalizedCodec = when {
+                "ac4" in rawCodec || "ac-4" in rawCodec -> "ac4"
+                "eac3" in rawCodec || "ec-3" in rawCodec || "e-ac-3" in rawCodec || "atmos" in rawCodec -> "eac3-joc"
+                "opus" in rawCodec -> "opus"
+                "alac" in rawCodec -> "alac"
+                "aac" in rawCodec || "mp4a" in rawCodec -> "aac"
+                else -> "flac"
+            }
+            val sampleRate = audio["sampleRate"]?.jsonPrimitive?.intOrNull
+                ?.let { if (it in 1..999) it * 1000 else it }
+            val bitDepth = (audio["bitDepth"] ?: audio["bitsPerSample"])?.jsonPrimitive?.intOrNull
+                ?.takeIf { normalizedCodec !in DOLBY_CODECS }
+
+            return LosslessStream(
+                url = url,
+                format = StreamFormat(
+                    codec = normalizedCodec,
+                    kbps = if (normalizedCodec == "opus") 320 else null,
+                    sampleRateHz = sampleRate,
+                    bitDepth = bitDepth,
+                ),
+                headers = mapOf("User-Agent" to userAgent),
+                decryptionKey = key,
+            )
+        }
+    }
+
+    data object Deezer : LosslessProvider("deezer", "Deezer", "deezer@1.3.5") {
+        private const val API = "https://api.deezer.com"
+        private val MEDIA_ID_REGEX = Regex("""/media/(?:\d+/){1,6}(\d{3,})/[0-9a-f]{16,}\.[a-z0-9]+(?:[?#]|$)""", RegexOption.IGNORE_CASE)
+        private val BROWSER_UA =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+
+        override suspend fun search(query: String, limit: Int): List<LosslessTrack> {
+            val url = "$API/search/track?q=${query.encodeURLParameter()}&limit=${limit.coerceIn(1, 50)}"
+            val (code, body) = http(url)
+            val data = body?.jsonObject?.get("data")?.jsonArray
+                ?: throw ZarzException("Deezer search failed (HTTP $code)")
+            return data.mapNotNull { element ->
+                val item = element as? JsonObject ?: return@mapNotNull null
+                val id = item["id"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val title = item.str("title").ifBlank { return@mapNotNull null }
+                val version = item.str("title_version")
+                val fullTitle = if (version.isNotBlank() && !title.contains(version, ignoreCase = true)) {
+                    "$title $version"
+                } else {
+                    title
+                }
+                val album = item["album"] as? JsonObject
+                val artist = (item["artist"] as? JsonObject)?.str("name").orEmpty()
+                val cover = album?.str("cover_big").orEmpty()
+                    .ifBlank { album?.str("cover_medium").orEmpty() }
+                    .ifBlank { null }
+                LosslessTrack(
+                    id = id,
+                    title = fullTitle,
+                    artist = artist,
+                    album = album?.str("title")?.ifBlank { null },
+                    durationSec = item["duration"]?.jsonPrimitive?.intOrNull?.takeIf { it > 0 },
+                    coverUrl = cover,
+                    explicit = item["explicit_lyrics"]?.jsonPrimitive?.booleanOrNull == true,
+                    isHiRes = false,
+                )
+            }
+        }
+
+        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+            val trackUrl = "https://www.deezer.com/track/$trackId"
+            val startedAt = Clock.System.now()
+            val ticket = ticket("dzr", trackUrl)
+            val ticketAt = Clock.System.now()
+            val payload = session.post(
+                "/dl/dzr",
+                buildJsonObject {
+                    put("id", trackId)
+                    put("type", "track")
+                    put("platform", "deezer")
+                    put("url", trackUrl)
+                },
+                mapOf("X-Zarz-Ticket" to ticket),
+            )
+            slowBroker("Deezer", trackId, startedAt, ticketAt)
+
+            if (payload["success"]?.jsonPrimitive?.booleanOrNull == false) return null
+
+            val directDownloadable = payload["direct_downloadable"]?.jsonPrimitive?.booleanOrNull
+            val directUrl = payload.str("direct_download_url")
+            val downloadUrl = payload.str("download_url")
+            val rawUrl = when {
+                directDownloadable == true && directUrl.isNotBlank() -> directUrl
+                downloadUrl.isNotBlank() -> downloadUrl
+                directUrl.isNotBlank() -> directUrl
+                else -> return null
+            }
+
+            val requiresDecryption = payload["requires_client_decryption"]?.jsonPrimitive?.booleanOrNull
+                ?: directDownloadable?.not()
+                ?: (payload["deezer_encrypted"]?.jsonPrimitive?.booleanOrNull == true)
+
+            val streamUrl = if (requiresDecryption) {
+                val mediaTrackId = payload.str("deezer_track_id").ifBlank {
+                    MEDIA_ID_REGEX.find(rawUrl)?.groupValues?.getOrNull(1) ?: trackId
+                }
+                LosslessStore.deezerProxy?.invoke(rawUrl, mediaTrackId, BROWSER_UA) ?: run {
+                    TrackLog.w(TAG, "Deezer: $trackId requires client Blowfish decryption, which is unavailable on this platform")
+                    return null
+                }
+            } else {
+                rawUrl
+            }
+
+            val sourceFormat = payload.str("deezer_source_format")
+                .ifBlank { payload.str("deezer_format") }
+                .uppercase()
+            val format = when {
+                sourceFormat.startsWith("MP3") -> StreamFormat(codec = "mp3", kbps = 320, sampleRateHz = 44_100)
+                sourceFormat == "FLAC_24" -> StreamFormat(codec = "flac", bitDepth = 24, sampleRateHz = 96_000)
+                else -> StreamFormat(codec = "flac", bitDepth = 16, sampleRateHz = 44_100)
+            }
+            return LosslessStream(
+                url = streamUrl,
+                format = format,
+                headers = if (requiresDecryption) emptyMap() else mapOf("User-Agent" to BROWSER_UA),
+            )
+        }
+    }
+
     companion object {
         private const val TAG = "aurabeat"
         private val json = Json { ignoreUnknownKeys = true }
@@ -320,7 +889,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
          */
         const val userAgent: String = LOSSLESS_USER_AGENT
 
-        val all: List<LosslessProvider> get() = listOf(Tidal, Qobuz)
+        val all: List<LosslessProvider> get() = listOf(Tidal, Qobuz, AppleMusic, Amazon, Deezer)
 
         fun byId(id: String): LosslessProvider? = all.firstOrNull { it.id == id }
 

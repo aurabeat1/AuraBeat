@@ -93,7 +93,7 @@ internal object DesktopWindowVisibility {
 
             for (cmd in commands) {
                 val pb = ProcessBuilder(cmd)
-                pb.redirectErrorStream = true
+                pb.redirectErrorStream(true)
                 val process = pb.start()
                 val output = process.inputStream.reader().readText()
                 if (process.waitFor() != 0) {

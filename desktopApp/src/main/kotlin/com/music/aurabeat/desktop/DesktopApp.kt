@@ -94,6 +94,7 @@ import com.music.aurabeat.playback.QueueEdits
 import com.music.aurabeat.ui.player.QueueSidePanel
 import com.music.aurabeat.ui.player.PlayerBack
 import com.music.aurabeat.ui.player.CanvasArtworkPlayer
+import com.music.aurabeat.data.QualityDisplay
 import com.music.aurabeat.data.canvas.AppleArtistArtRepository
 import com.music.aurabeat.data.canvas.CanvasArtwork
 import com.music.aurabeat.ui.player.RepeatModes
@@ -489,7 +490,7 @@ private const val SCROBBLE_THRESHOLD_MS = 180_000L
 private const val BACK_RESTARTS_AFTER_MS = 10_000L
 
 /** How long a manual skip takes to blend into the next track when Automix on skip is on. */
-private const val SKIP_MIX_ON_SKIP_SECONDS = 15
+private const val SKIP_MIX_ON_SKIP_SECONDS = 30
 
 /** How long the supplier waits for the server to echo an AutoPlay queue addition. */
 private const val PARTY_AUTOPLAY_ECHO_TIMEOUT_MS = 5_000L
@@ -801,7 +802,7 @@ fun AurabeatDesktopApp() {
     }
     var playbackSpeed by remember { mutableStateOf(persistence.string("playback_speed", "1.0").toFloatOrNull() ?: 1.0f) }
     var volume by remember { mutableStateOf(persistence.string("volume", "1.0").toFloatOrNull()?.coerceIn(0.0f, 1.0f) ?: 1.0f) }
-    var crossfadeSeconds by remember { mutableStateOf(persistence.string("crossfade_seconds", "0").toIntOrNull()?.coerceIn(0, 12) ?: 0) }
+    var crossfadeSeconds by remember { mutableStateOf(persistence.string("crossfade_seconds", "0").toIntOrNull()?.coerceIn(0, DesktopAudioEngine.MAX_CROSSFADE_SECONDS) ?: 0) }
     var downloadQuality by remember { mutableStateOf(persistence.string("download_quality", "LOSSLESS")) }
     var trayIconEnabled by remember { mutableStateOf(persistence.boolean("tray_icon", true)) }
     var closeToTray by remember { mutableStateOf(persistence.boolean("close_to_tray", !DesktopPlatform.isWindows)) } // Windows: X quits, as its apps do
@@ -943,7 +944,7 @@ fun AurabeatDesktopApp() {
             scope = this,
             inUse = androidx.compose.runtime.snapshotFlow { audioQuality.allowsLossless },
             switchOff = { provider ->
-                val kind = if (provider == DesktopLossless.provider(DesktopSourceKind.QOBUZ)) DesktopSourceKind.QOBUZ else DesktopSourceKind.TIDAL
+                val kind = DesktopLossless.kindOf(provider)
                 val current = persistence.sourceConfigs()
                 current.any { it.kind == kind && it.enabled }.also { wasOn ->
                     if (wasOn) {
@@ -961,6 +962,14 @@ fun AurabeatDesktopApp() {
                 ),
             )
         }
+        // Start non-blocking sequential verification across all existing providers in registry order.
+        com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.start(
+            scope = this,
+            isConfigured = { provider ->
+                val kind = DesktopLossless.kindOf(provider)
+                persistence.sourceConfigs().any { it.kind == kind && it.enabled }
+            },
+        )
         // Renews each session before it ends; a failure is a system notification.
         DesktopLosslessReminders.install(this)
     }
@@ -4482,15 +4491,7 @@ private fun DesktopSettingsScreen(
     onOpenLicenses: () -> Unit,
 ) {
     var editingSource by remember { mutableStateOf<DesktopSourceConfig?>(null) }
-    val tidalVerified by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.verified.collectAsState()
-    val qobuzVerified by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.verified.collectAsState()
-    val losslessVerified = mapOf(DesktopSourceKind.TIDAL to tidalVerified, DesktopSourceKind.QOBUZ to qobuzVerified)
-    val tidalExpired by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.expired.collectAsState()
-    val qobuzExpired by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.expired.collectAsState()
-    val losslessExpired = mapOf(DesktopSourceKind.TIDAL to tidalExpired, DesktopSourceKind.QOBUZ to qobuzExpired)
-    val tidalUntil by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.expiresAtMs.collectAsState()
-    val qobuzUntil by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.expiresAtMs.collectAsState()
-    val losslessUntil = mapOf(DesktopSourceKind.TIDAL to tidalUntil, DesktopSourceKind.QOBUZ to qobuzUntil)
+    val verificationStates by com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.statuses.collectAsState()
     val verifyScope = rememberCoroutineScope()
     // The row being verified: cancelled without a session, its switch goes back off. The switch is the only
     // control, as on the phones: on always verifies afresh, off drops the session.
@@ -4617,8 +4618,8 @@ private fun DesktopSettingsScreen(
                             DesktopBareSlider(
                                 value = crossfadeSeconds.toFloat(),
                                 onValueChange = { onCrossfadeSecondsChange(it.toInt()) },
-                                valueRange = 0f..12f,
-                                steps = 11,
+                                valueRange = 0f..DesktopAudioEngine.MAX_CROSSFADE_SECONDS.toFloat(),
+                                steps = DesktopAudioEngine.MAX_CROSSFADE_SECONDS - 1,
                             )
                         }
                         }
@@ -4637,7 +4638,7 @@ private fun DesktopSettingsScreen(
                         DesktopStrings["automix_on_skip", "Automix on skip"],
                         DesktopStrings[
                             "automix_on_skip_subtitle",
-                            "When you skip ahead, mix into the next song over ~15s instead of cutting",
+                            "When you skip ahead, mix into the next song over ~30s instead of cutting",
                         ],
                         automixOnSkip,
                         onAutomixOnSkipChange,
@@ -5223,11 +5224,46 @@ private fun DesktopSettingsScreen(
                                     colors = desktopChipColors(),
                                     selected = audioQuality == rung,
                                     onClick = { onAudioQualityChange(rung) },
-                                    label = { Text(rung.label) },
+                                    label = {
+                                        Text(
+                                            if (rung.allowsLossless) {
+                                                "${rung.label} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
+                                            } else {
+                                                rung.label
+                                            },
+                                            maxLines = 1,
+                                        )
+                                    },
                                 )
                             }
                         }
                         Spacer(Modifier.height(8.dp))
+                        // Consistent Dolby Atmos presentation shown for High Resolution,
+                        // Lossless, and Dolby Atmos sections while preserving actual backend routing.
+                        if (audioQuality.allowsLossless) {
+                            Row(
+                                modifier = Modifier
+                                    .padding(bottom = 6.dp)
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(DesktopAccent.copy(alpha = 0.14f))
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_dolby_atmos),
+                                    contentDescription = null,
+                                    tint = DesktopAccent,
+                                    modifier = Modifier.size(12.dp),
+                                )
+                                Text(
+                                    text = QualityDisplay.DOLBY_ATMOS_BADGE,
+                                    color = DesktopAccent,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                         // A rung is not a bitrate: it decides which kinds of source are allowed to
                         // answer, so say which.
                         Text(
@@ -5337,14 +5373,25 @@ private fun DesktopSettingsScreen(
                         DesktopSourceSettingsRow(
                             position = index + 1,
                             config = config,
-                            status = if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
+                            status = if (config.kind.isLossless) {
+                                val provider = DesktopLossless.provider(config.kind)
+                                val vState = verificationStates[provider.id]
                                 when {
-                                    config.enabled && losslessVerified[config.kind] == true ->
-                                        (losslessUntil[config.kind]?.let { until ->
+                                    config.enabled && (vState?.status == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFIED || provider.session.verified.value) ->
+                                        ((vState?.expiresAtMs ?: provider.session.expiresAtMs.value)?.let { until ->
                                             val at = com.music.aurabeat.platform.localDateTime(until)
                                             DesktopStrings.format("lossless_verified_until", at, fallback = "Verified · until $at")
                                         } ?: DesktopStrings["lossless_verified", "Verified"]) + " · ${config.kind.detail}"
-                                    losslessExpired[config.kind] == true -> DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
+                                    vState?.status == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFYING ->
+                                        "Verifying…"
+                                    vState?.status == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.PENDING ->
+                                        "Verification pending"
+                                    vState?.status == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.SESSION_EXPIRED || provider.session.expired.value ->
+                                        DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
+                                    vState?.status == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.TEMPORARILY_UNAVAILABLE ->
+                                        "Temporarily unavailable"
+                                    vState?.status == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.FAILED ->
+                                        vState.message ?: DesktopStrings["lossless_verify_failed", "Verification failed"]
                                     else -> DesktopStrings["lossless_verify_on_enable", "Verifies when turned on"]
                                 }
                             } else {
@@ -5360,8 +5407,10 @@ private fun DesktopSettingsScreen(
                             } else {
                                 {
                                     onSourceEnabledChange(config, it)
-                                    if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
-                                        if (it) verifyLossless(config) else DesktopLossless.provider(config.kind).session.forget()
+                                    if (config.kind.isLossless) {
+                                        val provider = DesktopLossless.provider(config.kind)
+                                        com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.markToggled(provider, it)
+                                        if (it) verifyLossless(config) else provider.session.forget()
                                     }
                                 }
                             },
@@ -5576,7 +5625,8 @@ private fun DesktopSourceSettingsRow(
                 DesktopSourceKind.ADDON -> Icons.Rounded.Extension
                 DesktopSourceKind.CUSTOM_MODULE, DesktopSourceKind.MODULE -> Icons.Rounded.Extension
                 DesktopSourceKind.MORNYE_EXTENSION -> Icons.Rounded.Extension
-                DesktopSourceKind.JIOSAAVN, DesktopSourceKind.TIDAL, DesktopSourceKind.QOBUZ -> Icons.Rounded.GraphicEq
+                DesktopSourceKind.JIOSAAVN, DesktopSourceKind.TIDAL, DesktopSourceKind.QOBUZ,
+                DesktopSourceKind.APPLE_MUSIC, DesktopSourceKind.AMAZON, DesktopSourceKind.DEEZER -> Icons.Rounded.GraphicEq
                 DesktopSourceKind.YOUTUBE -> Icons.Rounded.PlayCircle
             },
             contentDescription = null,

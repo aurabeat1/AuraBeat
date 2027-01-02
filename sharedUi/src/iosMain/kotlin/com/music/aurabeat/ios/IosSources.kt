@@ -43,8 +43,7 @@ internal object IosSourcesHost : SourcesHost {
     // MainViewController) rewrites it into an HLS playlist of the same segments before it ever
     // reaches here, which is what makes it playable at all — see DashToHls.
     override fun supports(kind: SourceKind) =
-        kind == SourceKind.ADDON || kind == SourceKind.YOUTUBE || kind == SourceKind.JIOSAAVN ||
-            kind == SourceKind.QOBUZ || kind == SourceKind.TIDAL
+        kind == SourceKind.ADDON || kind == SourceKind.YOUTUBE || kind == SourceKind.JIOSAAVN || kind.isLossless
 
     override fun build(config: SourceConfig): MusicSource? = if (config.kind == SourceKind.JIOSAAVN) JioSaavnSource(config) else null
 

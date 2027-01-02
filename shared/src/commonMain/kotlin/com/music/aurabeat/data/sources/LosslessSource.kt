@@ -67,9 +67,13 @@ class LosslessSource(
             TrackLog.w(TAG, "${provider.label}: returned ${stream.format.summary} which is not allowed for this request; skipping")
             return null
         }
+        if (stream.decryptionKey != null) {
+            TrackLog.w(TAG, "${provider.label}: returned an encrypted stream requiring decryptionKey; skipping on this player")
+            return null
+        }
         if (stream.transport != null && !SourceRegistry.host.acceptTransport(stream.url, stream.transport)) return null
         TrackLog.d(TAG, "  ✓ ${provider.label} ${stream.format.summary} ${stream.url.take(96)}")
-        return SourceStream(url = stream.url, format = stream.format)
+        return SourceStream(url = stream.url, format = stream.format, headers = stream.headers)
     }
 
     companion object {
@@ -77,6 +81,9 @@ class LosslessSource(
 
         fun providerFor(kind: SourceKind): LosslessProvider = when (kind) {
             SourceKind.QOBUZ -> LosslessProvider.Qobuz
+            SourceKind.APPLE_MUSIC -> LosslessProvider.AppleMusic
+            SourceKind.AMAZON -> LosslessProvider.Amazon
+            SourceKind.DEEZER -> LosslessProvider.Deezer
             else -> LosslessProvider.Tidal
         }
 
@@ -93,8 +100,13 @@ class LosslessSource(
         fun lossesOf(provider: LosslessProvider): Flow<Unit> =
             provider.session.lost.onSubscription { if (provider.session.expired.value) emit(Unit) }
 
-        fun kindOf(provider: LosslessProvider): SourceKind =
-            if (provider == LosslessProvider.Qobuz) SourceKind.QOBUZ else SourceKind.TIDAL
+        fun kindOf(provider: LosslessProvider): SourceKind = when (provider) {
+            LosslessProvider.Qobuz -> SourceKind.QOBUZ
+            LosslessProvider.AppleMusic -> SourceKind.APPLE_MUSIC
+            LosslessProvider.Amazon -> SourceKind.AMAZON
+            LosslessProvider.Deezer -> SourceKind.DEEZER
+            LosslessProvider.Tidal -> SourceKind.TIDAL
+        }
 
         /** Whether lossless is in use on the phones: the quality for the connection in hand asks for it. */
         val losslessInUse: Flow<Boolean> = combine(

@@ -115,6 +115,13 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
     com.music.aurabeat.data.sources.LosslessSource.watchExpiry(kotlinx.coroutines.MainScope()) { provider ->
         IosPlayerHost.showMessage(org.jetbrains.compose.resources.getString(Res.string.lossless_verify_expired_notice, provider.label))
     }
+    com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.start(
+        scope = kotlinx.coroutines.MainScope(),
+        isConfigured = { provider ->
+            val kind = com.music.aurabeat.data.sources.LosslessSource.kindOf(provider)
+            SourceRegistry.configs.value.any { it.kind == kind && it.enabled }
+        },
+    )
     // Names only, in the order they are asked: addon addresses carry their owner's token.
     TrackLog.sourcesLine = {
         "sources: " + SourceRegistry.active().joinToString(" > ") { it.displayName }.ifEmpty { "none" } +
@@ -145,7 +152,16 @@ fun MainViewController(engine: AudioEngine, cast: CastNative, onStatusBarLight: 
             // it now so a membership swept meanwhile clears the member list at once (ListenTogether.onForeground).
             val foreground = com.music.aurabeat.ui.rememberIsForeground()
             androidx.compose.runtime.LaunchedEffect(foreground) {
-                if (foreground) com.music.aurabeat.data.listentogether.ListenTogether.onForeground()
+                if (foreground) {
+                    com.music.aurabeat.data.listentogether.ListenTogether.onForeground()
+                    com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.onAppResume(
+                        scope = this,
+                        isConfigured = { provider ->
+                            val kind = com.music.aurabeat.data.sources.LosslessSource.kindOf(provider)
+                            SourceRegistry.configs.value.any { it.kind == kind && it.enabled }
+                        },
+                    )
+                }
             }
         }
     }

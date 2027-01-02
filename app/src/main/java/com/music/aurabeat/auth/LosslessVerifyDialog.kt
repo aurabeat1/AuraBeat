@@ -36,6 +36,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
+import com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator
 import com.music.aurabeat.data.sources.lossless.ZarzSession
 import kotlinx.coroutines.launch
 
@@ -52,13 +53,21 @@ fun LosslessVerifyDialog(provider: LosslessProvider, onDone: () -> Unit) {
     var finishing by remember { mutableStateOf(false) }
 
     fun fail(message: String?) {
+        ProviderVerificationCoordinator.markManualFailed(provider, message)
         Toast.makeText(context, "${provider.label}: ${message ?: context.getString(R.string.lossless_verify_failed)}", Toast.LENGTH_LONG).show()
         onDone()
     }
 
     LaunchedEffect(provider) {
         runCatching { provider.session.verificationUrl() }
-            .onSuccess { if (it.isEmpty()) onDone() else url = it }
+            .onSuccess {
+                if (it.isEmpty()) {
+                    ProviderVerificationCoordinator.markManualVerified(provider)
+                    onDone()
+                } else {
+                    url = it
+                }
+            }
             .onFailure { fail(it.message) }
     }
 
@@ -70,6 +79,7 @@ fun LosslessVerifyDialog(provider: LosslessProvider, onDone: () -> Unit) {
             scope.launch {
                 runCatching { provider.session.completeGrant(grant) }
                     .onSuccess {
+                        ProviderVerificationCoordinator.markManualVerified(provider)
                         Toast.makeText(context, context.getString(R.string.lossless_verified_toast, provider.label), Toast.LENGTH_SHORT).show()
                         onDone()
                     }

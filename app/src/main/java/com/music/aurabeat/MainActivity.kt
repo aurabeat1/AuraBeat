@@ -534,6 +534,17 @@ class MainActivity : AppCompatActivity() {
         com.music.aurabeat.ui.player.VideoPictureInPicture.active.value = isInPictureInPictureMode
     }
 
+    override fun onResume() {
+        super.onResume()
+        com.music.aurabeat.data.sources.lossless.ProviderVerificationCoordinator.onAppResume(
+            scope = CoroutineScope(Dispatchers.Main),
+            isConfigured = { provider ->
+                val kind = com.music.aurabeat.data.sources.LosslessSource.kindOf(provider)
+                SourceRegistry.configs.value.any { it.kind == kind && it.enabled }
+            },
+        )
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Replaces what getIntent() returns, so the extra this consumes is the

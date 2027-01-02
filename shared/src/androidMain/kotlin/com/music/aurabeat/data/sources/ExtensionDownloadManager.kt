@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicReference
  * - Tracking provider health and authentication status
  * - Coordinating with the download queue
  */
-class ExtensionDownloadManager(private val context: Context) {
+actual class ExtensionDownloadManager(private val context: Context) {
 
     private val TAG = "aurabeat"
 
@@ -45,6 +45,11 @@ class ExtensionDownloadManager(private val context: Context) {
     private val extensionsDir: File by lazy {
         File(context.filesDir, "mornye_extensions").apply { mkdirs() }
     }
+
+    /** Flag to track if bundled extensions have been copied. */
+    private val bundledCopied: Boolean
+        get() = prefs.getBoolean("bundled_copied", false)
+        set(value) { prefs.edit().putBoolean("bundled_copied", value).apply() }
 
     /** SharedPreferences for extension metadata. */
     private val prefs: android.content.SharedPreferences by lazy {
@@ -71,7 +76,33 @@ class ExtensionDownloadManager(private val context: Context) {
     // ---- Initialization ----
 
     init {
+        copyBundledExtensions()
         loadInstalledExtensions()
+    }
+
+    /**
+     * Copies bundled .sflx extensions from assets to the extensions directory on first run.
+     */
+    private fun copyBundledExtensions() {
+        if (bundledCopied) return
+        val assetManager = context.assets
+        try {
+            val assetFiles = assetManager.list("mornye_extensions") ?: return
+            for (assetFile in assetFiles) {
+                if (!assetFile.endsWith(".sflx")) continue
+                val input = assetManager.open("mornye_extensions/$assetFile")
+                val targetFile = File(extensionsDir, assetFile)
+                FileOutputStream(targetFile).use { output ->
+                    input.copyTo(output)
+                }
+                input.close()
+                TrackLog.d(TAG, "Copied bundled extension: $assetFile")
+            }
+            bundledCopied = true
+            TrackLog.i(TAG, "Copied ${assetFiles.count { it.endsWith(".sflx") }} bundled Mornye extensions")
+        } catch (e: Exception) {
+            TrackLog.w(TAG, "Failed to copy bundled extensions: ${e.message}")
+        }
     }
 
     /**
@@ -189,7 +220,7 @@ class ExtensionDownloadManager(private val context: Context) {
      */
     suspend fun refreshRegistry(): Result<List<ExtensionInfo>> = withContext(Dispatchers.IO) {
         try {
-            val providers = ExtensionRepository.getDownloadProviders()
+            val providers = ExtensionRepository.getDownloadProviders(context)
             Result.Success(providers)
         } catch (e: Exception) {
             Result.Failure(e)
@@ -620,70 +651,6 @@ class ExtensionDownloadManager(private val context: Context) {
 // ---- Data Classes ----
 
 /**
- * A download-capable Mornye extension provider.
- */
-@Serializable
-data class DownloadProvider(
-    val id: String,
-    val name: String,
-    val version: String,
-    val description: String,
-    val author: String,
-    val sflxPath: String,
-    val manifest: ExtensionManifest,
-    val authState: AuthState = AuthState.NONE,
-    val status: ProviderStatus = ProviderStatus.UNKNOWN,
-    val installedAt: Long = System.currentTimeMillis(),
-    val lastHealthCheck: Long = 0,
-) {
-    /** Whether this provider is ready for downloads. */
-    val isReady: Boolean
-        get() = status == ProviderStatus.ONLINE && (manifest.requiresAuth.not() || authState == AuthState.VERIFIED)
-
-    /** Human-readable status text. */
-    val statusText: String
-        get() = when (status) {
-            ProviderStatus.ONLINE -> if (manifest.requiresAuth && authState != AuthState.VERIFIED) "Needs sign-in" else "Ready"
-            ProviderStatus.AUTH_REQUIRED -> "Sign in required"
-            ProviderStatus.OFFLINE -> "Offline"
-            ProviderStatus.ERROR -> "Error"
-            ProviderStatus.CHECKING -> "Checking..."
-            else -> "Unknown"
-        }
-
-    /** Supported quality options from manifest. */
-    val supportedQualities: List<String>
-        get() = manifest.quality.ifEmpty { listOf("LOSSLESS", "HIGH", "STANDARD") }
-
-    /** Supported formats from manifest. */
-    val supportedFormats: List<String>
-        get() = manifest.formats.ifEmpty { listOf("FLAC", "MP4", "WEBM") }
-}
-
-/**
- * Provider authentication state.
- */
-enum class AuthState {
-    NONE,          // No auth required or not started
-    PENDING,       // Auth flow in progress
-    VERIFIED,      // Successfully authenticated
-    EXPIRED,       // Token expired, needs refresh
-    FAILED,        // Auth failed
-}
-
-/**
- * Provider operational status.
- */
-enum class ProviderStatus {
-    UNKNOWN,
-    CHECKING,
-    ONLINE,
-    OFFLINE,
-    AUTH_REQUIRED,
-    ERROR,
-}
-
-/**
  * Result of a health check.
  */
 data class ProviderHealthResult(
@@ -724,24 +691,3 @@ data class PendingDownloadRequest(
     val quality: com.music.aurabeat.data.settings.DownloadQuality,
     val timestamp: Long,
 )
-
-/**
- * Result wrapper for operations.
- */
-sealed class Result<out T> {
-    data class Success<out T>(val value: T) : Result<T>()
-    data class Failure(val exception: Throwable) : Result<Nothing>()
-
-    companion object {
-        fun <T> Success(value: T) = Success(value)
-        fun <T> Failure(exception: Throwable) = Failure(exception)
-    }
-
-    fun getOrThrow(): T = when (this) {
-        is Success -> value
-        is Failure -> throw exception
-    }
-}
-
-private fun <T> Result<T>.isSuccess: Boolean = this is Success<T>
-private fun <T> Result<T>.isFailure: Boolean = this is Failure

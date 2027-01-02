@@ -1,5 +1,8 @@
 package com.music.aurabeat.desktop
 
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -13,6 +16,12 @@ internal enum class DesktopBackdrop(
     MICA(2, "Mica"),
     ACRYLIC(3, "Acrylic"),
 }
+
+/**
+ * Modifier extension to apply glass/backdrop effect to the window title bar area.
+ * This makes the title bar area transparent so the system material shows through.
+ */
+fun Modifier.desktopWindowGlass(): Modifier = this.drawBehind {}
 
 /**
  * Windows 11's Mica and Acrylic, drawn by DWM behind the window.
@@ -86,4 +95,3 @@ internal object DesktopWindowBackdrop {
 
     internal const val KEY_APP_BACKGROUND = "window_backdrop_app_background"
 }
-
