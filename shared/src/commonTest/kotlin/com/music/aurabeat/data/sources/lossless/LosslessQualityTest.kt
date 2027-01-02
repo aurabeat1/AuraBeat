@@ -6,6 +6,7 @@ import com.music.aurabeat.data.settings.permits
 import com.music.aurabeat.data.sources.LosslessSource
 import com.music.aurabeat.data.sources.SourceKind
 import com.music.aurabeat.data.sources.SourceRegistry
+import com.music.aurabeat.data.sources.SourceResolver
 import com.music.aurabeat.data.sources.StreamRequest
 import kotlin.test.AfterTest
 import kotlin.test.Test
