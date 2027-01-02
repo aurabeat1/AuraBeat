@@ -69,15 +69,6 @@ fun SourcesPage(
     /** Opens the platform's verification page for a built-in Tidal/Qobuz source, row id alongside. */
     onVerify: (LosslessProvider, String) -> Unit = { _, _ -> },
 ) {
-    val losslessVerified = LosslessProvider.all.associateWith {
-        it.session.verified.collectAsStateWithLifecycle().value
-    }
-    val losslessExpired = LosslessProvider.all.associateWith {
-        it.session.expired.collectAsStateWithLifecycle().value
-    }
-    val losslessUntil = LosslessProvider.all.associateWith {
-        it.session.expiresAtMs.collectAsStateWithLifecycle().value
-    }
     val verificationStatuses by com.music.aurabeat.data.sources.lossless.LosslessVerificationCoordinator.statuses.collectAsStateWithLifecycle()
     val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
@@ -164,12 +155,12 @@ fun SourcesPage(
                                         SourceHealth.Unreachable("Temporarily unavailable")
                                     config.enabled && verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.FAILED ->
                                         SourceHealth.Rejected("Verification failed")
-                                    config.enabled && losslessVerified[provider] == true -> SourceHealth.Ok(
-                                        losslessUntil[provider]
+                                    config.enabled && (verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFIED || provider.session.verified.value) -> SourceHealth.Ok(
+                                        provider.session.expiresAtMs.value
                                             ?.let { stringResource(Res.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }
                                             ?: stringResource(Res.string.lossless_verified),
                                     )
-                                    losslessExpired[provider] == true ->
+                                    verificationStatuses[provider.id] == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.SESSION_EXPIRED || provider.session.expired.value ->
                                         SourceHealth.Rejected(stringResource(Res.string.lossless_verify_expired))
                                     else -> SourceHealth.Rejected(stringResource(Res.string.lossless_verify_on_enable))
                                 }
@@ -244,7 +235,7 @@ private fun AudioQuality.localizedLabel(): String {
             AudioQuality.DOLBY_ATMOS -> Res.string.dolby_atmos
         },
     )
-    return if (allowsLossless) "$base · ${com.music.aurabeat.data.QualityDisplay.DOLBY_ATMOS_BADGE}" else base
+    return if (allowsLossless) com.music.aurabeat.data.QualityDisplay.DOLBY_ATMOS_LABEL else base
 }
 
 @Composable

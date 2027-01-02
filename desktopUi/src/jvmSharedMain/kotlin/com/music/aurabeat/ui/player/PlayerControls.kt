@@ -2019,10 +2019,9 @@ private fun ShimmerText(
 @Composable
 private fun NerdStats.Snapshot.describe(): String? {
     val parts = buildList {
-        codecLabel(mimeType)?.let(::add)
+        NerdStats.codecLabel(mimeType)?.let(::add)
         bitDepth?.let { add(stringResource(Res.string.bit_depth, it)) }
         sampleRateHz?.let { add(NerdStats.megahertzLabel(it) ?: "%.1f kHz".format(Locale.ROOT, it / 1000f)) }
-        bitrateKbps?.let { add("$it kbps") }
         channels?.let {
             add(
                 when (it) {

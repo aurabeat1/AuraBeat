@@ -482,11 +482,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Wifi,
                     title = onWifiTitle,
                     badge = stringResource(Res.string.in_use).takeIf { metered == false },
-                    value = if (wifiQuality.allowsLossless) {
-                        "${wifiQuality.localizedLabel()} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
-                    } else {
-                        wifiQuality.localizedLabel()
-                    },
+                    value = if (wifiQuality.allowsLossless) QualityDisplay.DOLBY_ATMOS_LABEL else wifiQuality.localizedLabel(),
                     onClick = { picking = QualityTarget.WIFI },
                 )
             }
@@ -496,11 +492,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.SignalCellularAlt,
                     title = onMobileDataTitle,
                     badge = stringResource(Res.string.in_use).takeIf { metered == true },
-                    value = if (cellularQuality.allowsLossless) {
-                        "${cellularQuality.localizedLabel()} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
-                    } else {
-                        cellularQuality.localizedLabel()
-                    },
+                    value = if (cellularQuality.allowsLossless) QualityDisplay.DOLBY_ATMOS_LABEL else cellularQuality.localizedLabel(),
                     onClick = { picking = QualityTarget.CELLULAR },
                 )
             }
@@ -2427,9 +2419,10 @@ private fun QualitySheet(
         }
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
 
-        // Best first — the option most people want shouldn't be last.
-        AudioQuality.entries.reversed().forEach { quality ->
-            val chosen = quality == selected
+        // Exact four options requested: Dolby Atmos, High, Medium, Low.
+        val displayedSelected = QualityDisplay.displayQuality(selected)
+        QualityDisplay.VISIBLE_QUALITIES.reversed().forEach { quality ->
+            val chosen = quality == displayedSelected
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2441,21 +2434,17 @@ private fun QualitySheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = quality.localizedLabel(),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        if (quality.allowsLossless) {
-                            DolbyAtmosPresentationBadge()
-                        }
-                    }
                     Text(
-                        text = stringResource(Res.string.quality_hourly, quality.detail, quality.hourly),
+                        text = quality.localizedLabel(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Text(
+                        text = if (quality == AudioQuality.DOLBY_ATMOS) {
+                            "Dolby Atmos · ${QualityDisplay.TARGET_SAMPLE_RATE_LABEL} where supported"
+                        } else {
+                            quality.localizedLabel()
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -2471,32 +2460,6 @@ private fun QualitySheet(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun DolbyAtmosPresentationBadge() {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(
-            painter = painterResource(Res.drawable.ic_dolby_atmos),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(11.dp),
-        )
-        Text(
-            text = QualityDisplay.DOLBY_ATMOS_BADGE,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            softWrap = false,
-        )
     }
 }
 

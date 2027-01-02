@@ -464,7 +464,7 @@ private fun TimeText(text: String) = Text(text, fontSize = 10.sp, color = SECOND
 private fun qualityLabel(playback: DesktopPlaybackState): String? {
     val format = playback.streamFormat ?: return null
     return when {
-        format.isDolbyAtmos || format.isHiRes || format.isLossless -> QualityDisplay.DOLBY_ATMOS_BADGE
+        format.isDolbyAtmos || format.isHiRes || format.isLossless -> QualityDisplay.DOLBY_ATMOS_LABEL
         else -> null
     }
 }

@@ -339,7 +339,6 @@ import com.music.aurabeat.data.spotify.SpotifyLibrary
 import com.music.aurabeat.ui.screens.spotifyShelfItems
 import com.music.aurabeat.ui.screens.liveLibraryShelf
 import com.music.aurabeat.sharedui.resources.Res as SharedRes
-import com.music.aurabeat.sharedui.resources.ic_dolby_atmos
 import com.music.aurabeat.sharedui.resources.ic_youtube_music
 import com.music.aurabeat.sharedui.resources.spotify_logo
 import com.music.aurabeat.data.model.withoutRepeatsOf
@@ -7109,16 +7108,7 @@ private fun DesktopSettingsScreen(
     onOpenLicenses: () -> Unit,
 ) {
     var editingSource by remember { mutableStateOf<DesktopSourceConfig?>(null) }
-    val losslessKinds = remember { DesktopSourceKind.entries.filter { it.isLossless } }
-    val losslessVerified = losslessKinds.associateWith { kind ->
-        DesktopLossless.provider(kind).session.verified.collectAsState().value
-    }
-    val losslessExpired = losslessKinds.associateWith { kind ->
-        DesktopLossless.provider(kind).session.expired.collectAsState().value
-    }
-    val losslessUntil = losslessKinds.associateWith { kind ->
-        DesktopLossless.provider(kind).session.expiresAtMs.collectAsState().value
-    }
+    val verificationStatuses by com.music.aurabeat.data.sources.lossless.LosslessVerificationCoordinator.statuses.collectAsState()
     val verifyScope = rememberCoroutineScope()
     // The row being verified: cancelled without a session, its switch goes back off. The switch is the only
     // control, as on the phones: on always verifies afresh, off drops the session.
@@ -7846,49 +7836,18 @@ private fun DesktopSettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            DesktopAudioQuality.entries.forEach { rung ->
+                            DesktopAudioQuality.visibleEntries.forEach { rung ->
+                                val selected = audioQuality == rung ||
+                                    (rung == DesktopAudioQuality.DOLBY_ATMOS && audioQuality.allowsLossless)
                                 FilterChip(
                                     colors = desktopChipColors(),
-                                    selected = audioQuality == rung,
+                                    selected = selected,
                                     onClick = { onAudioQualityChange(rung) },
-                                    label = {
-                                        Text(
-                                            if (rung.allowsLossless) {
-                                                "${rung.label} · ${QualityDisplay.DOLBY_ATMOS_BADGE}"
-                                            } else {
-                                                rung.label
-                                            },
-                                            maxLines = 1,
-                                        )
-                                    },
+                                    label = { Text(rung.label, maxLines = 1) },
                                 )
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        if (audioQuality.allowsLossless) {
-                            Row(
-                                modifier = Modifier
-                                    .padding(bottom = 6.dp)
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(DesktopAccent.copy(alpha = 0.14f))
-                                    .padding(horizontal = 10.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(
-                                    painter = painterResource(SharedRes.drawable.ic_dolby_atmos),
-                                    contentDescription = null,
-                                    tint = DesktopAccent,
-                                    modifier = Modifier.size(12.dp),
-                                )
-                                Text(
-                                    text = QualityDisplay.DOLBY_ATMOS_BADGE,
-                                    color = DesktopAccent,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
                         // A rung is not a bitrate: it decides which kinds of source are allowed to
                         // answer, so say which.
                         Text(
@@ -7999,13 +7958,24 @@ private fun DesktopSettingsScreen(
                             position = index + 1,
                             config = config,
                             status = if (config.kind.isLossless) {
+                                val provider = DesktopLossless.provider(config.kind)
+                                val vStatus = verificationStatuses[provider.id]
                                 when {
-                                    config.enabled && losslessVerified[config.kind] == true ->
-                                        (losslessUntil[config.kind]?.let { until ->
+                                    config.enabled && vStatus == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFYING ->
+                                        "Verifying…"
+                                    config.enabled && vStatus == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.PENDING ->
+                                        "Verification pending…"
+                                    config.enabled && vStatus == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.TEMPORARILY_UNAVAILABLE ->
+                                        "Temporarily unavailable"
+                                    config.enabled && vStatus == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.FAILED ->
+                                        DesktopStrings["lossless_verify_failed", "Verification failed"]
+                                    config.enabled && (vStatus == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.VERIFIED || provider.session.verified.value) ->
+                                        (provider.session.expiresAtMs.value?.let { until ->
                                             val at = com.music.aurabeat.platform.localDateTime(until)
                                             DesktopStrings.format("lossless_verified_until", at, fallback = "Verified · until $at")
                                         } ?: DesktopStrings["lossless_verified", "Verified"]) + " · ${config.kind.detail}"
-                                    losslessExpired[config.kind] == true -> DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
+                                    vStatus == com.music.aurabeat.data.sources.lossless.ProviderVerificationStatus.SESSION_EXPIRED || provider.session.expired.value ->
+                                        DesktopStrings["lossless_verify_expired", "Verification expired · turn on again"]
                                     else -> DesktopStrings["lossless_verify_on_enable", "Verifies when turned on"]
                                 }
                             } else {

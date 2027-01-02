@@ -190,7 +190,14 @@ object NerdStats {
         else (hz / 1_000_000).toString() + (hz % 1_000_000).toString().padStart(6, '0').trimEnd('0').let { if (it.isEmpty()) "" else ".$it" } + " MHz"
 
     fun isDolbyAtmosMime(mimeType: String?): Boolean =
-        mimeType != null && (mimeType.endsWith("eac3-joc") || mimeType.endsWith("eac3"))
+        mimeType != null && (
+            mimeType.endsWith("eac3-joc", ignoreCase = true) ||
+                mimeType.endsWith("ec3-joc", ignoreCase = true) ||
+                mimeType.endsWith("eac3", ignoreCase = true) ||
+                mimeType.endsWith("ec3", ignoreCase = true) ||
+                mimeType.endsWith("ac4", ignoreCase = true) ||
+                mimeType.endsWith("ac-4", ignoreCase = true)
+            )
 
     fun isRawPcm(mimeType: String?): Boolean =
         mimeType != null && (mimeType == "audio/raw" || mimeType.endsWith("wav", ignoreCase = true) || mimeType == "audio/x-wav")
@@ -220,8 +227,13 @@ object NerdStats {
             mimeType.endsWith("raw", ignoreCase = true) -> "PCM"
             mimeType.startsWith("audio/dsd", ignoreCase = true) -> mimeType.substringAfter('/').uppercase()
             mimeType.endsWith("vorbis", ignoreCase = true) -> "Vorbis"
-            mimeType.endsWith("eac3-joc", ignoreCase = true) -> "E-AC-3 JOC"
-            mimeType.endsWith("eac3", ignoreCase = true) -> "E-AC-3"
+            mimeType.endsWith("eac3-joc", ignoreCase = true) ||
+                mimeType.endsWith("ec3-joc", ignoreCase = true) -> "E-AC-3 JOC"
+            mimeType.endsWith("eac3", ignoreCase = true) ||
+                mimeType.endsWith("ec3", ignoreCase = true) ||
+                mimeType.endsWith("ec-3", ignoreCase = true) -> "E-AC-3"
+            mimeType.endsWith("ac4", ignoreCase = true) ||
+                mimeType.endsWith("ac-4", ignoreCase = true) -> "AC-4"
             mimeType.contains("/") -> mimeType.substringAfterLast("/").uppercase()
             else -> mimeType.uppercase()
         }

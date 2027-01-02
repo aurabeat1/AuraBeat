@@ -305,8 +305,10 @@ fun AudioPipelineDialog(
                 onStageIconPositioned = onStageIconPositioned,
             ) {
                 PipelineRow(stringResource(R.string.pipeline_source), sourceName)
+                PipelineRow("Codec", codec)
                 PipelineRow(stringResource(R.string.pipeline_format), format)
                 PipelineRow(stringResource(R.string.pipeline_bit_depth), bitDepth)
+                PipelineRow("Requested sample rate", com.music.aurabeat.data.QualityDisplay.TARGET_SAMPLE_RATE_LABEL)
                 PipelineRow(stringResource(R.string.pipeline_sample_rate), sampleRate)
                 PipelineRow(stringResource(R.string.pipeline_bitrate), bitrate)
                 PipelineRow(stringResource(R.string.pipeline_pcm_data_rate), pcmDataRate)

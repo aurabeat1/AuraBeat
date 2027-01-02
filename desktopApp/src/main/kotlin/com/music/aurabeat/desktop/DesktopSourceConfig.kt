@@ -129,7 +129,7 @@ internal enum class DesktopAudioQuality(
     HIGH(Int.MAX_VALUE, "High", "JioSaavn up to 320kbps, YouTube fallback"),
     LOSSLESS(Int.MAX_VALUE, "Lossless", "Your addons + JioSaavn, bit-exact where available"),
     HI_RES_LOSSLESS(Int.MAX_VALUE, "Hi-Res Lossless", "Up to 24-bit / 192 kHz FLAC from Tidal, Qobuz & addons"),
-    DOLBY_ATMOS(Int.MAX_VALUE, "Dolby Atmos", "Prefer Dolby Atmos (E-AC-3) from Tidal & addons; Qobuz has no Atmos (24-bit/192 kHz fallback)"),
+    DOLBY_ATMOS(Int.MAX_VALUE, "Dolby Atmos", "Prefer Dolby Atmos (E-AC-3 JOC) · up to 192 kHz where supported"),
     ;
 
     val label: String
@@ -156,6 +156,9 @@ internal enum class DesktopAudioQuality(
     }
 
     companion object {
+        /** Exact four options shown in the Audio Quality selector. */
+        val visibleEntries: List<DesktopAudioQuality> = listOf(LOW, MEDIUM, HIGH, DOLBY_ATMOS)
+
         /** The stored rung, migrating what older builds wrote. */
         fun stored(raw: String?, hasFourRungs: Boolean): DesktopAudioQuality {
             val value = raw?.trim()?.uppercase()?.takeIf { it.isNotBlank() } ?: return LOSSLESS
