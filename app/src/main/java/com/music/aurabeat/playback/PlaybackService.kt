@@ -9707,11 +9707,11 @@ class PlaybackService : MediaLibraryService() {
          */
         const val BACK_BUFFER_MS = 30 * 1000
 
-        /** Start audio immediately once a small slice is decoded instead of waiting on dead air. */
-        const val START_PLAYBACK_MS = 100
+        /** Fast playback start with enough headroom to avoid opening micro-stutters. */
+        const val START_PLAYBACK_MS = 250
 
-        /** Faster recovery after a stall or seek while keeping enough headroom to avoid loops. */
-        const val RESUME_PLAYBACK_MS = 750
+        /** Balanced recovery buffer after a stall or seek to avoid rebuffer loops. */
+        const val RESUME_PLAYBACK_MS = 1_500
 
         /**
          * Outer cap on stream resolution. Individual client calls and probes

@@ -107,7 +107,7 @@ internal class DesktopRangeStream(
 
     private fun request(start: Long): HttpRequest {
         val request = HttpRequest.newBuilder(URI.create(url))
-            .timeout(Duration.ofSeconds(10))
+            .timeout(Duration.ofSeconds(15))
             .header("Range", "bytes=$start-${start + windowBytes - 1}")
             .header("Accept", "*/*")
             // Anything else would arrive compressed and the byte offsets the caller is counting in
@@ -124,12 +124,12 @@ internal class DesktopRangeStream(
     }
 
     private companion object {
-        /** Smaller window for faster time-to-first-byte while staying inside what Google serves. */
-        const val DEFAULT_WINDOW = 256 * 1024
+        /** Comfortably inside what servers return while keeping round-trips low for Hi-Res FLAC. */
+        const val DEFAULT_WINDOW = 512 * 1024
 
         val client: HttpClient = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
-            .connectTimeout(Duration.ofSeconds(6))
+            .connectTimeout(Duration.ofSeconds(8))
             .build()
     }
 }

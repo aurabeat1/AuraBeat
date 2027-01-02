@@ -684,7 +684,8 @@ internal object DesktopSourceRegistry {
 
     /** Whether a copy found after the fact is worth interrupting playback for. */
     internal fun worthSwapping(candidate: DesktopStreamFormat, playing: DesktopStreamFormat?): Boolean {
-        if (candidate.isLossless) return true
+        if (playing?.isDolbyAtmos == true && !candidate.isDolbyAtmos) return false
+        if (candidate.isLossless || candidate.isDolbyAtmos) return true
         val gain = (candidate.kbps ?: return false) - (playing?.kbps ?: return false)
         return gain >= UPGRADE_MIN_GAIN_KBPS
     }
@@ -805,6 +806,12 @@ internal object DesktopSourceRegistry {
         // Prefer Dolby Atmos ahead of stereo FLAC when an Atmos stream survived [playableHere].
         if (a.isDolbyAtmos != b.isDolbyAtmos) return if (a.isDolbyAtmos) candidate else held
         if (a.isLossless != b.isLossless) return if (a.isLossless) candidate else held
+        if (a.isLossless) {
+            val rateDiff = (a.sampleRateHz ?: 0) - (b.sampleRateHz ?: 0)
+            if (rateDiff != 0) return if (rateDiff > 0) candidate else held
+            val depthDiff = (a.bitDepth ?: 0) - (b.bitDepth ?: 0)
+            if (depthDiff != 0) return if (depthDiff > 0) candidate else held
+        }
         return if ((a.kbps ?: 0) > (b.kbps ?: 0)) candidate else held
     }
 
@@ -843,12 +850,12 @@ internal object DesktopSourceRegistry {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** How long the live path waits on the sources before starting on whatever YouTube has. */
-    private const val SUBSTITUTE_TIMEOUT_MS = 8_000L
+    private const val SUBSTITUTE_TIMEOUT_MS = 15_000L
     /** How long a Direct Source Stream start waits for the sources before falling back to YouTube. */
-    private const val DIRECT_LOOKUP_TIMEOUT_MS = 4_000L
+    private const val DIRECT_LOOKUP_TIMEOUT_MS = 10_000L
     private const val DIRECT_MISS_KEPT_MS = 30 * 60_000L
     private const val DIRECT_MISSES_KEPT = 256
-    private const val ADDON_SEARCH_TIMEOUT_MS = 5_000L
+    private const val ADDON_SEARCH_TIMEOUT_MS = 8_000L
     private const val ADDON_SEARCH_LIMIT = 20
 
     /**

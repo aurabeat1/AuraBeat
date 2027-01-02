@@ -1685,6 +1685,25 @@ class DesktopPlaybackEngine(
         // Past the midpoint the listener is looking at — and seeking in — the incoming song, so
         // the blend is finished on the spot and the seek lands on that one.
         if (displaySwitched && upcoming != null) promoteUpcoming()
+        // Seeking back before the midpoint abandons any blend already in flight so the next song
+        // never keeps mixing over the song the listener is actively playing.
+        if (fadeRemaining > 0) {
+            fadeRemaining = 0
+            blendActive = false
+            activePlan = null
+            transitionEcho = null
+            transitionBeatRepeat = null
+            transitionReverb = null
+            transitionTexture = null
+            beatRepeatActive = false
+            beatRepeatLatched = false
+            reverbActive = false
+            textureActive = false
+            outgoingFilter.open()
+            incomingFilter.open()
+            incomingSourceFrames = 0.0
+            endBlend()
+        }
         val track = current ?: return
         val landed = track.decoder.seek(millis * 1_000)
         track.seekKaraoke(millis * 1_000)
@@ -1968,18 +1987,16 @@ class DesktopPlaybackEngine(
             plan.markerVisible &&
             status.current == TrackAnalysisState.ANALYSED &&
             status.next in MEASURED_ENOUGH_TO_ENTER_ON
-        _state.update {
-            it.copy(
-                transitionWindow = if (markable) {
-                    TransitionWindow(
-                        start = (plan.transitionStart * 1_000.0 / duration).toFloat().coerceIn(0f, 1f),
-                        end = (plan.transitionEnd * 1_000.0 / duration).toFloat().coerceIn(0f, 1f),
-                    )
-                } else {
-                    null
-                },
+        val nextWindow = if (markable) {
+            TransitionWindow(
+                start = (plan.transitionStart * 1_000.0 / duration).toFloat().coerceIn(0f, 1f),
+                end = (plan.transitionEnd * 1_000.0 / duration).toFloat().coerceIn(0f, 1f),
             )
+        } else {
+            null
         }
+        if (_state.value.transitionWindow == nextWindow) return
+        _state.update { it.copy(transitionWindow = nextWindow) }
     }
 
     /**

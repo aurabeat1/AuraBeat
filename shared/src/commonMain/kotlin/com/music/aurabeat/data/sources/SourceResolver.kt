@@ -1357,6 +1357,12 @@ object SourceResolver {
         // this listener both want.
         if (candidate.isDolbyAtmos != current.isDolbyAtmos) return candidate.isDolbyAtmos
         if (candidate.isLossless != current.isLossless) return candidate.isLossless == true
+        if (candidate.isLossless == true) {
+            val rateDiff = (candidate.sampleRateHz ?: 0) - (current.sampleRateHz ?: 0)
+            if (rateDiff != 0) return rateDiff > 0
+            val depthDiff = (candidate.bitDepth ?: 0) - (current.bitDepth ?: 0)
+            if (depthDiff != 0) return depthDiff > 0
+        }
         return (candidate.kbps ?: 0) > (current.kbps ?: 0)
     }
 
@@ -1444,8 +1450,8 @@ object SourceResolver {
     /** A keyed addon's copy of a video may run this far from it and still be the same cut. */
     private const val KEYED_DRIFT_SEC = 5
 
-    /** How long a direct lookup waits on higher-ranked sources before falling back immediately. */
-    private const val DIRECT_BUDGET_MS = 4_000L
+    /** How long a direct lookup waits on higher-ranked sources so Tidal/Qobuz brokers can answer. */
+    private const val DIRECT_BUDGET_MS = 10_000L
 
     /**
      * How close two runtimes have to be to be the same cut of a song.

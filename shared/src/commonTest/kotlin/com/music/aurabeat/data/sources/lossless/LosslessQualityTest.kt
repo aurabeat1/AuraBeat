@@ -7,6 +7,7 @@ import com.music.aurabeat.data.sources.LosslessSource
 import com.music.aurabeat.data.sources.SourceKind
 import com.music.aurabeat.data.sources.SourceRegistry
 import com.music.aurabeat.data.sources.SourceResolver
+import com.music.aurabeat.data.sources.StreamFormat
 import com.music.aurabeat.data.sources.StreamRequest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -191,5 +192,33 @@ class LosslessQualityTest {
         """.trimIndent()
         val hls = DashToHls.convert(mpd)
         assertTrue(hls != null && "atmos-init.mp4" in hls && "atmos-1.m4s" in hls)
+    }
+
+    @Test
+    fun parsesHighestSampleRateFromDashManifestAndRanksHiResCorrectly() {
+        val mpd = """
+            <MPD>
+              <Period>
+                <AdaptationSet contentType="audio">
+                  <Representation id="flac-96" audioSamplingRate="96000" codecs="flac" />
+                  <Representation id="flac-192" audioSamplingRate="192000" codecs="flac" />
+                </AdaptationSet>
+              </Period>
+            </MPD>
+        """.trimIndent()
+        assertEquals(192_000, LosslessProvider.parseMaxSampleRateHz(mpd))
+        assertNull(LosslessProvider.parseMaxSampleRateHz("<MPD />"))
+
+        val cd = StreamFormat(codec = "flac", bitDepth = 16, sampleRateHz = 44_100)
+        val hiRes96 = StreamFormat(codec = "flac", bitDepth = 24, sampleRateHz = 96_000)
+        val hiRes192 = StreamFormat(codec = "flac", bitDepth = 24, sampleRateHz = 192_000)
+        val atmos = StreamFormat(codec = "eac3-joc", sampleRateHz = 48_000)
+
+        assertTrue(SourceResolver.isBetter(hiRes192, hiRes96))
+        assertTrue(SourceResolver.isBetter(hiRes96, cd))
+        assertFalse(SourceResolver.isBetter(hiRes96, hiRes192))
+        assertTrue(SourceResolver.isBetter(atmos, hiRes192))
+        assertTrue(SourceResolver.worthSwapping(atmos, StreamFormat(codec = "opus", kbps = 160)))
+        assertFalse(SourceResolver.worthSwapping(hiRes192, atmos))
     }
 }

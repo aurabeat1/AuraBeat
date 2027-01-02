@@ -160,9 +160,9 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
         av_dict_set(options, "reconnect_on_network_error", "1", 0)
         av_dict_set(options, "reconnect_delay_max", "5", 0)
         av_dict_set(options, "rw_timeout", "8000000", 0)
-        // Fast stream open for normal streams; give encrypted Amazon MOV/FLAC boxes enough probe headroom.
-        av_dict_set(options, "probesize", if (cleanKey != null) "5000000" else "262144", 0)
-        av_dict_set(options, "analyzeduration", if (cleanKey != null) "2000000" else "500000", 0)
+        // Give Hi-Res 24/192 FLAC and DASH manifests enough probe headroom; encrypted Amazon MOV/FLAC gets more.
+        av_dict_set(options, "probesize", if (cleanKey != null) "5000000" else "2097152", 0)
+        av_dict_set(options, "analyzeduration", if (cleanKey != null) "2000000" else "1500000", 0)
         av_dict_set(options, "fpsprobesize", "0", 0)
         // A manifest saved to disk (Tidal's DASH) may only fetch file/crypto/data by default; its
         // segments are https. `startsWith("/")` told a saved manifest's local path from an addon's
@@ -244,9 +244,15 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
         if (audio.size < 2) return null
         return audio.maxWithOrNull(
             compareBy<Int> { i ->
-                val name = avcodec_get_name(container.streams(i).codecpar().codec_id())?.string
-                DesktopStreamFormat(codec = name).isLossless
-            }.thenBy { i -> renditionBitrate(container, i) },
+                val name = avcodec_get_name(container.streams(i).codecpar().codec_id())?.string?.lowercase().orEmpty()
+                when {
+                    DesktopStreamFormat(codec = name).isLossless -> 2
+                    name == "eac3" || name == "ec-3" || name == "ac4" || name == "ac-4" -> 1
+                    else -> 0
+                }
+            }.thenBy { i -> renditionBitrate(container, i) }
+                .thenBy { i -> container.streams(i).codecpar().sample_rate() }
+                .thenBy { i -> container.streams(i).codecpar().bits_per_raw_sample() },
         )
     }
 

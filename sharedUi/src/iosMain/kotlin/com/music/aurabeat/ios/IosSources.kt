@@ -47,12 +47,13 @@ internal object IosSourcesHost : SourcesHost {
 
     override fun build(config: SourceConfig): MusicSource? = if (config.kind == SourceKind.JIOSAAVN) JioSaavnSource(config) else null
 
-    // AVPlayer has no way to be told a stream is a DASH/HLS manifest through the range loader the
-    // engine feeds it, so those are passed over like any other stream it can't open. Atmos only
-    // ever arrives that way (Tidal's is a DASH manifest), which is why the Dolby row stays hidden.
+    // AVPlayer natively decodes E-AC-3 JOC over HLS; MainViewController rewrites Tidal DASH MPDs
+    // into local .m3u8 playlists via DashToHls (with transport = null), so Atmos plays when available.
+    override val playsDolbyAtmos: Boolean get() = true
+
     override fun acceptTransport(url: String, transport: String) = false
 
-    // What AVPlayer plays out of a plain file: FLAC and ALAC natively, plus the usual lossy ones.
+    // What AVPlayer plays out of a plain file or HLS playlist: FLAC, ALAC, E-AC-3/Atmos, plus lossy.
     // Ogg/Opus/Vorbis/WebM are not among them. Unknown (null) is tried rather than refused.
     override fun canDecode(codec: String?) = codec == null || codec in PLAYABLE
 
@@ -68,6 +69,9 @@ internal object IosSourcesHost : SourcesHost {
 
     private const val KEY = "sources"
     private const val SEED_KEY = "sources_seeded"
-    private val PLAYABLE = setOf("flac", "alac", "wav", "aiff", "mp3", "aac", "he-aac", "m4a", "mp4")
+    private val PLAYABLE = setOf(
+        "flac", "alac", "wav", "aiff", "mp3", "aac", "he-aac", "m4a", "mp4",
+        "eac3-joc", "ec3-joc", "dolby-atmos", "ac4", "eac3", "ec-3", "ac3",
+    )
 }
 

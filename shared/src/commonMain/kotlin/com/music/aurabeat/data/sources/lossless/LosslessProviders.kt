@@ -67,7 +67,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
     abstract suspend fun stream(
         trackId: String,
         request: StreamRequest = StreamRequest.Lossless,
-        preferDolbyAtmos: Boolean = request is StreamRequest.DolbyAtmos,
+        preferDolbyAtmos: Boolean = request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos,
     ): LosslessStream?
 
     /** One-use ticket the broker wants before a stream call, bound to the track being asked for. */
@@ -154,8 +154,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             request: StreamRequest,
             preferDolbyAtmos: Boolean,
         ): LosslessStream? {
-            val atmosAllowed = (request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
-                SourceRegistry.host.playsDolbyAtmos
+            val atmosAllowed = preferDolbyAtmos && (request is StreamRequest.DolbyAtmos || request is StreamRequest.Lossless)
             val chain = qualityFallbackChain(request, atmosAllowed)
             for (quality in chain) {
                 val resolved = runCatching {
@@ -207,30 +206,49 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             )
             slowBroker("Tidal Atmos", trackId, startedAt, ticketAt)
 
-            val attributes = (((payload["data"] as? JsonObject)?.get("data") as? JsonObject)
-                ?.get("attributes") as? JsonObject)
-                ?: return null
+            val manifestData = payload["data"] as? JsonObject
+            val attributes = ((manifestData?.get("data") as? JsonObject)?.get("attributes") as? JsonObject)
+                ?: (manifestData?.get("attributes") as? JsonObject)
+                ?: run {
+                    TrackLog.w(TAG, "Tidal: Atmos manifest missing attributes for $trackId (keys=${payload.keys}, dataKeys=${manifestData?.keys})")
+                    return null
+                }
             val formats = (attributes["formats"] as? JsonArray)
                 ?.mapNotNull { it.jsonPrimitive.contentOrNull?.uppercase() }
                 .orEmpty()
-            if ("EAC3_JOC" !in formats) {
+            if (formats.isNotEmpty() && formats.none { it == "EAC3_JOC" || it == "EC-3" || it == "DOLBY_ATMOS" }) {
                 TrackLog.d(TAG, "Tidal: track=$trackId does not report EAC3_JOC (formats=$formats)")
                 return null
             }
-            val manifestUri = attributes.str("uri").ifBlank { return null }
+            val manifestUri = attributes.str("uri").ifBlank {
+                TrackLog.w(TAG, "Tidal: Atmos manifest URI blank for $trackId (attrKeys=${attributes.keys})")
+                return null
+            }
             val manifestText = withContext(ioDispatcher) {
                 val resp = NetHttp.execute(
                     HttpRequest(
                         url = manifestUri,
                         method = "GET",
-                        headers = mapOf("User-Agent" to userAgent),
+                        headers = mapOf(
+                            "Accept" to "application/dash+xml,text/xml,application/xml;q=0.9,*/*;q=0.8",
+                            "User-Agent" to userAgent,
+                        ),
                         callTimeoutMs = 15_000L,
                     ),
                 )
-                if (resp.isSuccessful) resp.text() else null
+                if (resp.isSuccessful) resp.text() else {
+                    TrackLog.w(TAG, "Tidal: Atmos manifest fetch returned HTTP ${resp.code} for $trackId")
+                    null
+                }
             } ?: return null
 
-            val manifestCodec = detectDolbyCodec(manifestText) ?: "eac3-joc"
+            val detectedCodec = detectDolbyCodec(manifestText)
+            if (formats.isEmpty() && detectedCodec == null) {
+                TrackLog.w(TAG, "Tidal: Atmos manifest for $trackId contained no Dolby codec marker; skipping")
+                return null
+            }
+            val manifestCodec = detectedCodec ?: "eac3-joc"
+            val manifestRate = parseMaxSampleRateHz(manifestText) ?: 48_000
             val file = LosslessStore.manifestFile("tidal-$trackId-atmos.mpd", manifestText) ?: run {
                 TrackLog.w(TAG, "Tidal: Atmos $trackId is a DASH manifest, which this player can't open; skipping")
                 return null
@@ -238,7 +256,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             val transport = if (file.endsWith(".m3u8", ignoreCase = true)) null else "dash"
             return LosslessStream(
                 url = file,
-                format = StreamFormat(codec = manifestCodec, sampleRateHz = 48_000, bitDepth = null),
+                format = StreamFormat(codec = manifestCodec, sampleRateHz = manifestRate, bitDepth = null),
                 transport = transport,
             )
         }
@@ -275,8 +293,14 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             )
             if (!manifest.trimStart().startsWith("{")) {
                 val manifestCodec = detectDolbyCodec(manifest) ?: if (isAtmosHint) "eac3-joc" else "flac"
+                val manifestRate = parseMaxSampleRateHz(manifest)
+                val resolvedRate = when {
+                    manifestCodec in DOLBY_CODECS -> manifestRate ?: baseFormat.sampleRateHz ?: 48_000
+                    else -> maxOf(baseFormat.sampleRateHz ?: 0, manifestRate ?: 0).takeIf { it > 0 }
+                }
                 val format = baseFormat.copy(
                     codec = manifestCodec,
+                    sampleRateHz = resolvedRate,
                     bitDepth = if (manifestCodec in DOLBY_CODECS) null else baseFormat.bitDepth,
                 )
                 val file = LosslessStore.manifestFile("tidal-$trackId.mpd", manifest) ?: run {
@@ -458,8 +482,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 ?: lookupTrackViewUrl(trackId)
                 ?: "https://music.apple.com/us/song/$trackId"
 
-            val atmosAllowed = (request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
-                SourceRegistry.host.playsDolbyAtmos
+            val atmosAllowed = preferDolbyAtmos && (request is StreamRequest.DolbyAtmos || request is StreamRequest.Lossless)
             val chain = qualityFallbackChain(request, atmosAllowed)
             for (codec in chain) {
                 val resolved = runCatching { fetchAppleStream(trackUrl, codec) }
@@ -856,8 +879,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             request: StreamRequest,
             preferDolbyAtmos: Boolean,
         ): LosslessStream? {
-            val atmosAllowed = (request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
-                SourceRegistry.host.playsDolbyAtmos
+            val atmosAllowed = preferDolbyAtmos && (request is StreamRequest.DolbyAtmos || request is StreamRequest.Lossless)
             val chain = qualityFallbackChain(request, atmosAllowed)
             for (codec in chain) {
                 val resolved = runCatching { fetchAmazonStream(trackId, codec) }
@@ -1097,12 +1119,18 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
         private val DOLBY_CODECS = setOf("eac3-joc", "ec3-joc", "dolby-atmos", "ac4")
         private val AC4_PATTERN = Regex("""\bac[-_]?4\b""", RegexOption.IGNORE_CASE)
         private val EAC3_PATTERN = Regex("""\be[-_]?ac[-_]?3\b|\bec[-_+]?3\b|eac3[_-]?joc""", RegexOption.IGNORE_CASE)
+        private val SAMPLE_RATE_ATTR = Regex("""audioSamplingRate\s*=\s*"(\d+)"""", RegexOption.IGNORE_CASE)
 
         internal fun detectDolbyCodec(text: String): String? = when {
             AC4_PATTERN.containsMatchIn(text) -> "ac4"
             EAC3_PATTERN.containsMatchIn(text) -> "eac3-joc"
             else -> null
         }
+
+        internal fun parseMaxSampleRateHz(manifest: String): Int? =
+            SAMPLE_RATE_ATTR.findAll(manifest)
+                .mapNotNull { it.groupValues[1].toIntOrNull()?.takeIf { hz -> hz > 0 } }
+                .maxOrNull()
 
         private suspend fun http(
             url: String,
