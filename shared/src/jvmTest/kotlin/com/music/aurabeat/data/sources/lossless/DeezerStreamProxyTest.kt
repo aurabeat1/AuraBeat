@@ -45,7 +45,8 @@ class DeezerStreamProxyTest {
                 }
                 val match = Regex("""bytes=(\d+)-(\d*)""").find(range)!!
                 val start = match.groupValues[1].toInt()
-                val end = match.groupValues[2].toIntOrNull() ?: (ciphertext.size - 1)
+                val end = (match.groupValues[2].toIntOrNull() ?: (ciphertext.size - 1))
+                    .coerceAtMost(ciphertext.size - 1)
                 val slice = ciphertext.copyOfRange(start, end + 1)
                 return MockResponse()
                     .setResponseCode(206)
