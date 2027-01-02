@@ -46,6 +46,9 @@ class DesktopSourceParityTest {
                 DesktopSourceKind.MODULE,
                 DesktopSourceKind.TIDAL,
                 DesktopSourceKind.QOBUZ,
+                DesktopSourceKind.APPLE_MUSIC,
+                DesktopSourceKind.AMAZON,
+                DesktopSourceKind.DEEZER,
                 DesktopSourceKind.JIOSAAVN,
                 DesktopSourceKind.YOUTUBE,
             ),
@@ -58,7 +61,7 @@ class DesktopSourceParityTest {
         )
         // The walk is ranked rather than declared.
         assertEquals(
-            listOf(0, 0, 1, 1, 1, 2, 3),
+            listOf(0, 0, 1, 1, 1, 1, 1, 1, 2, 3),
             DesktopSourceKind.entries.map { it.rank },
         )
     }

@@ -174,11 +174,6 @@ object SourceRegistry {
                 when {
                     config.kind == SourceKind.YOUTUBE && !config.enabled -> config.copy(enabled = true)
                     config.kind == SourceKind.JIOSAAVN && forceJioSaavnOff -> config.copy(enabled = false)
-                    // Force Qobuz and Tidal off by default — they require a paid
-                    // subscription and user verification. The user can enable them
-                    // later on the Sources screen if they have credentials.
-                    config.kind == SourceKind.QOBUZ -> config.copy(enabled = false)
-                    config.kind == SourceKind.TIDAL -> config.copy(enabled = false)
                     else -> config
                 }
             }
@@ -542,7 +537,12 @@ object SourceRegistry {
     private fun build(config: SourceConfig): MusicSource? = when (config.kind) {
         SourceKind.ADDON -> AddonSource(config)
         SourceKind.YOUTUBE -> YouTubeSource(config)
-        SourceKind.TIDAL, SourceKind.QOBUZ -> if (host.supports(config.kind)) LosslessSource(config) else null
+        SourceKind.TIDAL,
+        SourceKind.QOBUZ,
+        SourceKind.APPLE_MUSIC,
+        SourceKind.AMAZON,
+        SourceKind.DEEZER,
+        -> if (host.supports(config.kind)) LosslessSource(config) else null
         // Modules (CUSTOM_MODULE and MODULE share an implementation — they differ only in rank) and
         // JioSaavn are the platform's to build, or to decline.
         else -> if (host.supports(config.kind)) host.build(config) else null
@@ -579,7 +579,15 @@ object SourceRegistry {
     /** The `(configId, trackId)` inside a [trackKey], or null if this is an ordinary YouTube id. */
     fun parseTrackKey(key: String): Pair<String, String>? = SourceTrackKeys.parse(key)
 
-    private val BUILT_IN_KINDS = listOf(SourceKind.QOBUZ, SourceKind.TIDAL, SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+    private val BUILT_IN_KINDS = listOf(
+        SourceKind.QOBUZ,
+        SourceKind.TIDAL,
+        SourceKind.APPLE_MUSIC,
+        SourceKind.AMAZON,
+        SourceKind.DEEZER,
+        SourceKind.JIOSAAVN,
+        SourceKind.YOUTUBE,
+    )
 
     /**
      * Stable id, display name, and official default URL for the Confih Hi-Res

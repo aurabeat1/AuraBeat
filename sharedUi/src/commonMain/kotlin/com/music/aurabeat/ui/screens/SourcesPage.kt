@@ -69,12 +69,15 @@ fun SourcesPage(
     /** Opens the platform's verification page for a built-in Tidal/Qobuz source, row id alongside. */
     onVerify: (LosslessProvider, String) -> Unit = { _, _ -> },
 ) {
-    val tidalVerified by LosslessProvider.Tidal.session.verified.collectAsStateWithLifecycle()
-    val qobuzVerified by LosslessProvider.Qobuz.session.verified.collectAsStateWithLifecycle()
-    val tidalExpired by LosslessProvider.Tidal.session.expired.collectAsStateWithLifecycle()
-    val qobuzExpired by LosslessProvider.Qobuz.session.expired.collectAsStateWithLifecycle()
-    val tidalUntil by LosslessProvider.Tidal.session.expiresAtMs.collectAsStateWithLifecycle()
-    val qobuzUntil by LosslessProvider.Qobuz.session.expiresAtMs.collectAsStateWithLifecycle()
+    val losslessVerified = LosslessProvider.all.associateWith {
+        it.session.verified.collectAsStateWithLifecycle().value
+    }
+    val losslessExpired = LosslessProvider.all.associateWith {
+        it.session.expired.collectAsStateWithLifecycle().value
+    }
+    val losslessUntil = LosslessProvider.all.associateWith {
+        it.session.expiresAtMs.collectAsStateWithLifecycle().value
+    }
     val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
@@ -103,7 +106,7 @@ fun SourcesPage(
     val addons = configs.filter { it.isReorderable }
     val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
     val lossless = configs.filter { it.kind.isLossless }
-        .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+        .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else it.kind.ordinal + 1 }))
     val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
     val ordered = addons + lossless + listOfNotNull(nightly) + rest
     fun move(config: SourceConfig, by: Int) {
@@ -150,14 +153,14 @@ fun SourcesPage(
                     } else {
                         config.statusLine(
                             if (config.kind.isLossless) {
-                                val qobuz = config.kind == SourceKind.QOBUZ
+                                val provider = LosslessSource.providerFor(config.kind)
                                 when {
-                                    config.enabled && (if (qobuz) qobuzVerified else tidalVerified) -> SourceHealth.Ok(
-                                        (if (qobuz) qobuzUntil else tidalUntil)
+                                    config.enabled && losslessVerified[provider] == true -> SourceHealth.Ok(
+                                        losslessUntil[provider]
                                             ?.let { stringResource(Res.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }
                                             ?: stringResource(Res.string.lossless_verified),
                                     )
-                                    (if (qobuz) qobuzExpired else tidalExpired) ->
+                                    losslessExpired[provider] == true ->
                                         SourceHealth.Rejected(stringResource(Res.string.lossless_verify_expired))
                                     else -> SourceHealth.Rejected(stringResource(Res.string.lossless_verify_on_enable))
                                 }

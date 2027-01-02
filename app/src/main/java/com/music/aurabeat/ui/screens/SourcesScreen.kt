@@ -144,12 +144,15 @@ fun SourcesScreen(
 
     /** Last known reachability per source, filled in as the probes come back. */
     val health = remember { mutableStateMapOf<String, SourceHealth>() }
-    val tidalVerified by LosslessProvider.Tidal.session.verified.collectAsStateWithLifecycle()
-    val qobuzVerified by LosslessProvider.Qobuz.session.verified.collectAsStateWithLifecycle()
-    val tidalExpired by LosslessProvider.Tidal.session.expired.collectAsStateWithLifecycle()
-    val qobuzExpired by LosslessProvider.Qobuz.session.expired.collectAsStateWithLifecycle()
-    val tidalUntil by LosslessProvider.Tidal.session.expiresAtMs.collectAsStateWithLifecycle()
-    val qobuzUntil by LosslessProvider.Qobuz.session.expiresAtMs.collectAsStateWithLifecycle()
+    val losslessVerified = LosslessProvider.all.associateWith {
+        it.session.verified.collectAsStateWithLifecycle().value
+    }
+    val losslessExpired = LosslessProvider.all.associateWith {
+        it.session.expired.collectAsStateWithLifecycle().value
+    }
+    val losslessUntil = LosslessProvider.all.associateWith {
+        it.session.expiresAtMs.collectAsStateWithLifecycle().value
+    }
     // The source being verified, and its row: closed without a session, the switch goes back off.
     var verifying by remember { mutableStateOf<Pair<LosslessProvider, String>?>(null) }
     verifying?.let { (provider, configId) ->
@@ -248,7 +251,7 @@ fun SourcesScreen(
             val addons = configs.filter { it.isReorderable }
             val nightly = configs.firstOrNull { it.id == SourceRegistry.NIGHTLY_ID }
             val lossless = configs.filter { it.kind.isLossless }
-                .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else 1 }))
+                .sortedWith(compareBy({ it.kind.rank }, { if (it.kind == SourceKind.QOBUZ) 0 else it.kind.ordinal + 1 }))
             val rest = configs.filter { !it.kind.isUserAdded && !it.kind.isLossless }.sortedBy { it.kind.rank }
             val fixed = lossless + listOfNotNull(nightly) + rest
 
@@ -258,14 +261,14 @@ fun SourcesScreen(
                         position = position,
                         config = config,
                         health = if (config.kind.isLossless) {
-                            val qobuz = config.kind == SourceKind.QOBUZ
+                            val provider = LosslessSource.providerFor(config.kind)
                             when {
-                                config.enabled && (if (qobuz) qobuzVerified else tidalVerified) -> SourceHealth.Ok(
-                                    (if (qobuz) qobuzUntil else tidalUntil)
+                                config.enabled && losslessVerified[provider] == true -> SourceHealth.Ok(
+                                    losslessUntil[provider]
                                         ?.let { stringResource(R.string.lossless_verified_until, com.music.aurabeat.platform.localDateTime(it)) }
                                         ?: stringResource(R.string.lossless_verified),
                                 )
-                                (if (qobuz) qobuzExpired else tidalExpired) ->
+                                losslessExpired[provider] == true ->
                                     SourceHealth.Rejected(stringResource(R.string.lossless_verify_expired))
                                 else -> SourceHealth.Rejected(stringResource(R.string.lossless_verify_on_enable))
                             }

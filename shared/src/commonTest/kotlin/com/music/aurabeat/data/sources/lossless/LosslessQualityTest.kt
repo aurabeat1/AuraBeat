@@ -3,8 +3,9 @@ package com.music.aurabeat.data.sources.lossless
 import com.music.aurabeat.data.settings.AppSettings
 import com.music.aurabeat.data.settings.AudioQuality
 import com.music.aurabeat.data.settings.permits
+import com.music.aurabeat.data.sources.LosslessSource
 import com.music.aurabeat.data.sources.SourceKind
-import com.music.aurabeat.data.sources.SourceResolver
+import com.music.aurabeat.data.sources.SourceRegistry
 import com.music.aurabeat.data.sources.StreamRequest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -77,5 +78,28 @@ class LosslessQualityTest {
         assertNull(LosslessProvider.detectDolbyCodec("mp4a.40.2"))
         assertFalse(StreamRequest.Best.wantsLossless)
         assertFalse(StreamRequest.Capped(320).wantsLossless)
+    }
+
+    @Test
+    fun registersAllBuiltInLosslessProviders() {
+        val expected = listOf(
+            LosslessProvider.Tidal to SourceKind.TIDAL,
+            LosslessProvider.Qobuz to SourceKind.QOBUZ,
+            LosslessProvider.AppleMusic to SourceKind.APPLE_MUSIC,
+            LosslessProvider.Amazon to SourceKind.AMAZON,
+            LosslessProvider.Deezer to SourceKind.DEEZER,
+        )
+        assertEquals(expected.map { it.first }, LosslessProvider.all)
+        expected.forEach { (provider, kind) ->
+            assertTrue(kind.isLossless, kind.name)
+            assertEquals(1, kind.rank, kind.name)
+            assertEquals(provider, LosslessSource.providerFor(kind))
+            assertEquals(kind, LosslessSource.kindOf(provider))
+        }
+        val seeded = SourceRegistry.sourcesForInit(emptyList(), forceJioSaavnOff = true)
+        expected.forEach { (_, kind) ->
+            val cfg = seeded.single { it.kind == kind }
+            assertFalse(cfg.enabled, "${kind.name} should default to disabled")
+        }
     }
 }

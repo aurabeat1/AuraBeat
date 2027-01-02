@@ -3,6 +3,7 @@ package com.music.aurabeat.desktop
 import com.music.aurabeat.data.model.Song
 import com.music.aurabeat.data.sources.SourceTiers
 import com.music.aurabeat.data.sources.StreamRequest
+import com.music.aurabeat.data.sources.lossless.DeezerStreamProxy
 import com.music.aurabeat.data.sources.lossless.LosslessProvider
 import com.music.aurabeat.data.sources.lossless.LosslessStore
 import com.music.aurabeat.data.sources.lossless.ZarzSession
@@ -42,6 +43,7 @@ internal object DesktopLossless {
             persistence.saveString("lossless_$key", sealed)
         }
         LosslessStore.manifestFile = { name, mpd -> manifestFile(name, mpd) }
+        LosslessStore.deezerProxy = DeezerStreamProxy::proxyUrl
         LosslessProvider.all.forEach { it.session.reload() }
     }
 
@@ -51,8 +53,21 @@ internal object DesktopLossless {
         return java.io.File(dir, name).apply { writeText(mpd); deleteOnExit() }.absolutePath
     }
 
-    fun provider(kind: DesktopSourceKind): LosslessProvider =
-        if (kind == DesktopSourceKind.QOBUZ) LosslessProvider.Qobuz else LosslessProvider.Tidal
+    fun provider(kind: DesktopSourceKind): LosslessProvider = when (kind) {
+        DesktopSourceKind.QOBUZ -> LosslessProvider.Qobuz
+        DesktopSourceKind.APPLE_MUSIC -> LosslessProvider.AppleMusic
+        DesktopSourceKind.AMAZON -> LosslessProvider.Amazon
+        DesktopSourceKind.DEEZER -> LosslessProvider.Deezer
+        else -> LosslessProvider.Tidal
+    }
+
+    fun kindOf(provider: LosslessProvider): DesktopSourceKind = when (provider) {
+        LosslessProvider.Qobuz -> DesktopSourceKind.QOBUZ
+        LosslessProvider.AppleMusic -> DesktopSourceKind.APPLE_MUSIC
+        LosslessProvider.Amazon -> DesktopSourceKind.AMAZON
+        LosslessProvider.Deezer -> DesktopSourceKind.DEEZER
+        LosslessProvider.Tidal -> DesktopSourceKind.TIDAL
+    }
 
     fun verified(kind: DesktopSourceKind): Boolean = provider(kind).session.verified.value
 
@@ -123,12 +138,15 @@ internal object DesktopLossless {
             url = stream.url,
             format = DesktopStreamFormat(
                 codec = stream.format.codec,
+                kbps = stream.format.kbps,
                 sampleRateHz = stream.format.sampleRateHz,
                 bitDepth = stream.format.bitDepth,
             ),
+            headers = stream.headers,
             sourceId = config.id,
             isDolbyAtmos = stream.format.isDolbyAtmos,
             transport = stream.transport,
+            decryptionKey = stream.decryptionKey,
         )
     }.onFailure {
         // Losing the race to another source cancels this; that is not a failure.

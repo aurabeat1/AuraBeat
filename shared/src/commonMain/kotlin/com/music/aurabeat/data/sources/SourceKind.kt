@@ -150,6 +150,36 @@ enum class SourceKind(
         rank = 1,
     ),
 
+    /** Built-in Apple Music; same broker and verification as [TIDAL]. */
+    APPLE_MUSIC(
+        label = "Apple Music",
+        detail = "ALAC lossless, AAC and Dolby Atmos from Apple Music. Verifies each time it is turned on.",
+        labels = listOf("ALAC", "AAC", "Dolby Atmos"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 1,
+    ),
+
+    /** Built-in Amazon Music; same broker and verification as [TIDAL]. */
+    AMAZON(
+        label = "Amazon Music",
+        detail = "Lossless, Hi-Res (24-bit/192 kHz) FLAC and Dolby Atmos from Amazon Music. Verifies each time it is turned on.",
+        labels = listOf("FLAC", "Hi-Res", "Dolby Atmos"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 1,
+    ),
+
+    /** Built-in Deezer; same broker and verification as [TIDAL]. */
+    DEEZER(
+        label = "Deezer",
+        detail = "Lossless and Hi-Res FLAC from Deezer. Verifies each time it is turned on.",
+        labels = listOf("FLAC", "Lossless", "Hi-Res"),
+        needsServer = false,
+        canServeLossless = true,
+        rank = 1,
+    ),
+
     JIOSAAVN(
         label = "JioSaavn",
         detail = "Optional JioSaavn streams up to 320kbps AAC/MP4. Catalogue matching can select the wrong song.",
@@ -178,7 +208,8 @@ enum class SourceKind(
     ;
 
     /** The built-in broker-backed lossless sources, which every platform can build. */
-    val isLossless: Boolean get() = this == TIDAL || this == QOBUZ
+    val isLossless: Boolean
+        get() = this == TIDAL || this == QOBUZ || this == APPLE_MUSIC || this == AMAZON || this == DEEZER
 
     /** Whether this is a source the user configured, rather than one that ships. */
     val isUserAdded: Boolean get() = rank == USER_ADDED

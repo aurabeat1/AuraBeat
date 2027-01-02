@@ -44,6 +44,12 @@ object LosslessStore {
      * open it from, or null where the player can't play DASH (iOS) — the stream is passed over.
      */
     var manifestFile: (name: String, mpd: String) -> String? = { _, _ -> null }
+
+    /**
+     * Local loopback proxy URL builder for encrypted Deezer streams: given `(upstreamUrl,
+     * trackId, userAgent)`, returns a local HTTP URL that decrypts Blowfish-CBC chunks on the fly.
+     */
+    var deezerProxy: ((url: String, trackId: String, userAgent: String) -> String?)? = null
 }
 
 /** The broker wants its one-time browser check (a captcha) before it will answer. */

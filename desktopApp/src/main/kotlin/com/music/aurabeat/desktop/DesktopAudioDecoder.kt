@@ -136,6 +136,8 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
         windowed: Boolean = false,
         /** Explicit demuxer for an extensionless add-on manifest. */
         transport: String? = null,
+        /** Optional CENC/MOV decryption key passed to FFmpeg's `decryption_key` option. */
+        decryptionKey: String? = null,
     ): Result<Unit> = runCatching {
         av_log_set_level(AV_LOG_ERROR)
         ensureNetwork()
@@ -146,6 +148,9 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
             val block = headers.entries.joinToString("") { (name, value) -> "$name: $value\r\n" }
             av_dict_set(options, "headers", block, 0)
             headers["User-Agent"]?.let { av_dict_set(options, "user_agent", it, 0) }
+        }
+        if (!decryptionKey.isNullOrBlank()) {
+            av_dict_set(options, "decryption_key", decryptionKey, 0)
         }
         // A stream that stalls mid-track should be retried rather than ending the song, which is
         // what a bare read error would look like upstream.

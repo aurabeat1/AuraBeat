@@ -135,6 +135,8 @@ class AurabeatApplication : Application(), SingletonImageLoader.Factory {
                     android.net.Uri.fromFile(java.io.File(dir, name).apply { writeText(mpd) }).toString()
                 }
             }
+            com.music.aurabeat.data.sources.lossless.LosslessStore.deezerProxy =
+                com.music.aurabeat.data.sources.lossless.DeezerStreamProxy::proxyUrl
             com.music.aurabeat.data.sources.addon.AddonAuth.init(this)
             SourceRegistry.init(AndroidSourcesHost(this))
             com.music.aurabeat.data.sources.LosslessSource.watchExpiry(CoroutineScope(Dispatchers.Main)) { provider ->

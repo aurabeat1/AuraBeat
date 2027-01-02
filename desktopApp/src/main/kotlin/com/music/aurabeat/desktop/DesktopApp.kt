@@ -900,7 +900,7 @@ fun AurabeatDesktopApp() {
             scope = this,
             inUse = androidx.compose.runtime.snapshotFlow { audioQuality.allowsLossless },
             switchOff = { provider ->
-                val kind = if (provider == DesktopLossless.provider(DesktopSourceKind.QOBUZ)) DesktopSourceKind.QOBUZ else DesktopSourceKind.TIDAL
+                val kind = DesktopLossless.kindOf(provider)
                 val current = persistence.sourceConfigs()
                 current.any { it.kind == kind && it.enabled }.also { wasOn ->
                     if (wasOn) {
@@ -7107,15 +7107,16 @@ private fun DesktopSettingsScreen(
     onOpenLicenses: () -> Unit,
 ) {
     var editingSource by remember { mutableStateOf<DesktopSourceConfig?>(null) }
-    val tidalVerified by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.verified.collectAsState()
-    val qobuzVerified by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.verified.collectAsState()
-    val losslessVerified = mapOf(DesktopSourceKind.TIDAL to tidalVerified, DesktopSourceKind.QOBUZ to qobuzVerified)
-    val tidalExpired by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.expired.collectAsState()
-    val qobuzExpired by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.expired.collectAsState()
-    val losslessExpired = mapOf(DesktopSourceKind.TIDAL to tidalExpired, DesktopSourceKind.QOBUZ to qobuzExpired)
-    val tidalUntil by DesktopLossless.provider(DesktopSourceKind.TIDAL).session.expiresAtMs.collectAsState()
-    val qobuzUntil by DesktopLossless.provider(DesktopSourceKind.QOBUZ).session.expiresAtMs.collectAsState()
-    val losslessUntil = mapOf(DesktopSourceKind.TIDAL to tidalUntil, DesktopSourceKind.QOBUZ to qobuzUntil)
+    val losslessKinds = remember { DesktopSourceKind.entries.filter { it.isLossless } }
+    val losslessVerified = losslessKinds.associateWith { kind ->
+        DesktopLossless.provider(kind).session.verified.collectAsState().value
+    }
+    val losslessExpired = losslessKinds.associateWith { kind ->
+        DesktopLossless.provider(kind).session.expired.collectAsState().value
+    }
+    val losslessUntil = losslessKinds.associateWith { kind ->
+        DesktopLossless.provider(kind).session.expiresAtMs.collectAsState().value
+    }
     val verifyScope = rememberCoroutineScope()
     // The row being verified: cancelled without a session, its switch goes back off. The switch is the only
     // control, as on the phones: on always verifies afresh, off drops the session.
@@ -7962,7 +7963,7 @@ private fun DesktopSettingsScreen(
                         DesktopSourceSettingsRow(
                             position = index + 1,
                             config = config,
-                            status = if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
+                            status = if (config.kind.isLossless) {
                                 when {
                                     config.enabled && losslessVerified[config.kind] == true ->
                                         (losslessUntil[config.kind]?.let { until ->
@@ -7985,7 +7986,7 @@ private fun DesktopSettingsScreen(
                             } else {
                                 {
                                     onSourceEnabledChange(config, it)
-                                    if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
+                                    if (config.kind.isLossless) {
                                         if (it) verifyLossless(config) else DesktopLossless.provider(config.kind).session.forget()
                                     }
                                 }
@@ -8200,7 +8201,8 @@ private fun DesktopSourceSettingsRow(
             when (config.kind) {
                 DesktopSourceKind.ADDON -> Icons.Rounded.Extension
                 DesktopSourceKind.CUSTOM_MODULE, DesktopSourceKind.MODULE -> Icons.Rounded.Extension
-                DesktopSourceKind.JIOSAAVN, DesktopSourceKind.TIDAL, DesktopSourceKind.QOBUZ -> Icons.Rounded.GraphicEq
+                DesktopSourceKind.JIOSAAVN, DesktopSourceKind.TIDAL, DesktopSourceKind.QOBUZ,
+                DesktopSourceKind.APPLE_MUSIC, DesktopSourceKind.AMAZON, DesktopSourceKind.DEEZER -> Icons.Rounded.GraphicEq
                 DesktopSourceKind.YOUTUBE -> Icons.Rounded.PlayCircle
             },
             contentDescription = null,
