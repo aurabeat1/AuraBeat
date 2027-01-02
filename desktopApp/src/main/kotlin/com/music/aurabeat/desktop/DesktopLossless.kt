@@ -121,14 +121,14 @@ internal object DesktopLossless {
             DesktopAudioQuality.HIGH -> StreamRequest.Best
             DesktopAudioQuality.MEDIUM, DesktopAudioQuality.LOW -> StreamRequest.Capped(ceiling.maxKbps)
         }
-        val stream = provider.stream(id, request) ?: run {
-            DesktopTrackLog.log("${provider.label}: no lossless stream for track $id")
-            return@runCatching null
-        }
         val atmosAllowed = DesktopCodecs.supportsDolbyAtmos && (
             ceiling == DesktopAudioQuality.DOLBY_ATMOS ||
                 (ceiling == DesktopAudioQuality.LOSSLESS && DesktopAddonSettings.dolbyAtmosEnabled)
             )
+        val stream = provider.stream(id, request, preferDolbyAtmos = atmosAllowed) ?: run {
+            DesktopTrackLog.log("${provider.label}: no lossless stream for track $id")
+            return@runCatching null
+        }
         if (SourceTiers.unplayable(stream.format, atmosAllowed = atmosAllowed)) {
             DesktopTrackLog.log("${provider.label}: returned ${stream.format.summary} which is not allowed for ${ceiling.name}")
             return@runCatching null

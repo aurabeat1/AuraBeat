@@ -84,10 +84,14 @@ object DashToHls {
                 body = match.groupValues[2],
             )
         }.toList()
-        return renditions.maxWithOrNull(compareBy({ it.codecs.isLossless() }, { it.bandwidth }))
+        return renditions.maxWithOrNull(compareBy({ it.codecs.renditionTier() }, { it.bandwidth }))
     }
 
-    private fun String.isLossless() = startsWith("flac") || startsWith("alac")
+    private fun String.renditionTier(): Int = when {
+        startsWith("flac") || startsWith("alac") -> 2
+        startsWith("ec-3") || startsWith("eac3") || startsWith("ac-4") || startsWith("ac4") -> 1
+        else -> 0
+    }
 
     /** [plan]'s own init/media URLs go in untouched — they are already absolute CDN links. */
     private fun playlist(plan: Plan): String = buildString {

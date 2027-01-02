@@ -64,7 +64,11 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
     abstract suspend fun search(query: String, limit: Int): List<LosslessTrack>
 
     /** Null when the provider has no lossless copy; throws [VerificationRequired] when unverified. */
-    abstract suspend fun stream(trackId: String, request: StreamRequest = StreamRequest.Lossless): LosslessStream?
+    abstract suspend fun stream(
+        trackId: String,
+        request: StreamRequest = StreamRequest.Lossless,
+        preferDolbyAtmos: Boolean = request is StreamRequest.DolbyAtmos,
+    ): LosslessStream?
 
     /** One-use ticket the broker wants before a stream call, bound to the track being asked for. */
     protected suspend fun ticket(provider: String, resource: String, hashPrefix: String = provider): String {
@@ -141,34 +145,102 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }
         }
 
-        // LOSSLESS (16/44.1), HI_RES (up to 24/192), or DOLBY_ATMOS (E-AC-3 JOC / AC-4, falling back to HI_RES).
+        // DOLBY_ATMOS (via endpoint:"manifests" + formats:["EAC3_JOC"], falling back to HI_RES_LOSSLESS -> LOSSLESS),
+        // HI_RES_LOSSLESS (up to 24-bit/192 kHz FLAC, falling back to LOSSLESS 16/44.1), or HIGH.
         // The broker answers with a plain FLAC/E-AC-3 URL or, more often now, a DASH manifest of segments,
         // which is saved where the player can open it.
-        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
-            if (request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos) {
-                val atmos = runCatching { fetchStream(trackId, "DOLBY_ATMOS") }
-                    .onFailure {
-                        if (it is VerificationRequired) throw it
-                        TrackLog.w(TAG, "Tidal: DOLBY_ATMOS request failed for $trackId (${it.message}); falling back to HI_RES")
-                    }
-                    .getOrNull()
-                if (atmos != null && atmos.format.isDolbyAtmos) return atmos
-                if (atmos != null) {
-                    TrackLog.w(
-                        TAG,
-                        "Tidal: DOLBY_ATMOS for $trackId returned ${atmos.format.summary} (not Atmos — broker may not serve Atmos for this track ID); falling back to HI_RES",
-                    )
+        override suspend fun stream(
+            trackId: String,
+            request: StreamRequest,
+            preferDolbyAtmos: Boolean,
+        ): LosslessStream? {
+            val atmosAllowed = (request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
+                SourceRegistry.host.playsDolbyAtmos
+            val chain = qualityFallbackChain(request, atmosAllowed)
+            for (quality in chain) {
+                val resolved = runCatching {
+                    if (quality == "DOLBY_ATMOS") fetchAtmosStream(trackId) else fetchStream(trackId, quality)
+                }.onFailure {
+                    if (it is VerificationRequired) throw it
+                    TrackLog.w(TAG, "Tidal: $quality failed for $trackId (${it.message})")
+                }.getOrNull() ?: continue
+
+                if (quality == "DOLBY_ATMOS" && !resolved.format.isDolbyAtmos) {
+                    TrackLog.w(TAG, "Tidal: DOLBY_ATMOS for $trackId returned ${resolved.format.summary}; trying next tier")
+                    continue
                 }
+                return resolved
             }
-            val quality = when (request) {
-                is StreamRequest.DolbyAtmos,
-                is StreamRequest.HiRes,
-                is StreamRequest.Lossless,
-                is StreamRequest.Best,
-                -> "HI_RES"
-                is StreamRequest.Capped -> if (request.maxKbps >= 1411) "LOSSLESS" else "HIGH"
+            return null
+        }
+
+        internal fun qualityFallbackChain(request: StreamRequest, atmosAllowed: Boolean): List<String> = when {
+            atmosAllowed && (request is StreamRequest.DolbyAtmos || request is StreamRequest.Lossless) ->
+                listOf("DOLBY_ATMOS", "HI_RES_LOSSLESS", "LOSSLESS")
+            request is StreamRequest.DolbyAtmos ||
+                request is StreamRequest.HiRes ||
+                request is StreamRequest.Lossless ||
+                request is StreamRequest.Best -> listOf("HI_RES_LOSSLESS", "LOSSLESS")
+            request is StreamRequest.Capped && request.maxKbps >= 1411 -> listOf("HI_RES_LOSSLESS", "LOSSLESS")
+            else -> listOf("HIGH")
+        }
+
+        internal fun atmosRequestBody(trackId: String): JsonObject = buildJsonObject {
+            put("id", trackId)
+            put("endpoint", "manifests")
+            put("formats", JsonArray(listOf(kotlinx.serialization.json.JsonPrimitive("EAC3_JOC"))))
+        }
+
+        /**
+         * Mornye `tidal-web` v1.2.18 Atmos flow: `/dl/tid` with `endpoint: "manifests"` and
+         * `formats: ["EAC3_JOC"]` returns a signed manifest URI that we fetch as DASH MPD text.
+         * Falls back cleanly when the track does not advertise `EAC3_JOC`.
+         */
+        private suspend fun fetchAtmosStream(trackId: String): LosslessStream? {
+            val startedAt = Clock.System.now()
+            val ticket = ticket("tid", trackId)
+            val ticketAt = Clock.System.now()
+            val payload = session.post(
+                "/dl/tid",
+                atmosRequestBody(trackId),
+                mapOf("X-Zarz-Ticket" to ticket),
+            )
+            slowBroker("Tidal Atmos", trackId, startedAt, ticketAt)
+
+            val attributes = (((payload["data"] as? JsonObject)?.get("data") as? JsonObject)
+                ?.get("attributes") as? JsonObject)
+                ?: return null
+            val formats = (attributes["formats"] as? JsonArray)
+                ?.mapNotNull { it.jsonPrimitive.contentOrNull?.uppercase() }
+                .orEmpty()
+            if ("EAC3_JOC" !in formats) {
+                TrackLog.d(TAG, "Tidal: track=$trackId does not report EAC3_JOC (formats=$formats)")
+                return null
             }
-            return fetchStream(trackId, quality)
+            val manifestUri = attributes.str("uri").ifBlank { return null }
+            val manifestText = withContext(ioDispatcher) {
+                val resp = NetHttp.execute(
+                    HttpRequest(
+                        url = manifestUri,
+                        method = "GET",
+                        headers = mapOf("User-Agent" to userAgent),
+                        callTimeoutMs = 15_000L,
+                    ),
+                )
+                if (resp.isSuccessful) resp.text() else null
+            } ?: return null
+
+            val manifestCodec = detectDolbyCodec(manifestText) ?: "eac3-joc"
+            val file = LosslessStore.manifestFile("tidal-$trackId-atmos.mpd", manifestText) ?: run {
+                TrackLog.w(TAG, "Tidal: Atmos $trackId is a DASH manifest, which this player can't open; skipping")
+                return null
+            }
+            val transport = if (file.endsWith(".m3u8", ignoreCase = true)) null else "dash"
+            return LosslessStream(
+                url = file,
+                format = StreamFormat(codec = manifestCodec, sampleRateHz = 48_000, bitDepth = null),
+                transport = transport,
+            )
         }
 
         private suspend fun fetchStream(trackId: String, quality: String): LosslessStream? {
@@ -277,21 +349,41 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }
         }
 
-        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+        // Qobuz serves stereo FLAC up to 24-bit/192 kHz (no Dolby Atmos), walking
+        // hi-res-max (24/192) -> hi-res (24/96) -> cd (16/44.1) to match Mornye qobuz-web.
+        override suspend fun stream(
+            trackId: String,
+            request: StreamRequest,
+            preferDolbyAtmos: Boolean,
+        ): LosslessStream? {
             val trackUrl = "https://open.qobuz.com/track/$trackId"
+            val chain = qualityFallbackChain(request)
+            for (quality in chain) {
+                val resolved = runCatching { fetchQobuzStream(trackId, trackUrl, quality) }
+                    .onFailure {
+                        if (it is VerificationRequired) throw it
+                        TrackLog.w(TAG, "Qobuz: $quality failed for $trackId (${it.message})")
+                    }
+                    .getOrNull()
+                if (resolved != null) return resolved
+            }
+            return null
+        }
+
+        internal fun qualityFallbackChain(request: StreamRequest): List<String> = when (request) {
+            is StreamRequest.DolbyAtmos,
+            is StreamRequest.HiRes,
+            is StreamRequest.Lossless,
+            is StreamRequest.Best,
+            -> listOf("hi-res-max", "hi-res", "cd")
+            is StreamRequest.Capped -> if (request.maxKbps >= 1411) listOf("hi-res-max", "hi-res", "cd") else listOf("cd")
+        }
+
+        private suspend fun fetchQobuzStream(trackId: String, trackUrl: String, quality: String): LosslessStream? {
             val startedAt = Clock.System.now()
             // The broker hashes the ticket on `url`, not the id — see qobuz-web's fetchProviderDownloadInfo.
             val ticket = ticket("qbz", trackUrl)
             val ticketAt = Clock.System.now()
-            // Qobuz serves stereo FLAC up to 24-bit/192 kHz (no Dolby Atmos), so Dolby requests get hi-res-max too.
-            val quality = when (request) {
-                is StreamRequest.DolbyAtmos,
-                is StreamRequest.HiRes,
-                is StreamRequest.Lossless,
-                is StreamRequest.Best,
-                -> "hi-res-max"
-                is StreamRequest.Capped -> if (request.maxKbps >= 1411) "hi-res-max" else "lossless"
-            }
             val payload = session.post(
                 "/dl/qbz",
                 buildJsonObject {
@@ -303,7 +395,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 },
                 mapOf("X-Zarz-Ticket" to ticket),
             )
-            slowBroker("Qobuz", trackId, startedAt, ticketAt)
+            slowBroker("Qobuz ($quality)", trackId, startedAt, ticketAt)
             val nested = payload["data"] as? JsonObject
             val url = listOf(payload, nested).firstNotNullOfOrNull { obj ->
                 obj?.let { o -> listOf("download_url", "url", "link").map { o.str(it) }.firstOrNull(String::isNotBlank) }
@@ -357,12 +449,18 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }
         }
 
-        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+        override suspend fun stream(
+            trackId: String,
+            request: StreamRequest,
+            preferDolbyAtmos: Boolean,
+        ): LosslessStream? {
             val trackUrl = urlLock.withLock { trackUrls[trackId] }
                 ?: lookupTrackViewUrl(trackId)
                 ?: "https://music.apple.com/us/song/$trackId"
 
-            if (request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos) {
+            if ((request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
+                SourceRegistry.host.playsDolbyAtmos
+            ) {
                 val atmos = runCatching { fetchAppleStream(trackUrl, "atmos") }
                     .onFailure {
                         if (it is VerificationRequired) throw it
@@ -709,8 +807,14 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }?.takeIf { it > 0 }
         }
 
-        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
-            if (request is StreamRequest.DolbyAtmos && SourceRegistry.host.playsDolbyAtmos) {
+        override suspend fun stream(
+            trackId: String,
+            request: StreamRequest,
+            preferDolbyAtmos: Boolean,
+        ): LosslessStream? {
+            if ((request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
+                SourceRegistry.host.playsDolbyAtmos
+            ) {
                 val atmos = runCatching { fetchAmazonStream(trackId, "eac3") }
                     .onFailure {
                         if (it is VerificationRequired) throw it
@@ -817,7 +921,11 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             }
         }
 
-        override suspend fun stream(trackId: String, request: StreamRequest): LosslessStream? {
+        override suspend fun stream(
+            trackId: String,
+            request: StreamRequest,
+            preferDolbyAtmos: Boolean,
+        ): LosslessStream? {
             val trackUrl = "https://www.deezer.com/track/$trackId"
             val startedAt = Clock.System.now()
             val ticket = ticket("dzr", trackUrl)

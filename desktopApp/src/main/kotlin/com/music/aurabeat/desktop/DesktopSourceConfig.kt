@@ -46,15 +46,15 @@ internal enum class DesktopSourceKind(
     /** Built-in Tidal through the SpotiFLAC extensions' broker; see [DesktopLossless]. */
     TIDAL(
         labelEn = "Tidal",
-        detailEn = "Lossless FLAC from Tidal",
-        labelsEn = listOf("FLAC", "Lossless"),
+        detailEn = "Lossless, Hi-Res (24-bit/192 kHz) FLAC and Dolby Atmos from Tidal",
+        labelsEn = listOf("FLAC", "Hi-Res", "Dolby Atmos"),
         needsServer = false,
         supportsLossless = true,
         rank = 1,
     ),
     QOBUZ(
         labelEn = "Qobuz",
-        detailEn = "Lossless and Hi-Res FLAC from Qobuz",
+        detailEn = "Lossless and Hi-Res (24-bit/192 kHz) FLAC from Qobuz",
         labelsEn = listOf("FLAC", "Lossless", "Hi-Res"),
         needsServer = false,
         supportsLossless = true,

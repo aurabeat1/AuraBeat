@@ -103,4 +103,68 @@ class LosslessQualityTest {
             assertFalse(cfg.enabled, "${kind.name} should default to disabled")
         }
     }
+
+    @Test
+    fun tidalAtmosAndQobuzHiResFallbackChainsMatchMornye() {
+        assertEquals(
+            listOf("DOLBY_ATMOS", "HI_RES_LOSSLESS", "LOSSLESS"),
+            LosslessProvider.Tidal.qualityFallbackChain(StreamRequest.DolbyAtmos, atmosAllowed = true),
+        )
+        assertEquals(
+            listOf("DOLBY_ATMOS", "HI_RES_LOSSLESS", "LOSSLESS"),
+            LosslessProvider.Tidal.qualityFallbackChain(StreamRequest.Lossless, atmosAllowed = true),
+        )
+        assertEquals(
+            listOf("HI_RES_LOSSLESS", "LOSSLESS"),
+            LosslessProvider.Tidal.qualityFallbackChain(StreamRequest.HiRes, atmosAllowed = true),
+        )
+        assertEquals(
+            listOf("HI_RES_LOSSLESS", "LOSSLESS"),
+            LosslessProvider.Tidal.qualityFallbackChain(StreamRequest.DolbyAtmos, atmosAllowed = false),
+        )
+        assertEquals(
+            listOf("HIGH"),
+            LosslessProvider.Tidal.qualityFallbackChain(StreamRequest.Capped(320), atmosAllowed = false),
+        )
+
+        val atmosBody = LosslessProvider.Tidal.atmosRequestBody("123456").toString()
+        assertEquals("""{"id":"123456","endpoint":"manifests","formats":["EAC3_JOC"]}""", atmosBody)
+
+        assertEquals(
+            listOf("hi-res-max", "hi-res", "cd"),
+            LosslessProvider.Qobuz.qualityFallbackChain(StreamRequest.HiRes),
+        )
+        assertEquals(
+            listOf("hi-res-max", "hi-res", "cd"),
+            LosslessProvider.Qobuz.qualityFallbackChain(StreamRequest.DolbyAtmos),
+        )
+        assertEquals(
+            listOf("hi-res-max", "hi-res", "cd"),
+            LosslessProvider.Qobuz.qualityFallbackChain(StreamRequest.Lossless),
+        )
+        assertEquals(
+            listOf("cd"),
+            LosslessProvider.Qobuz.qualityFallbackChain(StreamRequest.Capped(320)),
+        )
+    }
+
+    @Test
+    fun dashToHlsSelectsDolbyAtmosRenditionOverAac() {
+        val mpd = """
+            <MPD mediaPresentationDuration="PT0M10.000S">
+              <Period>
+                <AdaptationSet contentType="audio">
+                  <Representation id="aac" bandwidth="128000" codecs="mp4a.40.2">
+                    <SegmentTemplate timescale="1000" duration="10000" startNumber="1" initialization="https://cdn.example/aac-init.mp4" media="https://cdn.example/aac-${'$'}Number${'$'}.m4s"/>
+                  </Representation>
+                  <Representation id="atmos" bandwidth="768000" codecs="ec-3">
+                    <SegmentTemplate timescale="1000" duration="10000" startNumber="1" initialization="https://cdn.example/atmos-init.mp4" media="https://cdn.example/atmos-${'$'}Number${'$'}.m4s"/>
+                  </Representation>
+                </AdaptationSet>
+              </Period>
+            </MPD>
+        """.trimIndent()
+        val hls = DashToHls.convert(mpd)
+        assertTrue(hls != null && "atmos-init.mp4" in hls && "atmos-1.m4s" in hls)
+    }
 }

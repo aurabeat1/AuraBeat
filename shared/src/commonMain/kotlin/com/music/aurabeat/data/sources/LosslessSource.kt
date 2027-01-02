@@ -52,17 +52,17 @@ class LosslessSource(
 
     override suspend fun stream(trackId: String, request: StreamRequest): SourceStream? {
         if (!provider.session.verified.value) return null
-        val stream = try {
-            provider.stream(trackId, request)
-        } catch (e: VerificationRequired) {
-            TrackLog.w(TAG, "${provider.label}: verification expired; verify again on the Sources screen")
-            return null
-        } ?: return null
         val playsAtmos = SourceRegistry.host.playsDolbyAtmos
         val atmosAllowed = playsAtmos && (
             request is StreamRequest.DolbyAtmos ||
                 (request is StreamRequest.Lossless && AppSettings.dolbyAtmos.value)
             )
+        val stream = try {
+            provider.stream(trackId, request, preferDolbyAtmos = atmosAllowed)
+        } catch (e: VerificationRequired) {
+            TrackLog.w(TAG, "${provider.label}: verification expired; verify again on the Sources screen")
+            return null
+        } ?: return null
         if (SourceTiers.unplayable(stream.format, atmosAllowed = atmosAllowed)) {
             TrackLog.w(TAG, "${provider.label}: returned ${stream.format.summary} which is not allowed for this request; skipping")
             return null
