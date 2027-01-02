@@ -146,6 +146,31 @@ class LosslessQualityTest {
             listOf("cd"),
             LosslessProvider.Qobuz.qualityFallbackChain(StreamRequest.Capped(320)),
         )
+
+        assertEquals(
+            "https://music.apple.com/us/album/demo/123?i=456",
+            LosslessProvider.AppleMusic.normalizeAppleTrackUrl("https://music.apple.com/us/album/demo/123?i=456&uo=4"),
+        )
+        assertEquals(
+            "https://music.apple.com/us/song/456",
+            LosslessProvider.AppleMusic.normalizeAppleTrackUrl("https://music.apple.com/us/song/456?uo=4"),
+        )
+        assertEquals(
+            listOf("atmos", "alac", "aac"),
+            LosslessProvider.AppleMusic.qualityFallbackChain(StreamRequest.DolbyAtmos, atmosAllowed = true),
+        )
+        assertEquals(
+            listOf("alac", "aac"),
+            LosslessProvider.AppleMusic.qualityFallbackChain(StreamRequest.Lossless, atmosAllowed = false),
+        )
+        assertEquals(
+            listOf("eac3", "flac", "opus"),
+            LosslessProvider.Amazon.qualityFallbackChain(StreamRequest.DolbyAtmos, atmosAllowed = true),
+        )
+        assertEquals(
+            listOf("flac", "opus"),
+            LosslessProvider.Amazon.qualityFallbackChain(StreamRequest.HiRes, atmosAllowed = true),
+        )
     }
 
     @Test

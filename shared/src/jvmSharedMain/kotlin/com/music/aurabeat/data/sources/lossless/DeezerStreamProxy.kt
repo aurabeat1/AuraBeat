@@ -140,6 +140,7 @@ object DeezerStreamProxy {
             val upstreamReq = Request.Builder()
                 .url(entry.upstreamUrl)
                 .header("User-Agent", entry.userAgent)
+                .header("Accept-Encoding", "identity")
                 .apply { if (upstreamRange != null) header("Range", upstreamRange) }
                 .let { if (method == "HEAD" && upstreamRange == null) it.head() else it.get() }
                 .build()
@@ -150,10 +151,17 @@ object DeezerStreamProxy {
                         writeError(output, resp.code, resp.message.ifBlank { "Upstream Error" })
                         return
                     }
-                    val contentType = resp.header("Content-Type") ?: "audio/flac"
+                    // If the upstream ignored Range and replied 200 OK, decryption must begin at block 0.
+                    val effectiveAlignedStart = if (resp.code == 206) alignedStart else 0L
+                    val rawContentType = resp.header("Content-Type").orEmpty().lowercase()
+                    val contentType = when {
+                        rawContentType.startsWith("audio/") -> rawContentType
+                        ".mp3" in entry.upstreamUrl.lowercase() -> "audio/mpeg"
+                        else -> "audio/flac"
+                    }
                     val totalSize = parseTotalLength(resp.header("Content-Range"))
-                        ?: resp.header("Content-Length")?.toLongOrNull()?.let { alignedStart + it }
-                    val skipPrefix = (reqStart - alignedStart).toInt().coerceAtLeast(0)
+                        ?: resp.header("Content-Length")?.toLongOrNull()?.let { effectiveAlignedStart + it }
+                    val skipPrefix = (reqStart - effectiveAlignedStart).toInt().coerceAtLeast(0)
 
                     val headers = StringBuilder()
                     if (rangeHeader != null && totalSize != null && totalSize > 0L) {
@@ -180,7 +188,7 @@ object DeezerStreamProxy {
 
                     val bodyStream = resp.body.byteStream()
                     val buffer = ByteArray(CHUNK_SIZE)
-                    var blockIndex = alignedStart / CHUNK_SIZE
+                    var blockIndex = effectiveAlignedStart / CHUNK_SIZE
                     var remainingToSkip = skipPrefix
                     var remainingToWrite = reqEnd?.let { (it - reqStart + 1L).coerceAtLeast(0L) }
 

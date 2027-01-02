@@ -427,8 +427,8 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 val item = element as? JsonObject ?: return@mapNotNull null
                 val id = item["trackId"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 val title = item.str("trackName").ifBlank { return@mapNotNull null }
-                val viewUrl = item.str("trackViewUrl")
-                if (viewUrl.startsWith("https://music.apple.com/")) {
+                val viewUrl = normalizeAppleTrackUrl(item.str("trackViewUrl"))
+                if (viewUrl != null) {
                     urlLock.withLock { trackUrls[id] = viewUrl }
                 }
                 val artwork = item.str("artworkUrl100").ifBlank { item.str("artworkUrl60") }
@@ -458,33 +458,49 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 ?: lookupTrackViewUrl(trackId)
                 ?: "https://music.apple.com/us/song/$trackId"
 
-            if ((request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
+            val atmosAllowed = (request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
                 SourceRegistry.host.playsDolbyAtmos
-            ) {
-                val atmos = runCatching { fetchAppleStream(trackUrl, "atmos") }
+            val chain = qualityFallbackChain(request, atmosAllowed)
+            for (codec in chain) {
+                val resolved = runCatching { fetchAppleStream(trackUrl, codec) }
                     .onFailure {
                         if (it is VerificationRequired) throw it
-                        TrackLog.w(TAG, "Apple Music: atmos request failed for $trackId (${it.message}); falling back to alac")
+                        TrackLog.w(TAG, "Apple Music: $codec failed for $trackId (${it.message})")
                     }
                     .getOrNull()
-                if (atmos != null) return atmos
+                if (resolved != null) return resolved
             }
+            return null
+        }
 
-            val codec = when (request) {
-                is StreamRequest.DolbyAtmos,
-                is StreamRequest.HiRes,
-                is StreamRequest.Lossless,
-                -> "alac"
-                is StreamRequest.Best -> "aac"
-                is StreamRequest.Capped -> if (request.maxKbps >= 1411) "alac" else "aac"
-            }
-            return fetchAppleStream(trackUrl, codec)
+        internal fun qualityFallbackChain(request: StreamRequest, atmosAllowed: Boolean): List<String> = when {
+            atmosAllowed && (request is StreamRequest.DolbyAtmos || request is StreamRequest.Lossless) ->
+                listOf("atmos", "alac", "aac")
+            request is StreamRequest.DolbyAtmos ||
+                request is StreamRequest.HiRes ||
+                request is StreamRequest.Lossless -> listOf("alac", "aac")
+            request is StreamRequest.Capped && request.maxKbps >= 1411 -> listOf("alac", "aac")
+            else -> listOf("aac")
+        }
+
+        internal fun normalizeAppleTrackUrl(raw: String): String? {
+            val trimmed = raw.trim()
+            if (!trimmed.startsWith("https://music.apple.com/")) return null
+            val base = trimmed.substringBefore('?')
+            val query = trimmed.substringAfter('?', "")
+            if (query.isBlank()) return base
+            val kept = query.split('&')
+                .filter { part ->
+                    val key = part.substringBefore('=').lowercase()
+                    key.isNotBlank() && key != "uo" && key != "at" && key != "ct" && key != "ls" && key != "app"
+                }
+            return if (kept.isEmpty()) base else "$base?${kept.joinToString("&")}"
         }
 
         private suspend fun lookupTrackViewUrl(trackId: String): String? {
             val (_, body) = http("$ITUNES_LOOKUP?id=${trackId.encodeURLParameter()}&entity=song")
             val first = body?.jsonObject?.get("results")?.jsonArray?.firstOrNull() as? JsonObject ?: return null
-            val viewUrl = first.str("trackViewUrl").takeIf { it.startsWith("https://music.apple.com/") } ?: return null
+            val viewUrl = normalizeAppleTrackUrl(first.str("trackViewUrl")) ?: return null
             urlLock.withLock { trackUrls[trackId] = viewUrl }
             return viewUrl
         }
@@ -501,43 +517,69 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 },
                 mapOf("X-Zarz-Ticket" to ticket),
             )
-            slowBroker("Apple Music", trackUrl.substringAfterLast('/'), startedAt, ticketAt)
+            slowBroker("Apple Music ($codec)", trackUrl.substringAfterLast('/'), startedAt, ticketAt)
 
-            val directUrl = result.str("download_url")
-            val finalUrl = if (directUrl.isNotBlank()) {
-                directUrl
+            val nested = result["data"] as? JsonObject
+            val directUrl = result.str("download_url").ifBlank { nested?.str("download_url").orEmpty() }
+            val completedObj: JsonObject
+            val finalUrl: String
+            if (directUrl.isNotBlank()) {
+                completedObj = nested ?: result
+                finalUrl = directUrl
             } else {
-                val jobId = result.str("job_id").ifBlank { return null }
-                pollAppleJob(jobId) ?: return null
+                val jobId = result.str("job_id").ifBlank { nested?.str("job_id").orEmpty() }
+                if (jobId.isBlank()) {
+                    TrackLog.w(TAG, "Apple Music: /dl/app/download returned neither download_url nor job_id (keys=${result.keys})")
+                    return null
+                }
+                val polled = pollAppleJob(jobId) ?: return null
+                completedObj = (polled["data"] as? JsonObject) ?: polled
+                finalUrl = completedObj.str("download_url").ifBlank { polled.str("download_url") }
+                if (finalUrl.isBlank()) return null
             }
 
-            val actualCodec = when (codec) {
-                "atmos" -> "eac3-joc"
-                "aac" -> "aac"
+            val returnedCodec = completedObj.str("codec").ifBlank { codec }.lowercase()
+            val actualCodec = when {
+                "atmos" in returnedCodec || "eac3" in returnedCodec || "ec-3" in returnedCodec -> "eac3-joc"
+                "ac3" in returnedCodec -> "ac3"
+                "aac" in returnedCodec -> "aac"
                 else -> "alac"
             }
+            val sampleRate = (completedObj["sample_rate"] ?: completedObj["sampleRate"])?.jsonPrimitive?.intOrNull
+                ?: if (actualCodec == "alac") 44_100 else if (actualCodec == "eac3-joc") 48_000 else null
+            val bitDepth = (completedObj["bit_depth"] ?: completedObj["bitDepth"])?.jsonPrimitive?.intOrNull
+                ?: if (actualCodec == "alac") 16 else null
             return LosslessStream(
                 url = finalUrl,
                 format = StreamFormat(
                     codec = actualCodec,
                     kbps = if (actualCodec == "aac") 256 else null,
-                    sampleRateHz = if (actualCodec == "alac") 44_100 else null,
-                    bitDepth = if (actualCodec == "alac") 16 else null,
+                    sampleRateHz = sampleRate,
+                    bitDepth = bitDepth,
                 ),
                 headers = mapOf("User-Agent" to userAgent),
             )
         }
 
-        private suspend fun pollAppleJob(jobId: String): String? {
+        private suspend fun pollAppleJob(jobId: String): JsonObject? {
             repeat(40) {
                 val status = session.get("/dl/app/status/${jobId.encodeURLParameter()}")
-                when (status.str("status").lowercase()) {
-                    "completed" -> return status.str("download_url").takeIf { it.isNotBlank() }
-                    "failed" -> return null
+                val nested = status["data"] as? JsonObject
+                when (status.str("status").ifBlank { nested?.str("status").orEmpty() }.lowercase()) {
+                    "completed" -> return status
+                    "failed" -> {
+                        TrackLog.w(TAG, "Apple Music: job $jobId failed (${status.str("error").ifBlank { nested?.str("error").orEmpty() }})")
+                        return null
+                    }
                 }
-                val waitMs = (status["poll_after_ms"]?.jsonPrimitive?.longOrNull ?: 1_500L).coerceIn(1_000L, 5_000L)
+                val waitMs = (
+                    status["poll_after_ms"]?.jsonPrimitive?.longOrNull
+                        ?: nested?.get("poll_after_ms")?.jsonPrimitive?.longOrNull
+                        ?: 1_000L
+                    ).coerceIn(750L, 5_000L)
                 delay(waitMs)
             }
+            TrackLog.w(TAG, "Apple Music: job $jobId timed out")
             return null
         }
     }
@@ -735,7 +777,9 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                         .ifBlank { textValue(item["secondaryText"]) }
                     val durationSec = parseDurationMmSs(textValue(item["secondaryText3"]))
                         ?: parseDurationMmSs(textValue(item["duration"]))
-                    val coverUrl = item.str("image").takeIf { it.isNotBlank() }
+                    val coverUrl = item.str("image")
+                        .ifBlank { item.str("images") }
+                        .takeIf { it.isNotBlank() }
                     val tags = item["tags"]?.toString()?.uppercase().orEmpty() +
                         item["icon"]?.toString()?.uppercase().orEmpty()
                     val isAtmos = "ATMOS" in tags
@@ -812,26 +856,29 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             request: StreamRequest,
             preferDolbyAtmos: Boolean,
         ): LosslessStream? {
-            if ((request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
+            val atmosAllowed = (request is StreamRequest.DolbyAtmos || (request is StreamRequest.Lossless && preferDolbyAtmos)) &&
                 SourceRegistry.host.playsDolbyAtmos
-            ) {
-                val atmos = runCatching { fetchAmazonStream(trackId, "eac3") }
+            val chain = qualityFallbackChain(request, atmosAllowed)
+            for (codec in chain) {
+                val resolved = runCatching { fetchAmazonStream(trackId, codec) }
                     .onFailure {
                         if (it is VerificationRequired) throw it
-                        TrackLog.w(TAG, "Amazon: eac3 request failed for $trackId (${it.message}); falling back to flac")
+                        TrackLog.w(TAG, "Amazon: $codec failed for $trackId (${it.message})")
                     }
                     .getOrNull()
-                if (atmos != null) return atmos
+                if (resolved != null) return resolved
             }
-            val codec = when (request) {
-                is StreamRequest.DolbyAtmos,
-                is StreamRequest.HiRes,
-                is StreamRequest.Lossless,
-                -> "flac"
-                is StreamRequest.Best -> "opus"
-                is StreamRequest.Capped -> if (request.maxKbps >= 1411) "flac" else "opus"
-            }
-            return fetchAmazonStream(trackId, codec)
+            return null
+        }
+
+        internal fun qualityFallbackChain(request: StreamRequest, atmosAllowed: Boolean): List<String> = when {
+            atmosAllowed && (request is StreamRequest.DolbyAtmos || request is StreamRequest.Lossless) ->
+                listOf("eac3", "flac", "opus")
+            request is StreamRequest.DolbyAtmos ||
+                request is StreamRequest.HiRes ||
+                request is StreamRequest.Lossless -> listOf("flac", "opus")
+            request is StreamRequest.Capped && request.maxKbps >= 1411 -> listOf("flac", "opus")
+            else -> listOf("opus")
         }
 
         private suspend fun fetchAmazonStream(asin: String, requestedCodec: String): LosslessStream? {
@@ -846,14 +893,25 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 },
                 mapOf("X-Zarz-Ticket" to ticket),
             )
-            slowBroker("Amazon", asin, startedAt, ticketAt)
+            slowBroker("Amazon ($requestedCodec)", asin, startedAt, ticketAt)
 
             val item = (payload["data"] as? JsonArray)?.firstOrNull() as? JsonObject
                 ?: payload["data"] as? JsonObject
                 ?: payload
-            val audio = item["audio"] as? JsonObject ?: return null
-            val url = audio.str("url").ifBlank { return null }
-            val key = audio.str("key").trim().takeIf { it.isNotBlank() }
+            val audio = item["audio"] as? JsonObject
+                ?: item["stream"] as? JsonObject
+                ?: run {
+                    TrackLog.w(TAG, "Amazon: /dl/amazeamazeamaze returned no audio object for $asin (keys=${item.keys})")
+                    return null
+                }
+            val url = audio.str("url")
+                .ifBlank { audio.str("base_url") }
+                .ifBlank { item.str("download_url") }
+                .ifBlank {
+                    TrackLog.w(TAG, "Amazon: no stream URL for $asin (audioKeys=${audio.keys})")
+                    return null
+                }
+            val key = audio.str("key").replace(Regex("""[\s:-]+"""), "").takeIf { it.isNotBlank() }
             val rawCodec = audio.str("codec").ifBlank { requestedCodec }.lowercase()
             val normalizedCodec = when {
                 "ac4" in rawCodec || "ac-4" in rawCodec -> "ac4"
@@ -876,7 +934,7 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                     sampleRateHz = sampleRate,
                     bitDepth = bitDepth,
                 ),
-                headers = mapOf("User-Agent" to userAgent),
+                headers = mapOf("User-Agent" to BROWSER_UA),
                 decryptionKey = key,
             )
         }
@@ -942,26 +1000,34 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
             )
             slowBroker("Deezer", trackId, startedAt, ticketAt)
 
-            if (payload["success"]?.jsonPrimitive?.booleanOrNull == false) return null
+            val body = (payload["data"] as? JsonObject) ?: payload
+            if (body.bool("success") == false) {
+                TrackLog.w(TAG, "Deezer: /dl/dzr failed for $trackId (${body.str("message")})")
+                return null
+            }
 
-            val directDownloadable = payload["direct_downloadable"]?.jsonPrimitive?.booleanOrNull
-            val directUrl = payload.str("direct_download_url")
-            val downloadUrl = payload.str("download_url")
+            val directDownloadable = body.bool("direct_downloadable") ?: payload.bool("direct_downloadable")
+            val directUrl = body.str("direct_download_url").ifBlank { payload.str("direct_download_url") }
+            val downloadUrl = body.str("download_url").ifBlank { payload.str("download_url") }
             val rawUrl = when {
                 directDownloadable == true && directUrl.isNotBlank() -> directUrl
                 downloadUrl.isNotBlank() -> downloadUrl
                 directUrl.isNotBlank() -> directUrl
-                else -> return null
+                else -> {
+                    TrackLog.w(TAG, "Deezer: /dl/dzr returned no URL for $trackId (keys=${body.keys})")
+                    return null
+                }
             }
 
-            val requiresDecryption = payload["requires_client_decryption"]?.jsonPrimitive?.booleanOrNull
+            val requiresDecryption = body.bool("requires_client_decryption")
+                ?: payload.bool("requires_client_decryption")
                 ?: directDownloadable?.not()
-                ?: (payload["deezer_encrypted"]?.jsonPrimitive?.booleanOrNull == true)
+                ?: (body.bool("deezer_encrypted") == true || payload.bool("deezer_encrypted") == true)
 
             val streamUrl = if (requiresDecryption) {
-                val mediaTrackId = payload.str("deezer_track_id").ifBlank {
-                    MEDIA_ID_REGEX.find(rawUrl)?.groupValues?.getOrNull(1) ?: trackId
-                }
+                val mediaTrackId = body.str("deezer_track_id")
+                    .ifBlank { payload.str("deezer_track_id") }
+                    .ifBlank { MEDIA_ID_REGEX.find(rawUrl)?.groupValues?.getOrNull(1) ?: trackId }
                 LosslessStore.deezerProxy?.invoke(rawUrl, mediaTrackId, BROWSER_UA) ?: run {
                     TrackLog.w(TAG, "Deezer: $trackId requires client Blowfish decryption, which is unavailable on this platform")
                     return null
@@ -970,7 +1036,9 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
                 rawUrl
             }
 
-            val sourceFormat = payload.str("deezer_source_format")
+            val sourceFormat = body.str("deezer_source_format")
+                .ifBlank { body.str("deezer_format") }
+                .ifBlank { payload.str("deezer_source_format") }
                 .ifBlank { payload.str("deezer_format") }
                 .uppercase()
             val format = when {
@@ -1003,6 +1071,15 @@ sealed class LosslessProvider(val id: String, val label: String, appVersion: Str
 
         private fun JsonObject.str(name: String): String =
             (this[name] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull.orEmpty()
+
+        private fun JsonObject.bool(name: String): Boolean? =
+            (this[name] as? kotlinx.serialization.json.JsonPrimitive)?.let { p ->
+                p.booleanOrNull ?: when (p.contentOrNull?.trim()?.lowercase()) {
+                    "true", "1", "yes" -> true
+                    "false", "0", "no" -> false
+                    else -> null
+                }
+            }
 
         /** Names a broker stream that took over [SLOW_BROKER_MS], split into its ticket and download calls. */
         private fun slowBroker(label: String, trackId: String, startedAt: Instant, ticketAt: Instant) {

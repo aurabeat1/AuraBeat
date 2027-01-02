@@ -72,6 +72,7 @@
         android:name=".AurabeatApplication"
         android:allowBackup="true"
         android:appCategory="audio"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:usesCleartextTraffic="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

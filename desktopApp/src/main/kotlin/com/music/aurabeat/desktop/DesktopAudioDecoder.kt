@@ -149,8 +149,9 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
             av_dict_set(options, "headers", block, 0)
             headers["User-Agent"]?.let { av_dict_set(options, "user_agent", it, 0) }
         }
-        if (!decryptionKey.isNullOrBlank()) {
-            av_dict_set(options, "decryption_key", decryptionKey, 0)
+        val cleanKey = decryptionKey?.replace(Regex("""[\s:-]+"""), "")?.takeIf { it.isNotBlank() }
+        if (cleanKey != null) {
+            av_dict_set(options, "decryption_key", cleanKey, 0)
         }
         // A stream that stalls mid-track should be retried rather than ending the song, which is
         // what a bare read error would look like upstream.
@@ -159,9 +160,9 @@ internal class DesktopAudioDecoder : DesktopSampleSource {
         av_dict_set(options, "reconnect_on_network_error", "1", 0)
         av_dict_set(options, "reconnect_delay_max", "5", 0)
         av_dict_set(options, "rw_timeout", "8000000", 0)
-        // Fast stream open: cut FFmpeg's default 5 MB / 5s probe so audio starts on the first chunks.
-        av_dict_set(options, "probesize", "262144", 0)
-        av_dict_set(options, "analyzeduration", "500000", 0)
+        // Fast stream open for normal streams; give encrypted Amazon MOV/FLAC boxes enough probe headroom.
+        av_dict_set(options, "probesize", if (cleanKey != null) "5000000" else "262144", 0)
+        av_dict_set(options, "analyzeduration", if (cleanKey != null) "2000000" else "500000", 0)
         av_dict_set(options, "fpsprobesize", "0", 0)
         // A manifest saved to disk (Tidal's DASH) may only fetch file/crypto/data by default; its
         // segments are https. `startsWith("/")` told a saved manifest's local path from an addon's
